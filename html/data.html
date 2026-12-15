@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>一笔订单 连接起怎样的劳动 · 订单之外</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--paper:#fffaf0;--ink:#132f3c;--sea:#006e70;--amber:#ffcb35;--gold:#895310;--text-scale:1;--text-primary:#122d39;--text-secondary:#344956;--text-muted:#516069;--accent-yellow:#ffcb35;--accent-orange:#f09b26;--in:clamp(20px,6.8vw,34px);--vh:100vh;--safe:env(safe-area-inset-top,0px)}
+@supports(height:100svh){:root{--vh:100svh}}
+html{background:#102f37;overflow-x:clip}body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;line-height:1.6}
+button,a,textarea{font:inherit;color:inherit}button,a{cursor:pointer;touch-action:manipulation}button{border:none;background:none}a{text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid #f58133;outline-offset:3px}
+[hidden]{display:none!important}
+.h5-container{position:relative;background:var(--paper);width:100%;max-width:480px;margin:auto;min-height:var(--vh);isolation:isolate;overflow:clip;box-shadow:0 0 80px #0003}
+.bottom-gradient-bg{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:-1;height:25vh;width:min(100%,480px);background:linear-gradient(to bottom,rgba(255,205,56,0),rgba(255,205,56,.45));pointer-events:none}
+.topbar,.music-toggle,.reading-progress{position:fixed;z-index:60}
+.topbar{top:calc(14px + var(--safe));left:50%;width:min(calc(100% - 30px),450px);display:flex;align-items:center;gap:6px;transform:translateX(-50%);pointer-events:none;font-size:12px;transition:transform .36s}
+.topbar a,.topbar span,.music-toggle,.chapter-count{display:flex;align-items:center;justify-content:center;line-height:1;height:36px;color:#143642;background:#fffdf0e8;box-shadow:0 1px 8px #11364a12;backdrop-filter:blur(12px);border-radius:30px;white-space:nowrap}
+.topbar a{gap:5px;padding:0 12px;font-weight:700;pointer-events:auto}.topbar svg{width:15px}.topbar span{font-weight:700;background:none;box-shadow:none;backdrop-filter:none;padding:0 4px;color:var(--nav-ink,#173c46)}
+.chapter-count{font:600 11px/1 Arial;margin-left:auto;margin-right:44px;padding-inline:10px;letter-spacing:.3px}
+.music-toggle{top:calc(14px + var(--safe));left:calc(50% + min(50vw,240px) - 51px);z-index:70;width:36px;transition:transform .36s}
+.music-toggle svg{width:18px;fill:currentColor}.speaker-wave,.speaker-off{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}.is-muted .speaker-wave,.music-toggle:not(.is-muted) .speaker-off{display:none}
+.quiet .topbar{transform:translate(-50%,calc(-65px - var(--safe)))}.quiet .music-toggle{transform:translateY(calc(-65px - var(--safe)))}
+.reading-progress{top:0;left:50%;transform:translateX(-50%);width:min(100%,480px);pointer-events:none}.reading-progress-track{height:3px;margin:0 8px}.reading-progress-fill{height:100%;background:var(--amber);transform-origin:left;transform:scaleX(0)}.reading-progress-thumb{position:absolute;width:15px;top:0;left:0}
+.pinned{position:sticky;top:0;height:var(--vh);overflow:hidden}.content-body{padding:0 var(--in);position:relative}
+.bleed{margin-inline:calc(-1 * var(--in))}
+.headline{padding:calc(85px + var(--safe)) 0 25px;position:relative}
+.headline>div:first-child,.kicker{color:var(--gold);font-weight:700;font-size:clamp(16px,4.9vw,22.1px);letter-spacing:.055em;display:flex;gap:9px;align-items:center}
+.headline>div:first-child:before,.kicker:before{content:"";display:inline-block;width:20px;height:4px;background:var(--amber);border-radius:4px}
+h1{font-size:clamp(27px,7.7vw,36px);font-weight:900;line-height:1.38;letter-spacing:-.035em;margin-top:8px;text-wrap:balance;color:var(--title,#182225)}
+p{font-size:clamp(16px,4.35vw,18px);line-height:1.98;text-wrap:pretty;margin-bottom:1.22em;letter-spacing:.015em}
+h2{font-weight:850;font-size:clamp(22px,6vw,27px);line-height:1.5;text-wrap:balance;margin:35px 0 16px}
+.article>h2:before,.takeaway h2:before{content:"";display:block;background:var(--amber);height:4px;width:38px;margin-bottom:12px}
+blockquote{position:relative;font-size:clamp(19px,5.35vw,24px);font-weight:650;line-height:1.78;margin:36px 0;padding:14px 6px 4px;color:var(--sea);text-wrap:pretty}
+blockquote:before{position:absolute;content:"“";left:-6px;top:-24px;color:#edb72866;line-height:1;font:900 84px/1 Georgia;z-index:-1}
+cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inherit;font-weight:500}cite:before{content:"——　"}
+.reveal-item,.appear{transition:opacity .7s,transform .8s cubic-bezier(.17,.8,.23,1)}.js .reveal-item:not(.visible),.js .appear:not(.visible){opacity:0;transform:translateY(20px)}
+.pager{position:relative;display:grid;grid-template-columns:1fr 1.55fr;gap:6px;margin:42px calc(-1 * var(--in)) 0;padding:20px var(--in) calc(26px + env(safe-area-inset-bottom));color:var(--ink);background:linear-gradient(175deg,transparent 0 9%,#fbd65c 9.4% 100%)}
+.pager a{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:18px 0 6px;line-height:1.45;gap:4px;font-size:13px}
+.pager small{opacity:.8;font-size:12px;font-weight:600}.pager a:first-child small:before{content:"←　"}.pager a+a{position:relative;padding-right:43px;align-items:end;text-align:right;font-size:16px}.pager a+a:after{content:"→";font-size:22px;width:35px;height:35px;position:absolute;right:0;display:grid;place-items:center;background:var(--ink);color:#fff;border-radius:50%}
+.pager strong{text-wrap:balance}
+.takeaway{padding:25px var(--in) 30px;margin:38px calc(-1 * var(--in));color:#fffaf1;background:#10555d;position:relative}.takeaway h2{margin-top:8px;color:#ffdd76}.takeaway p{margin:0}
+.note,figcaption{font-size:13px;line-height:1.75}
+.cue{display:block;position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));width:42px;height:42px;left:calc(50% - 21px);border-radius:50%;z-index:4;border:1px solid #fff9;background:#16374773;animation:bob 2.1s ease infinite}
+.cue:after{content:'';display:block;width:11px;height:11px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 auto 4px}
+@keyframes bob{50%{transform:translateY(6px)}}
+.swap{display:flex;gap:12px;position:relative;z-index:2;justify-content:flex-start;margin:0 0 26px}
+.swap a{display:grid;place-items:center;min-height:42px;padding:0 20px;border:1px solid currentColor;border-radius:32px;font-size:15px;font-weight:700}.swap a[aria-current]{background:var(--amber);color:#172f3c;border-color:transparent}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:360px){.topbar{gap:3px}.topbar span{font-size:11px}.chapter-count{padding-inline:7px}.pager a+a{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .appear,.js .reveal-item{opacity:1!important;transform:none!important}}
+
+
+.sheet-film{color:#f9f7e8}.sheet-film .screen p:first-of-type{text-wrap:balance}.headline h1 span{display:block}.sheet-story .campus-photo img{transform-origin:bottom}.campus-photo figcaption{position:relative}.credits h2{margin:0;font-size:14px}.sheet-observation .content-body{padding-bottom:0!important}.sheet-after .endpic{width:100%;height:clamp(260px,46svh,440px)}.sheet-after .endpic img{display:block;width:100%;height:100%;object-fit:cover;object-position:80% 50%}.sheet-after .article>p:nth-child(2){text-wrap:balance}
+
+.quiet .topbar:focus-within{transform:translateX(-50%)}.quiet .music-toggle:focus-visible{transform:none}
+
+        .chart-card-container {
+            width: 100%;
+            background: #FFFFFF;
+            border-radius: var(--radius-md);
+            padding: 1.35rem 1.15rem 1.05rem;
+            margin-top: var(--mt, var(--media-default-mt));
+            margin-bottom: var(--mb, var(--media-default-mb));
+            box-shadow: var(--shadow-subtle);
+            border: 1px solid #F3F4F6;
+        }
+
+        .chart-title {
+            font-size: calc(1.1rem * var(--text-scale));
+            font-weight: 800;
+            color: var(--text-primary);
+            text-align: center;
+            margin-bottom: 0.25rem;
+            letter-spacing: 0.02em;
+        }
+
+        .chart-subtitle {
+            font-size: calc(0.76rem * var(--text-scale));
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .chart-layout {
+            display: grid;
+            grid-template-columns: 32px minmax(0, 1fr);
+            column-gap: 8px;
+            align-items: stretch;
+        }
+
+        .y-axis-labels {
+            height: 196px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 2px 0 0;
+            color: var(--text-muted);
+            font-size: calc(0.7rem * var(--text-scale));
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .chart-plot {
+            height: 196px;
+            position: relative;
+            border-left: 2px solid #9CA3AF;
+            border-bottom: 2px solid #9CA3AF;
+            isolation: isolate;
+        }
+
+        .chart-grid-lines {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .chart-grid-lines span {
+            display: block;
+            width: 100%;
+            height: 0;
+            border-top: 1px solid #E5E7EB;
+        }
+
+        .chart-grid-lines span:last-child {
+            border-top-color: #9CA3AF;
+        }
+
+        .chart-bars {
+            position: absolute;
+            inset: 0 3% 0 3%;
+            display: flex;
+            align-items: stretch;
+            justify-content: space-evenly;
+            z-index: 1;
+        }
+
+        .chart-column {
+            position: relative;
+            height: 100%;
+            width: 38%;
+            min-width: 0;
+        }
+
+        .bar-value {
+            position: absolute;
+            left: 50%;
+            bottom: calc(var(--bar-height) + 6px);
+            transform: translateX(-50%);
+            font-size: calc(0.9rem * var(--text-scale));
+            line-height: 1;
+            font-weight: 800;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .bar-shape {
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            width: min(48px, 66%);
+            height: var(--bar-height);
+            border-radius: 7px 7px 0 0;
+            transform: translateX(-50%) scaleY(0);
+            transform-origin: bottom;
+            transition: transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 2px 5px rgba(31, 41, 55, 0.08);
+        }
+
+        /* 两根柱体均以纵轴最大值 4 亿人为基准，比例分别为 70% 与 80% */
+        .bar-2025 {
+            --bar-height: 70%;
+            background: linear-gradient(180deg, #FFE082 0%, var(--accent-yellow) 100%);
+        }
+
+        .bar-2026 {
+            --bar-height: 80%;
+            background: linear-gradient(180deg, #FBBF24 0%, var(--accent-orange) 100%);
+        }
+
+        .chart-card-container.visible .bar-shape {
+            transform: translateX(-50%) scaleY(1);
+        }
+
+        .x-axis-labels {
+            display: grid;
+            grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr);
+            column-gap: 8px;
+            padding-top: 10px;
+        }
+
+        .x-axis-label {
+            font-size: calc(0.8rem * var(--text-scale));
+            font-weight: 650;
+            color: var(--text-secondary);
+            text-align: center;
+            white-space: nowrap;
+        }
+
+                /* 4 根柱体对应 2023—2026 年；2023 的高度表达“超过 2 亿”的下限。 */
+        .chart-bars {
+            inset: 0 1.5% 0 1.5%;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            column-gap: 0.25rem;
+        }
+        .chart-column { width: auto; }
+        .bar-value {
+            font-size: calc(clamp(0.62rem, 2.6vw, 0.82rem) * var(--text-scale));
+            letter-spacing: -0.02em;
+        }
+        .bar-2023 {
+            --bar-height: 50%;
+            background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
+        }
+        .bar-2024 {
+            --bar-height: 60%;
+            background: linear-gradient(180deg, #FDE68A 0%, #FCD34D 100%);
+        }
+        .bar-2025 {
+            --bar-height: 70%;
+            background: linear-gradient(180deg, #FFE082 0%, var(--accent-yellow) 100%);
+        }
+        .bar-2026 {
+            --bar-height: 80%;
+            background: linear-gradient(180deg, #FBBF24 0%, var(--accent-orange) 100%);
+        }
+        .x-axis-labels {
+            margin-left: 40px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            column-gap: 0;
+        }
+        .x-axis-labels > span[aria-hidden="true"] { display: none; }
+        .x-axis-label {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            font-size: calc(clamp(0.58rem, 2.4vw, 0.75rem) * var(--text-scale));
+            line-height: 1.25;
+        }
+                @media (max-width: 360px) {
+            .chart-card-container { padding-left: 0.8rem; padding-right: 0.8rem; }
+            .chart-layout { grid-template-columns: 26px minmax(0, 1fr); column-gap: 6px; }
+            .x-axis-labels { margin-left: 32px; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 0; }
+            .bar-value { font-size: calc(0.62rem * var(--text-scale)); }
+        }
+.census{padding:calc(56px + var(--safe)) var(--in) 0;position:relative;min-height:var(--vh);background:linear-gradient(#ffde72,#fff1ba 27%,#fffaf0 85%);display:flex;flex-direction:column;justify-content:center}
+.census .headline{padding:10px 0 21px}.media-container-16-9{margin:0 calc(-1 * var(--in))}.media-container-16-9 img{width:100%;display:block;mask-image:linear-gradient(transparent,#000 14% 84%,transparent)}.xjy-illustration{margin:4px calc(-1 * var(--in)) 0}.xjy-illustration img{display:block;width:100%;height:auto;mask-image:linear-gradient(#000 78%,transparent)}
+.sheet-data p:not(.statline p){text-align:center;text-wrap:balance}.sheet-data .multi{text-indent:2em}
+.sheet-data h2{text-align:center}.sheet-data h2:before{margin:auto auto 15px}
+.scope{position:relative;color:#fffbe9;background:#103d4b;padding:0}
+.scope:before,.scope:after{content:'';display:block;position:absolute;inset:auto 0 100%;height:44px;background:#103d4b;clip-path:ellipse(70% 98% at 52% 102%)}
+.scope:before{margin-bottom:-2px}
+.scope:after{top:calc(100% - 2px);transform:rotate(180deg)}
+.statline{position:relative;padding:28px var(--in) 20px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:radial-gradient(ellipse at 48% 42%,#20656b,transparent 54%)}
+.workers{display:grid;gap:9px;margin:0 auto 14px;width:100%;--unit:clamp(18px,min(7.8vw,3.6svh),34px);--person:calc(var(--unit)*.77);grid-template-rows:repeat(5,calc(var(--unit)*2.2285))}
+.workers>div{display:flex;justify-content:center;gap:calc(var(--unit)*.34);align-items:center;padding-top:calc(var(--person)*.69)}
+.workers i{position:relative;width:var(--person);aspect-ratio:.61;color:#85b1b0;background:linear-gradient(currentColor 0 58%,transparent 58%),linear-gradient(to right,transparent 17%,currentColor 17% 45%,transparent 45% 55%,currentColor 55% 83%,transparent 83%);border-radius:40% 40% 10% 10% / 22% 22% 5% 5%}
+.workers i:before{content:"";display:block;width:68%;aspect-ratio:1;background:currentColor;position:absolute;bottom:102%;left:16%;border-radius:50%}.workers>div:last-child i,.workers>div:nth-last-child(2) i:nth-last-child(-n+2){color:var(--amber)}
+.statline b{color:var(--amber);font-size:26px;line-height:1.2;font-weight:800}
+.statline em{font:900 clamp(66px,17vw,92px)/1 Arial;letter-spacing:-.04em;margin-right:9px;font-variant-numeric:tabular-nums;display:inline-block;min-width:2.1em;text-align:center}
+.statline p{font-size:15px;line-height:1.9;color:#c1e3e0;margin:18px auto 0}
+.statline p+p{color:white;padding-top:20px;border-top:1px solid #ffffff52;font-size:17px;text-wrap:balance}
+@media(max-height:630px),(prefers-reduced-motion:reduce){.scope{padding-bottom:0}.statline{position:relative}}
+@media(max-height:690px){.workers{margin-bottom:22px}.workers i{max-width:40px}.statline p+p{font-size:16px}.statline{padding-bottom:24px}}
+@media(prefers-reduced-motion:no-preference){
+ .js .waiting:not(.assembling) i{opacity:.13;transform:translateY(12px) scale(.8)}
+ .js .waiting b{opacity:0}
+ .assembling .workers i{animation:stand .56s cubic-bezier(.17,.75,.32,1.18) backwards}
+ .assembling .workers i{animation-delay:calc(var(--i)*35ms)}
+.counting b{animation:liftNumber .55s .22s both}
+ @keyframes stand{from{opacity:0;transform:translateY(12px) scale(.8)}}
+ @keyframes liftNumber{from{opacity:0;transform:translateY(18px)}}
+}
+.sheet-data .reporting{padding-top:1px;background:#fffaf0;margin-inline:calc(-1 * var(--in));padding-inline:var(--in)}
+.reporting>p:first-of-type{margin-bottom:65px}
+.sheet-data .reporting h2{line-height:1.38;font-size:clamp(24px,6.75vw,32px);text-wrap:balance;letter-spacing:.01em}
+.sheet-data .reporting h2:before{display:none}
+.reporting .chapter{position:relative;margin-inline:calc(-1 * var(--in));padding:0 var(--in);display:flow-root}
+.reporting .chapter h2{margin:0 auto 12px;max-width:14em}
+.reporting .flexible{padding-top:calc(95px + var(--safe));background:linear-gradient(#fffaf0 50px,#e2f3e8 270px,#fffaf0 470px)}
+.scope{z-index:1}
+.reporting .tempo{padding-top:40px}
+.sheet-data .takeaway h2 span{display:block}
+.sheet-data .reporting .tempo strong,.sheet-data .reporting .nowrap{white-space:nowrap}
+.scene{display:block;width:calc(100% + 2 * var(--in));height:auto;margin:0 calc(-1 * var(--in)) 18px;overflow:hidden}
+.scene *{transform-origin:0 0}
+.rhythm{margin-top:28px}
+.rhythm .lit{fill:#ffce3b}
+.sheet-data .takeaway{background:transparent;margin:32px calc(-1 * var(--in)) 0;padding:0 var(--in) 1px;color:var(--ink)}
+.sheet-data .takeaway h2{margin:0 auto -1px;max-width:13em;color:var(--ink);position:relative;z-index:1}
+.sheet-data .takeaway .night{margin-bottom:-1px}
+.sheet-data .takeaway .night{background:linear-gradient(transparent 95%,#103d4b 96%)}
+.sheet-data .takeaway p{background:#103d4b;margin:0 calc(-1 * var(--in));padding:0 var(--in) 22px;color:#fff9e9}
+.sheet-data .closing{background:linear-gradient(#103d4b 8%,#155563);color:#ffe08a;font-weight:650;padding:10px var(--in) 30px;margin:-1px calc(-1 * var(--in)) 0}
+.sheet-data .pager{margin-top:0;color:white;background:linear-gradient(#155563,#0d3745)}
+.sheet-data .pager a+a:after{background:#ffcc35;color:#153845}
+.sheet-data .chart-card-container{--accent-yellow:#ffcd38;--accent-orange:#f59e0b;margin:8px 0 30px;padding:22px 0;border:0;background:transparent}
+.chart-plot{border-color:#a3977e}
+.chart-grid-lines span{border-color:#ebe1ce}
+.sheet-data .bar-shape{box-shadow:inset 0 0 0 1px #cd881622;transform:translateX(-50%) scaleY(1);transition-delay:calc(var(--i)*.09s)}
+.sheet-data .x-axis-label,.sheet-data .bar-value{font-size:12px;line-height:1.6;color:#163f49}
+.chart-card-container .chart-title{font-size:19px}
+@media(prefers-reduced-motion:no-preference){
+ .js .chart-card-container:not(.draw) .bar-shape{transform:translateX(-50%) scaleY(0);transition:none}
+ .js .chart-card-container:not(.draw) .bar-value{opacity:0}
+ .chart-card-container.draw .bar-value{transition:opacity .5s calc(.4s + var(--i)*.09s)}
+ .js .rhythm .lit{animation:lit .4s ease backwards;animation-delay:calc(var(--k)*.075s)}
+ .js .rhythm:not(.lit-up) .lit{animation:none;fill:#70a9a9}
+ @keyframes lit{from{fill:#70a9a9}}
+ .market .steam{animation:steam 2.5s ease-in-out infinite}
+ @keyframes steam{0%{opacity:0;transform:translateY(5px)}40%{opacity:.88}100%{opacity:0;transform:translate(4px,-10px)}}
+}
+@media(max-width:360px){.sheet-data .x-axis-label,.sheet-data .bar-value{font-size:11px}}
+.sheet-data .topbar span{background:var(--nav-bg,#fffdf0e8);padding:0 10px;height:28px}
+@media(max-width:360px){.sheet-data .topbar span{padding:0 6px}}
+.workers>div i{aspect-ratio:.65}.statline p+p{margin-bottom:0}.sheet-data .flexible{padding-top:76px}
+@media(max-height:680px){.workers{gap:6px;margin-bottom:12px}.statline{padding-top:17px}.statline p{margin-top:12px;line-height:1.68}.statline p+p{padding-top:12px}.statline em{font-size:58px}}
+</style>
+</head>
+<body>
+    <button class="music-toggle is-muted" id="music-toggle" type="button" aria-label="开启背景音乐" aria-pressed="false" title="开启背景音乐">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+            <path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z"></path>
+            <path class="speaker-wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"></path>
+            <path class="speaker-off" d="m16 9 5 6m0-6-5 6"></path>
+        </svg>
+    </button>
+    <audio id="background-music" src="../audio/BGM.mp3" loop preload="none"></audio><div class="h5-container sheet-data"><div class="bottom-gradient-bg" aria-hidden="true"></div><nav class="topbar"><a href="../index.html#menu" data-menu><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg> 点单</a><span>新就业形态</span><b class="chapter-count">02 / 10</b></nav>    <div class="reading-progress">
+        <div
+            class="reading-progress-track"
+            id="reading-progress-track"
+            role="progressbar"
+            aria-label="页面阅读进度"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+        >
+            <div class="reading-progress-fill" id="reading-progress-fill"></div>
+            <img class="reading-progress-thumb" id="reading-progress-thumb" src="../image/track-data.svg" alt="" draggable="false">
+        </div>
+    </div><main class="content-body"><div class="census bleed">            
+            <div class="media-container-16-9 reveal-item">
+                <img src="../image/18.png" alt="新就业形态观察">
+            </div><header class="headline"><div>宏观社会观察</div><h1>一笔订单 <span>连接起怎样的劳动</span></h1></header>                <p class="editorial-copy">外卖订单出现在手机屏幕上，完成订单的劳动却发生在线下。</p>
+                <p class="editorial-copy">从消费者下单、商家备餐，到配送人员取餐和交付，平台将分散的需求组织起来，也让不同环节的劳动产生联系。</p>
+                <p class="editorial-copy reveal-item">这种联系并不只存在于外卖行业。出行服务、快递物流等领域，也在以各自不同的方式，将市场需求转化为具体的工作任务。</p>
+                <figure class="xjy-illustration reveal-item" aria-label="正文配图">
+                    <img src="../image/XJY01.png" width="1579" height="1264" alt="骑手群像插画" loading="lazy" decoding="async">
+                </figure></div><div class="article reporting"><h2>全国职工队伍中的新就业形态劳动者</h2><p>如果把视线从一张订单移向全国，像网约车司机、外卖骑手这样依托平台工作的人，已在职工队伍中占有多大比重？</p><div class="scope bleed reel"><section class="statline"><div class="workers" role="img" aria-label="约占五分之一，30 人中用 6 人示意"><div><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i></div><div><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i></div><div><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i></div><div><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i><i style="--i:24"></i><i style="--i:25"></i></div><div><i style="--i:26"></i><i style="--i:27"></i><i style="--i:28"></i><i style="--i:29"></i></div></div><b role="img" aria-label="8400 万人"><em aria-hidden="true">8400</em><span>万人</span></b><p>全国总工会第九次全国职工队伍状况调查公布的新就业形态劳动者人数。</p><p>2023 年公布的这次调查显示，全国职工约 4.02 亿人。按这一口径，当时每五名职工中，约有一名新就业形态劳动者。</p></section></div><section class="chapter flexible"><h2>灵活就业的范围有多大</h2><svg class="market scene" viewBox="0 0 400 278" aria-hidden="true">
+<defs>
+ <linearGradient id="morning" x2="0" y2="1"><stop stop-color="#addef0" stop-opacity="0"/><stop offset=".33" stop-color="#bde6df"/><stop offset=".8" stop-color="#fff0b6"/></linearGradient>
+ <linearGradient id="walk" x2="0" y2="1"><stop stop-color="#f4c785"/><stop offset="1" stop-color="#fffaf0"/></linearGradient>
+ <pattern id="awn" width="44" height="40" patternUnits="userSpaceOnUse"><path fill="#fff8dd" d="M0 0H44V40H0Z"/><path fill="#eb6241" d="M0 0H22V40H0Z"/></pattern>
+</defs>
+<path fill="url(#morning)" d="M0 0H400V237H0Z"/>
+<circle class="m-sun" cx="323" cy="84" r="42" fill="#fff8c3"/>
+<g class="m-bg">
+ <path d="M-35 120L27 87L64 124L183 98L272 132L384 68L443 89V200H-35" fill="#91c7bd"/>
+ <path d="M-34 164V85H26V120H54V163H245V122H288V153H302V134H337V111H352V95H380V133H392V61H422V220H-34Z" fill="#5b9ea6"/>
+ <path stroke="#dff3da" stroke-width="12" stroke-dasharray="4 5" d="M9 95V154M364 105V149M318 143V176M405 75V135"/>
+ <path fill="#286f73" d="M-32 177Q0 139 63 168V206H294Q302 162 341 171Q364 125 396 153Q434 153 437 181V224H-32"/>
+</g>
+<path fill="url(#walk)" d="M0 205H400V278H0Z"/>
+<path fill="#d29e63" opacity=".65" d="M-15 230H241L279 210H87Z"/>
+<g class="shop">
+ <path fill="#ffcf61" d="M33 49H246V225H33Z"/><path fill="#ed974e" d="M246 49L266 63V214L246 225Z"/>
+ <path fill="#144655" d="M45 95H234V193H45Z"/><path fill="#23646b" d="M55 104H158V188H55Z"/>
+ <path d="M58 115H139M58 141H147" stroke="#ffe09b" stroke-width="4"/>
+ <path d="M65 106H79V113H65ZM85 102H98V113H85ZM105 105H118V113H105ZM71 128H85V139H71ZM93 131H107V139H93Z" fill="#ff9356"/>
+ <path d="M60 44H221L228 67H52Z" fill="#156668"/>
+ <rect x="28" y="36" width="222" height="39" rx="4" fill="#116e70"/>
+ <path d="M31 40H247" fill="none" stroke="#4da493" stroke-width="3"/>
+ <text x="139" y="61" fill="#ffefb5" font-size="17" font-weight="bold" letter-spacing="8" text-anchor="middle">街角小店</text>
+ <path d="M33 72H246L260 96H14Z" fill="url(#awn)"/>
+ <path d="M14 96H260" stroke="#ad5139" stroke-width="2"/>
+ <path d="M14 96H260V101Q249 117 237 101Q226 117 215 101Q204 117 193 101Q182 117 171 101Q160 117 149 101Q138 117 127 101Q116 117 105 101Q94 117 83 101Q72 117 61 101Q50 117 39 101Q26 117 14 101Z" fill="url(#awn)"/>
+ <g class="keeper">
+  <path fill="#ffceb0" d="M155 124H180V138L174 142V152H157Z"/>
+  <path fill="#193b47" d="M180 125Q165 121 162 129L159 128L159 138Q145 141 147 132Q136 126 146 119Q145 111 154 114Q176 101 180 125"/>
+  <path fill="#fff2c6" d="M146 146L158 141L172 145L181 144Q193 149 200 166L185 174L176 163L173 192H129L135 157Z"/>
+  <path d="M145 146L149 158H168L174 144L179 145L177 165V191H144L142 148Z" fill="#199789"/>
+  <path d="M188 159L199 169L221 157" stroke="#ffcfad" stroke-width="10" stroke-linecap="round" fill="none"/>
+ </g>
+ <path fill="#078084" d="M33 185H246V225H33Z"/><path fill="#15515b" d="M27 183H251V191H27Z"/>
+ <path stroke-width="3" stroke="#51ad9d" d="M44 198H231M44 203H231"/>
+ <g fill="#ffeab5"><path d="M59 161H91L87 183H62Z"/><path d="M96 173H125V183H96Z"/></g>
+ <path class="steam" d="M68 156Q64 151 68 146M79 156Q84 152 80 146" stroke-width="3" stroke="#fff9e0" fill="none" stroke-linecap="round"/>
+</g>
+<ellipse cx="286" cy="233" rx="51" ry="5" fill="#c09263" opacity=".5"/>
+<g class="patron">
+ <path d="M270 182L263 230H281L286 199L300 231H317L307 178" fill="#123d50"/>
+ <path d="M264 226H280V234H253Q252 229 264 226M300 226H316L319 234H291Q289 229 300 226" fill="#267477"/>
+ <path d="M266 111H294L292 141H279V134Q263 135 266 111" fill="#ffccb0"/>
+ <path d="M265 119Q255 105 270 103Q272 95 286 101Q307 102 293 133H283L280 118Z" fill="#1c3540"/>
+ <path d="M274 135L291 132Q307 134 307 153L312 188H265L267 155Z" fill="#f17943"/>
+ <path d="M280 146Q263 160 257 160L224 157" fill="none" stroke="#ffceac" stroke-linecap="round" stroke-width="11"/>
+ <path d="M281 145L266 158" fill="none" stroke="#ff9455" stroke-linecap="round" stroke-width="17"/>
+ <path d="M295 140L310 143Q318 145 320 179H297Z" fill="#155563"/><path d="M298 139Q279 135 291 174" fill="none" stroke="#155563" stroke-width="4"/>
+</g>
+<g class="parcel">
+ <path d="M217 168Q218 149 230 155Q235 157 235 169" fill="none" stroke="#fff4ca" stroke-width="3"/>
+ <path d="M210 166H242L245 198H207Z" fill="#ffca42"/><path d="M232 166H242L245 198H234Z" fill="#e59124"/>
+ <circle cx="221" cy="181" r="6" fill="#fff4cb"/>
+</g>
+<g class="street-tree">
+ <path stroke="#12515b" stroke-width="8" d="M366 216V138M364 183L386 159"/>
+ <path fill="#157467" d="M329 141Q321 117 339 101Q336 77 358 76Q373 55 393 75Q414 79 419 114Q433 152 386 153Q350 176 329 141"/>
+ <path fill="#57af79" d="M329 138Q320 118 339 101Q336 77 358 76Q373 55 393 75Q370 78 373 95Q349 89 348 116Q330 113 329 138"/>
+ <path fill="#308d70" d="M332 218Q316 194 345 194Q361 179 378 197Q390 177 418 188V218Z"/>
+</g>
+<path fill="#216960" d="M0 203Q14 200 14 219Q25 190 42 208L22 235H0Z"/>
+<path d="M0 226H35L31 249H0" fill="#d76a45"/>
+</svg>
+<p>说到灵活就业，还要把视线从平台移开。开一间没有雇工的小店、做零工，也属于国务院发展研究中心文章讨论的灵活就业。该文援引的数据显示，截至 2023 年，我国灵活就业人员已超过 2 亿人。</p><p>中国新就业形态研究中心在《2025中国蓝领群体就业研究报告》中对这一群体作了估算。报告将 2025 年的规模估为 2.8 亿人，同时给出下一年的预测。</p>            <div class="chart-card-container" role="group" aria-label="中国灵活就业人员规模变化：2023年超过2亿人；2024年约2.4亿人；2025年约2.8亿人；2026年预计约3.2亿人。纵轴单位为亿人，范围为0至4亿人。2023年柱高仅按2.0亿人下限展示，不代表精确值。">
+                <div class="chart-title">灵活就业人数</div>
+                <div class="chart-subtitle">单位：亿人</div>
+                <div class="chart-layout">
+                    <div class="y-axis-labels" aria-hidden="true">
+                        <span>4.0</span>
+                        <span>3.0</span>
+                        <span>2.0</span>
+                        <span>1.0</span>
+                        <span>0</span>
+                    </div>
+                    <div class="chart-plot" aria-hidden="true">
+                        <div class="chart-grid-lines">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <div class="chart-bars">
+                            <div class="chart-column">
+                                <div class="bar-value" style="--bar-height:50%">2.0+</div>
+                                <div class="bar-shape bar-2023"></div>
+                            </div>
+                            <div class="chart-column">
+                                <div class="bar-value" style="--bar-height:60%">2.4</div>
+                                <div class="bar-shape bar-2024"></div>
+                            </div>
+                            <div class="chart-column">
+                                <div class="bar-value" style="--bar-height:70%">2.8</div>
+                                <div class="bar-shape bar-2025"></div>
+                            </div>
+                            <div class="chart-column">
+                                <div class="bar-value" style="--bar-height:80%">3.2</div>
+                                <div class="bar-shape bar-2026"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="x-axis-labels">
+                    <span aria-hidden="true"></span>
+                    <div class="x-axis-label">2023年<br>（下限）</div>
+                    <div class="x-axis-label">2024年<br>（估算）</div>
+                    <div class="x-axis-label">2025年<br>（估算）</div>
+                    <div class="x-axis-label">2026年<br>（预测）</div>
+                </div>
+</div><p>怎样理解这些数字？《环球时报》在社评《灵活就业=间歇性失业吗？》中提醒，工作时间、结算周期可以不同。把灵活就业人数直接换算成失业率，会混淆劳动者怎样工作和是否有工作这两个问题。</p></section><section class="chapter tempo"><h2>一张骑手名单里，有多少种工作节奏</h2><svg class="rhythm scene" viewBox="0 0 400 317" role="img" aria-label="2023 年约 745 万名骑手在美团取得收入。每 100 人中，全年接单 260 天以上的约有 11 人。">
+<defs>
+ <linearGradient id="glare" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff7bc"/><stop offset=".55" stop-color="#ffc535"/><stop offset="1" stop-color="#ed8b24"/></linearGradient>
+ <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#fffaf0" stop-opacity="0"/><stop offset="1" stop-color="#fffaf0"/></linearGradient>
+ <path id="person" d="M0 -5a2.5 2.5 0 1 0 .01 0M-4 6V3Q-4 .8 0 .8Q4 .8 4 3V6Z"/>
+</defs>
+<path d="M0 131Q78 12 230 58Q346 82 400 31V316H0Z" fill="#ffe5a2"/>
+<circle cx="65" cy="165" r="113" fill="#ffcb4a"/>
+<g transform="translate(176 9) rotate(3 102 134)">
+ <rect x="4" y="8" width="201" height="256" rx="14" fill="#d88f42"/>
+ <rect width="201" height="256" rx="14" fill="#123f50"/>
+ <path d="M14 0H187Q201 0 201 14V40H0V14Q0 0 14 0" fill="#21636f"/>
+ <text x="100" y="27" text-anchor="middle" font-size="12" fill="#fff4d2" font-weight="700">美团 · 2023 年约 745 万名骑手</text>
+ <g fill="#70a9a9" class="roster"><use href="#person" x="19" y="55" class="lit" style="--k:0"/><use href="#person" x="37" y="55" class="lit" style="--k:1"/><use href="#person" x="55" y="55" class="lit" style="--k:2"/><use href="#person" x="73" y="55" class="lit" style="--k:3"/><use href="#person" x="91" y="55" class="lit" style="--k:4"/><use href="#person" x="109" y="55" class="lit" style="--k:5"/><use href="#person" x="127" y="55" class="lit" style="--k:6"/><use href="#person" x="145" y="55" class="lit" style="--k:7"/><use href="#person" x="163" y="55" class="lit" style="--k:8"/><use href="#person" x="181" y="55" class="lit" style="--k:9"/><use href="#person" x="19" y="70" class="lit" style="--k:10"/><use href="#person" x="37" y="70"/><use href="#person" x="55" y="70"/><use href="#person" x="73" y="70"/><use href="#person" x="91" y="70"/><use href="#person" x="109" y="70"/><use href="#person" x="127" y="70"/><use href="#person" x="145" y="70"/><use href="#person" x="163" y="70"/><use href="#person" x="181" y="70"/><use href="#person" x="19" y="85"/><use href="#person" x="37" y="85"/><use href="#person" x="55" y="85"/><use href="#person" x="73" y="85"/><use href="#person" x="91" y="85"/><use href="#person" x="109" y="85"/><use href="#person" x="127" y="85"/><use href="#person" x="145" y="85"/><use href="#person" x="163" y="85"/><use href="#person" x="181" y="85"/><use href="#person" x="19" y="100"/><use href="#person" x="37" y="100"/><use href="#person" x="55" y="100"/><use href="#person" x="73" y="100"/><use href="#person" x="91" y="100"/><use href="#person" x="109" y="100"/><use href="#person" x="127" y="100"/><use href="#person" x="145" y="100"/><use href="#person" x="163" y="100"/><use href="#person" x="181" y="100"/><use href="#person" x="19" y="115"/><use href="#person" x="37" y="115"/><use href="#person" x="55" y="115"/><use href="#person" x="73" y="115"/><use href="#person" x="91" y="115"/><use href="#person" x="109" y="115"/><use href="#person" x="127" y="115"/><use href="#person" x="145" y="115"/><use href="#person" x="163" y="115"/><use href="#person" x="181" y="115"/><use href="#person" x="19" y="130"/><use href="#person" x="37" y="130"/><use href="#person" x="55" y="130"/><use href="#person" x="73" y="130"/><use href="#person" x="91" y="130"/><use href="#person" x="109" y="130"/><use href="#person" x="127" y="130"/><use href="#person" x="145" y="130"/><use href="#person" x="163" y="130"/><use href="#person" x="181" y="130"/><use href="#person" x="19" y="145"/><use href="#person" x="37" y="145"/><use href="#person" x="55" y="145"/><use href="#person" x="73" y="145"/><use href="#person" x="91" y="145"/><use href="#person" x="109" y="145"/><use href="#person" x="127" y="145"/><use href="#person" x="145" y="145"/><use href="#person" x="163" y="145"/><use href="#person" x="181" y="145"/><use href="#person" x="19" y="160"/><use href="#person" x="37" y="160"/><use href="#person" x="55" y="160"/><use href="#person" x="73" y="160"/><use href="#person" x="91" y="160"/><use href="#person" x="109" y="160"/><use href="#person" x="127" y="160"/><use href="#person" x="145" y="160"/><use href="#person" x="163" y="160"/><use href="#person" x="181" y="160"/><use href="#person" x="19" y="175"/><use href="#person" x="37" y="175"/><use href="#person" x="55" y="175"/><use href="#person" x="73" y="175"/><use href="#person" x="91" y="175"/><use href="#person" x="109" y="175"/><use href="#person" x="127" y="175"/><use href="#person" x="145" y="175"/><use href="#person" x="163" y="175"/><use href="#person" x="181" y="175"/><use href="#person" x="19" y="190"/><use href="#person" x="37" y="190"/><use href="#person" x="55" y="190"/><use href="#person" x="73" y="190"/><use href="#person" x="91" y="190"/><use href="#person" x="109" y="190"/><use href="#person" x="127" y="190"/><use href="#person" x="145" y="190"/><use href="#person" x="163" y="190"/><use href="#person" x="181" y="190"/></g>
+ <text x="15" y="218" font-size="13" fill="#fff2c6">全年接单 260 天以上</text>
+ <text x="15" y="243" font-size="14" fill="#fff2c6">约占 <tspan fill="#ffcc35" font-size="25" font-weight="900">11%</tspan></text>
+</g>
+<g class="rider-art">
+ <path d="M-13 167H54L68 296H0Z" fill="#e68821"/><path fill="#ffe69a" d="M0 184H53V196H0Z"/>
+ <path fill="#efae89" d="M37 107L118 96Q116 120 125 137L116 140Q118 167 101 169L88 167L83 198L36 169Z"/>
+ <path fill="#ffdbbe" d="M75 107L118 96Q116 120 125 137L116 140Q118 167 101 169L85 164L72 137Z"/>
+ <path fill="#182f3d" d="M29 89L77 102L73 143L60 136L55 157Q16 150 29 89"/>
+ <path d="M70 110Q62 166 112 171" stroke="#143647" stroke-width="6" fill="none"/>
+ <path d="M74 123Q59 114 65 136Q74 146 78 137" fill="#ffc8a7"/>
+ <path fill="url(#glare)" d="M14 126Q-1 59 59 43Q105 35 122 88L148 91L145 99L85 110L63 127L59 142L24 148Z"/>
+ <path d="M14 125Q58 114 90 105L146 94" fill="none" stroke="#153f49" stroke-width="7"/>
+ <path d="M31 89Q42 61 74 57" fill="none" stroke="#fff9cf" stroke-linecap="round" stroke-width="6"/>
+ <path d="M66 77H92L83 87H96L70 103L78 90H61Z" fill="#fff8e5"/>
+ <path d="M32 147L87 169L99 211L143 312H-26L-10 196Z" fill="#1b4855"/>
+ <path d="M24 161Q68 180 85 236L91 312H-17V202Z" fill="url(#glare)"/>
+ <path d="M19 179L58 243L61 297" stroke="#0f5c64" fill="none" stroke-width="15"/>
+ <path d="M-5 241L45 216" stroke="#fff4ca" stroke-width="11"/>
+ <g transform="translate(-13 1)"><g class="handset">
+  <path d="M132 249L148 188L184 183L161 254" fill="#102d40"/>
+  <path d="M139 248L155 189L184 183L163 250" fill="#316674"/>
+  <circle cx="160" cy="198" r="3" fill="#0d283a"/>
+  <path fill="#ffd1b2" d="M96 274L128 243L129 225Q131 213 137 221L142 237L160 218Q169 212 172 221L163 251L148 265L129 289Z"/>
+  <path d="M20 239Q34 235 60 253L91 259L112 246L143 285L104 308H19Z" fill="#ffb224"/>
+  <path d="M101 253L130 291" stroke="#ffe8aa" stroke-width="9"/>
+ </g>
+</g></g>
+<path d="M0 263H400V317H0Z" fill="url(#mist)"/>
+</svg>
+<p>据《中国经济周刊》援引美团研究院的数据，2023 年约有 <strong>745 万名</strong>骑手在该平台取得收入。其中，全年接单 260 天以上的约占 <strong>11%</strong>。一年中曾经接单，与长期持续接单，是观察同一群体的两个角度。</p></section><section class="takeaway"><h2>新就业形态<span>正在进入城市日常</span></h2><svg class="night scene" viewBox="0 0 400 318" aria-hidden="true">
+<defs>
+ <linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset=".35" stop-color="#ffdc92"/><stop offset=".64" stop-color="#fa8556"/><stop offset="1" stop-color="#10515d"/></linearGradient>
+ <linearGradient id="dusky" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset=".34" stop-color="#95c4cd"/><stop offset=".62" stop-color="#ec9c88"/><stop offset="1" stop-color="#174455"/></linearGradient>
+ <pattern id="office" width="15" height="14" patternUnits="userSpaceOnUse"><path fill="#fff5a6" d="M1 2H12V7H1Z"/></pattern>
+</defs>
+<path d="M0 0H400V318H0Z" fill="url(#sunset)"/>
+<path class="dusk" d="M0 0H400V318H0Z" fill="url(#dusky)"/>
+<circle cx="262" cy="102" class="sundown" r="49" fill="#fff8c2"/>
+<g class="hill">
+ <path fill="#608b9c" d="M-51 77L9 114L91 75L214 164L291 131L353 144L453 60V248H-51Z"/>
+ <path fill="#356e81" d="M-51 121L83 168L148 129L237 193L304 153L446 119V258H-51Z"/>
+ <path fill="#fff3cb" d="M-16 63H87Q84 55 59 55Q46 32 29 54Q7 48 -16 63M287 90H417Q400 78 385 83Q366 63 343 83Q314 76 287 90"/>
+</g>
+<g class="district"><g transform="translate(-31 102)"><path fill="#144858" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="103" class="lights" fill="url(#office)"/></g><g transform="translate(0 114)"><path fill="#246479" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="91" class="lights" fill="url(#office)"/></g><g transform="translate(31 87)"><path fill="#144858" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="118" class="lights" fill="url(#office)"/></g><g transform="translate(62 122)"><path fill="#246479" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="83" class="lights" fill="url(#office)"/></g><g transform="translate(93 69)"><path fill="#144858" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="136" class="lights" fill="url(#office)"/></g><g transform="translate(124 115)"><path fill="#246479" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="90" class="lights" fill="url(#office)"/></g><g transform="translate(155 142)"><path fill="#144858" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="63" class="lights" fill="url(#office)"/></g><g transform="translate(186 108)"><path fill="#246479" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="97" class="lights" fill="url(#office)"/></g><g transform="translate(217 136)"><path fill="#144858" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="69" class="lights" fill="url(#office)"/></g><g transform="translate(248 157)"><path fill="#246479" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="48" class="lights" fill="url(#office)"/></g><g transform="translate(279 126)"><path fill="#144858" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="79" class="lights" fill="url(#office)"/></g><g transform="translate(310 134)"><path fill="#246479" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="71" class="lights" fill="url(#office)"/></g><g transform="translate(341 105)"><path fill="#144858" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="100" class="lights" fill="url(#office)"/></g><g transform="translate(372 81)"><path fill="#246479" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="124" class="lights" fill="url(#office)"/></g><g transform="translate(403 95)"><path fill="#144858" d="M0 181V0H6V-6H24V0H32V181Z"/><path fill="#306d7d" d="M0 0H8V172H0Z"/><rect x="5" y="11" width="21" height="110" class="lights" fill="url(#office)"/></g></g>
+<path d="M0 231L400 199V318H0Z" fill="#0d414f"/>
+<g class="flyover" transform="rotate(-5 215 239)">
+ <path d="M-30 222H440V240H-30Z" fill="#327985"/>
+ <path d="M-30 222H440M-20 240H440" stroke="#ffa85d" stroke-width="3"/>
+ <path d="M16 241L42 268V302H70V268L94 241M311 241L337 268V307H365V268L389 241" fill="#1f626b"/>
+ <path d="M-20 228H421" stroke="#fff1aa" stroke-width="2" stroke-dasharray="20 12"/>
+ <g class="lamps" stroke="#0d3946" stroke-width="3" fill="none">
+  <path d="M19 220V166Q20 155 38 155M172 220V166Q174 155 192 155M330 220V166Q332 155 350 155"/>
+  <path stroke="#fff3b2" stroke-width="5" d="M30 155H44M185 155H199M343 155H357"/>
+ </g>
+ <g class="van">
+  <path fill="#e8633b" d="M23 216V173H81V186H100L115 204V216Z"/>
+  <path fill="#fff1bd" d="M23 173H80V210H23Z"/><path fill="#114652" d="M87 191H98L107 203H87Z"/>
+  <path d="M39 192H64M56 185L64 192L56 199" stroke="#ed682e" stroke-width="4" fill="none"/>
+  <g fill="#112e3b"><circle cx="40" cy="215" r="8"/><circle cx="98" cy="215" r="8"/></g>
+  <path d="M37 215H43M95 215H101" stroke="#fef5d0" stroke-width="5"/>
+ </g>
+ <g class="taxi">
+  <path d="M175 214V202L190 198L204 186H235L251 199L270 202L274 215Z" fill="#ffbc23"/>
+  <path d="M198 198L207 189H218V198M221 189H233L245 198H221Z" fill="#0e4551"/>
+  <path d="M209 184H225M174 206H267" stroke="#fff2ae" stroke-width="3"/>
+  <circle cx="195" cy="215" r="8" fill="#102c3a"/><circle cx="252" cy="215" r="8" fill="#102c3a"/>
+  <path d="M193 215H197M250 215H254" stroke="#92b4ac" stroke-width="5"/>
+ </g>
+ <g class="moped">
+  <path d="M301 211H328L335 195L340 211M306 211L311 195H324L329 211" fill="none" stroke="#104151" stroke-width="5"/>
+  <circle cx="303" cy="214" r="8" fill="#102733"/><circle cx="339" cy="214" r="8" fill="#102733"/>
+  <path d="M298 206H313L319 213H329L336 193L340 204" stroke="#fb9b2c" stroke-width="5" fill="none"/>
+  <path d="M317 175L311 194L321 197L327 184" fill="#ffc333"/>
+  <path d="M323 182L328 190H336" fill="none" stroke="#ffcbae" stroke-width="4"/>
+  <circle cx="323" cy="171" r="7" fill="#ffd193"/>
+  <path fill="#ffbe2b" d="M314 172Q317 155 331 166L335 169ZM291 180H309V198H291Z"/>
+  <path d="M292 186H308" stroke="#fff5dc" stroke-width="3"/>
+ </g>
+</g>
+<path fill="#184c57" d="M0 244Q26 233 47 269Q67 246 97 278Q117 257 133 281L219 292Q247 260 279 276Q291 242 326 255Q352 217 404 240V318H0Z"/>
+<path fill="#103d4b" d="M0 270Q35 253 66 282Q82 271 97 280C215 324 247 275 309 280Q331 260 344 265Q369 237 400 254V318H0Z"/>
+</svg>
+<p>从叫车、寄件到点餐，人们熟悉的生活需求，正通过平台分配到司机、分拣员和骑手的工作日里。司机要去哪里接人，分拣员要把包裹送上哪条线路，骑手什么时候到店取餐，都与订单有关。这样的劳动组织方式已经出现在多个行业，成为一种正在发生的<span class="nowrap">社会现象。</span></p></section><p class="closing">一份手机上的订单，怎样变成一份线下的工作？接下来，把视线移到食堂窗口。</p></div><nav class="pager"><a href="city.html" data-step="-1"><small></small><strong></strong></a><a href="platform.html" data-step="1"><small></small><strong></strong></a></nav></main></div>
+<script>
+
+const page=1, files=["city","data","platform","film","story","route","ride","rider","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮与配送服务","校园餐饮数字化与劳动生态","换你来送这一单","跑完最后一单","订单没有记下的事","你看见了什么？"];
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+const params=new URLSearchParams(page<0?location.hash.split('?')[1]||'':location.search)
+const picks=[...new Set((params.get('list')||'').split('-').filter(x=>/^\d+$/.test(x)&&Number(x)<files.length).map(Number))]
+const url=(n,custom=false)=>(page<0?'html/':'')+files[n]+'.html'+(picks.length?'?list='+picks.join('-')+(custom?'&play=1':''):'')
+const menuUrl=n=>(page<0?'':'../')+'index.html#menu?at='+n+(picks.length?'&list='+picks.join('-'):'')
+const audio=$('audio'), sound=all('.music-toggle,.menu-sound')
+function updateMusic(){
+  for(const b of sound){
+    b.classList.toggle('is-muted',audio.paused)
+    b.setAttribute('aria-pressed',String(!audio.paused))
+    b.title=audio.paused?'开启背景音乐':'关闭背景音乐'
+    b.setAttribute('aria-label',b.title)
+  }
+}
+for(const b of sound)b.onclick=()=>{
+  if(!audio.paused)audio.pause()
+  else{ $('video')?.pause(); audio.play().catch(updateMusic) }
+}
+audio.onplay=audio.onpause=updateMusic
+$('video')?.addEventListener('play',()=>audio.pause())
+try{
+  const state=JSON.parse(sessionStorage.getItem('order-sound'))
+  if(state?.enabled){audio.currentTime=state.time||0;audio.play().catch(updateMusic)}
+}catch{}
+addEventListener('pagehide',()=>{
+  try{sessionStorage.setItem('order-sound',JSON.stringify({enabled:!audio.paused,time:audio.currentTime}))}catch{}
+  audio.pause()
+})
+if(page>=0){
+  const queue=params.has('play')&&picks.includes(page)?picks:files.map((_,i)=>i)
+  const at=queue.indexOf(page)
+  const home=menuUrl(page)
+  for(const a of all('[data-menu]'))a.href=home
+  for(const a of all('[data-go]'))a.href=url(Number(a.dataset.go),params.has('play')&&picks.includes(Number(a.dataset.go)))
+  for(const a of all('[data-step]')){
+    const n=queue[at+Number(a.dataset.step)]
+    a.href=n===undefined?home:url(n,params.has('play'))
+    a.querySelector('strong').textContent=n===undefined?'点单目录':titles[n]
+    a.querySelector('small').textContent=n===undefined?'回到':(Number(a.dataset.step)>0?'下一篇':'上一篇')
+  }
+  if(params.has('play'))$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
+}
+;
+document.documentElement.classList.add('js')
+const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n))
+const span=(n,a,b)=>clamp((n-a)/(b-a))
+const ease=n=>n*n*(3-2*n)
+const shift=(el,x=0,y=0,scale=1)=>{el.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')'}
+const track=$('.reading-progress-track'),fill=$('.reading-progress-fill'),thumb=$('.reading-progress-thumb')
+let lastY=0,raf=0,dy=0
+const timelines=[]
+function paint(){
+ raf=0
+ const vh=innerHeight,y=Math.max(0,scrollY),p=clamp(y/Math.max(1,document.documentElement.scrollHeight-vh))
+ if(y<46||y-lastY<-4){document.body.classList.remove('quiet');lastY=y}
+ else if(y>100&&y-lastY>6){document.body.classList.add('quiet');lastY=y}
+ else if(y<=100)lastY=y
+ const frames=timelines.map(t=>[t,t.el.getBoundingClientRect()])
+ thumb.style.transform='translateX('+p*track.clientWidth+'px)'
+ fill.style.transform='scaleX('+p+')'
+ if(dy!==Math.round(p*100)){dy=Math.round(p*100);track.setAttribute('aria-valuenow',dy)}
+ for(const [t,r] of frames)if(r.top<vh+100&&r.bottom>-100)t.update(r,vh)
+}
+function queuePaint(){if(!raf)raf=requestAnimationFrame(paint)}
+function follow(el,update){if(el)timelines.push({el,update});queuePaint()}
+function scrollScene(el,fn){
+ const pin=el.firstElementChild
+ follow(el,r=>{const p=clamp(-r.top/Math.max(1,r.height-pin.offsetHeight));fn(p,pin)})
+}
+const inView='IntersectionObserver' in window?new IntersectionObserver(items=>items.forEach(entry=>{
+ if(entry.isIntersecting){entry.target.classList.add('visible');if(!entry.target.matches('.chart-card-container,.xjy-illustration,.media-container-16-9'))inView.unobserve(entry.target)}
+ else if(!motion.matches)entry.target.classList.remove('visible')
+}),{rootMargin:'0px 0px -2% 0px'}):null
+all('.article>p:not(.closing),.article>h2,blockquote,.editorial-copy,.occupation-intro-copy p,.chapter>p,.chapter>h2,.takeaway h2').forEach(n=>n.classList.add('appear'))
+all('.appear,.reveal-item').forEach(el=>inView?inView.observe(el):el.classList.add('visible'))
+addEventListener('scroll',queuePaint,{passive:true})
+addEventListener('resize',queuePaint)
+addEventListener('pageshow',queuePaint)
+addEventListener('load',queuePaint)
+document.addEventListener('focusin',()=>{document.body.classList.remove('quiet');lastY=scrollY})
+if('ResizeObserver'in window)new ResizeObserver(queuePaint).observe(document.body)
+motion.addEventListener?.('change',queuePaint)
+all('.cue').forEach(button=>button.addEventListener('click',()=>{
+ const wrapper=button.closest('.reel')||button.parentElement
+ const top=wrapper.getBoundingClientRect().top+scrollY
+ const pos=button.dataset.at?top+(wrapper.clientHeight-wrapper.firstElementChild.clientHeight)*Number(button.dataset.at):top+wrapper.clientHeight-14
+ scrollTo({top:pos,behavior:motion.matches?'instant':'smooth'})
+}))
+paint()
+
+;
+const pin=$('.statline'),num=pin.querySelector('em'),goal=Number(num.textContent)
+let tick=0,counted=false
+function finishCount(){
+ cancelAnimationFrame(tick);tick=0
+ pin.classList.remove('waiting','counting')
+ num.textContent=goal
+}
+function readyCount(){
+ finishCount()
+ counted=false
+ pin.classList.remove('assembling')
+ if(!motion.matches)pin.classList.add('waiting')
+}
+function count(){
+ counted=true
+ pin.classList.remove('waiting')
+ pin.classList.add('counting')
+ const start=performance.now()+205
+ function increment(now){
+  const p=clamp((now-start)/(1570/1.5))
+  if(p===1||motion.matches)return finishCount()
+  num.textContent=Math.floor(goal*(1-(1-p)**2.35))
+  tick=requestAnimationFrame(increment)
+ }
+ increment(performance.now())
+}
+readyCount()
+motion.addEventListener?.('change',readyCount)
+// 视口只决定开始时机，短暂停住仍可看完整个数值变化。
+follow(pin,(r,h)=>{
+ if(motion.matches){if(!counted){finishCount();counted=true}return}
+ if(r.top>=h){if(counted||pin.classList.contains('assembling'))readyCount();return}
+ if(r.bottom<=0){if(tick)finishCount();return}
+ if(!counted&&r.top<=h-Math.min(h*.28,r.height*.32))pin.classList.add('assembling')
+ if(!counted&&r.top<=Math.max(58,h-Math.min(h*.86,r.height*.9)))count()
+})
+const chart=$('.chart-card-container')
+all('.chart-column').forEach((el,i)=>el.style.setProperty('--i',i))
+follow(chart,(r,h)=>{
+ if(r.top>=h||r.bottom<=0)chart.classList.remove('draw')
+ else if(r.top+Math.min(h,r.height)*.78<h)chart.classList.add('draw')
+})
+function scene(selector,draw){
+ const el=$(selector)
+ const layers=Object.fromEntries(Array.from(el.querySelectorAll('[class]'),n=>[n.getAttribute('class'),n]))
+ follow(el,(r,h)=>{
+  const progress=motion.matches?1:clamp((h-r.top)/(r.height+h*.4))
+  draw(layers,progress,el)
+ })
+}
+scene('.market',(l,p)=>{
+ const open=ease(span(p,.03,.66)),hand=ease(span(p,.24,.68))
+ shift(l['m-sun'],0,24*(1-open))
+ shift(l['m-bg'],(1-p)*23)
+ shift(l.shop,(open-1)*47)
+ shift(l.patron,81*(1-hand))
+ shift(l.parcel,(open-1)*47+3*hand,-2*hand)
+ shift(l['street-tree'],(1-p)*32)
+})
+scene('.rhythm',(l,p,el)=>{
+ shift(l['rider-art'],-85*(1-ease(span(p,.07,.65))))
+ l.handset.style.transformOrigin='58px 273px';l.handset.style.transform='rotate('+7*(1-ease(span(p,.26,.71)))+'deg)'
+ if(p>=.4)el.classList.add('lit-up')
+ else if(p===0)el.classList.remove('lit-up')
+})
+scene('.night',(l,p)=>{
+ const time=ease(span(p,.14,.89))
+ l.dusk.style.opacity=time
+ shift(l.sundown,0,86*time)
+ shift(l.hill,29*(1-p))
+ shift(l.district,15*(1-p))
+ l.lamps.style.opacity=.38+time*.62
+ for(const lights of windowsAtNight)lights.style.opacity=.08+.92*time
+ shift(l.van,133*(p-.78))
+ shift(l.taxi,172*(p-.85))
+ shift(l.moped,216*(p-.85))
+})
+const windowsAtNight=all('.district .lights')
+const darkAreas=all('.scope,.takeaway p,.closing,.pager'),navbar=$('.topbar')
+let activeTone
+function navTone(){
+ const y=48
+ const dark=darkAreas.some(el=>{const r=el.getBoundingClientRect();return r.top<=y&&r.bottom>=y})
+ if(dark===activeTone)return
+ activeTone=dark
+ navbar.style.setProperty('--nav-bg',dark?'#143e48ee':'#fffdf0e8')
+ navbar.style.setProperty('--nav-ink',dark?'#fff8e8':'#173c46')
+}
+addEventListener('scroll',queueTone,{passive:true})
+let toneFrame=0
+function queueTone(){if(!toneFrame)toneFrame=requestAnimationFrame(()=>{toneFrame=0;navTone()})}
+addEventListener('pageshow',queueTone)
+addEventListener('resize',queueTone)
+;
+;
+// 保留连续正文的首行缩进。单行文字以未缩进的自然行数判断，防止循环换行。
+(()=>{
+ const area=document.querySelector('.sheet-city,.sheet-data')
+ if(!area)return
+ const targets='.sheet-city .intro,.sheet-city .prose,.occupation-detail-lead,.occupation-detail-copy,.sheet-data .editorial-copy,.sheet-data .reporting>p,.sheet-data .chapter p,.sheet-data .takeaway p'
+ const paragraphs=Array.from(area.querySelectorAll(targets))
+ function measure(){
+   paragraphs.forEach(p=>p.classList.remove('multi'))
+   const wrapped=paragraphs.map(p=>p.offsetHeight>parseFloat(getComputedStyle(p).lineHeight)*1.55)
+   paragraphs.forEach((p,i)=>p.classList.toggle('multi',wrapped[i]))
+ }
+ let frame
+ const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure)}
+ measure()
+ window.addEventListener('resize',schedule,{passive:true})
+ document.fonts?.ready.then(schedule)
+ const holder=document.getElementById('occupation-detail-card')
+ if(holder)new MutationObserver(schedule).observe(holder,{childList:true,subtree:true,characterData:true})
+})()
+;
+
+</script>
+</body></html>

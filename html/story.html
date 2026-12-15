@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>校园餐饮与配送服务 · 订单之外</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--paper:#fffaf0;--ink:#132f3c;--sea:#006e70;--amber:#ffcb35;--gold:#895310;--text-scale:1;--text-primary:#122d39;--text-secondary:#344956;--text-muted:#516069;--accent-yellow:#ffcb35;--accent-orange:#f09b26;--in:clamp(20px,6.8vw,34px);--vh:100vh;--safe:env(safe-area-inset-top,0px)}
+@supports(height:100svh){:root{--vh:100svh}}
+html{background:#102f37;overflow-x:clip}body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;line-height:1.6}
+button,a,textarea{font:inherit;color:inherit}button,a{cursor:pointer;touch-action:manipulation}button{border:none;background:none}a{text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid #f58133;outline-offset:3px}
+[hidden]{display:none!important}
+.h5-container{position:relative;background:var(--paper);width:100%;max-width:480px;margin:auto;min-height:var(--vh);isolation:isolate;overflow:clip;box-shadow:0 0 80px #0003}
+.bottom-gradient-bg{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:-1;height:25vh;width:min(100%,480px);background:linear-gradient(to bottom,rgba(255,205,56,0),rgba(255,205,56,.45));pointer-events:none}
+.topbar,.music-toggle,.reading-progress{position:fixed;z-index:60}
+.topbar{top:calc(14px + var(--safe));left:50%;width:min(calc(100% - 30px),450px);display:flex;align-items:center;gap:6px;transform:translateX(-50%);pointer-events:none;font-size:12px;transition:transform .36s}
+.topbar a,.topbar span,.music-toggle,.chapter-count{display:flex;align-items:center;justify-content:center;line-height:1;height:36px;color:#143642;background:#fffdf0e8;box-shadow:0 1px 8px #11364a12;backdrop-filter:blur(12px);border-radius:30px;white-space:nowrap}
+.topbar a{gap:5px;padding:0 12px;font-weight:700;pointer-events:auto}.topbar svg{width:15px}.topbar span{font-weight:700;background:none;box-shadow:none;backdrop-filter:none;padding:0 4px;color:var(--nav-ink,#173c46)}
+.chapter-count{font:600 11px/1 Arial;margin-left:auto;margin-right:44px;padding-inline:10px;letter-spacing:.3px}
+.music-toggle{top:calc(14px + var(--safe));left:calc(50% + min(50vw,240px) - 51px);z-index:70;width:36px;transition:transform .36s}
+.music-toggle svg{width:18px;fill:currentColor}.speaker-wave,.speaker-off{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}.is-muted .speaker-wave,.music-toggle:not(.is-muted) .speaker-off{display:none}
+.quiet .topbar{transform:translate(-50%,calc(-65px - var(--safe)))}.quiet .music-toggle{transform:translateY(calc(-65px - var(--safe)))}
+.reading-progress{top:0;left:50%;transform:translateX(-50%);width:min(100%,480px);pointer-events:none}.reading-progress-track{height:3px;margin:0 8px}.reading-progress-fill{height:100%;background:var(--amber);transform-origin:left;transform:scaleX(0)}.reading-progress-thumb{position:absolute;width:15px;top:0;left:0}
+.pinned{position:sticky;top:0;height:var(--vh);overflow:hidden}.content-body{padding:0 var(--in);position:relative}
+.bleed{margin-inline:calc(-1 * var(--in))}
+.headline{padding:calc(85px + var(--safe)) 0 25px;position:relative}
+.headline>div:first-child,.kicker{color:var(--gold);font-weight:700;font-size:clamp(16px,4.9vw,22.1px);letter-spacing:.055em;display:flex;gap:9px;align-items:center}
+.headline>div:first-child:before,.kicker:before{content:"";display:inline-block;width:20px;height:4px;background:var(--amber);border-radius:4px}
+h1{font-size:clamp(27px,7.7vw,36px);font-weight:900;line-height:1.38;letter-spacing:-.035em;margin-top:8px;text-wrap:balance;color:var(--title,#182225)}
+p{font-size:clamp(16px,4.35vw,18px);line-height:1.98;text-wrap:pretty;margin-bottom:1.22em;letter-spacing:.015em}
+h2{font-weight:850;font-size:clamp(22px,6vw,27px);line-height:1.5;text-wrap:balance;margin:35px 0 16px}
+.article>h2:before,.takeaway h2:before{content:"";display:block;background:var(--amber);height:4px;width:38px;margin-bottom:12px}
+blockquote{position:relative;font-size:clamp(19px,5.35vw,24px);font-weight:650;line-height:1.78;margin:36px 0;padding:14px 6px 4px;color:var(--sea);text-wrap:pretty}
+blockquote:before{position:absolute;content:"“";left:-6px;top:-24px;color:#edb72866;line-height:1;font:900 84px/1 Georgia;z-index:-1}
+cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inherit;font-weight:500}cite:before{content:"——　"}
+.reveal-item,.appear{transition:opacity .7s,transform .8s cubic-bezier(.17,.8,.23,1)}.js .reveal-item:not(.visible),.js .appear:not(.visible){opacity:0;transform:translateY(20px)}
+.pager{position:relative;display:grid;grid-template-columns:1fr 1.55fr;gap:6px;margin:42px calc(-1 * var(--in)) 0;padding:20px var(--in) calc(26px + env(safe-area-inset-bottom));color:var(--ink);background:linear-gradient(175deg,transparent 0 9%,#fbd65c 9.4% 100%)}
+.pager a{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:18px 0 6px;line-height:1.45;gap:4px;font-size:13px}
+.pager small{opacity:.8;font-size:12px;font-weight:600}.pager a:first-child small:before{content:"←　"}.pager a+a{position:relative;padding-right:43px;align-items:end;text-align:right;font-size:16px}.pager a+a:after{content:"→";font-size:22px;width:35px;height:35px;position:absolute;right:0;display:grid;place-items:center;background:var(--ink);color:#fff;border-radius:50%}
+.pager strong{text-wrap:balance}
+.takeaway{padding:25px var(--in) 30px;margin:38px calc(-1 * var(--in));color:#fffaf1;background:#10555d;position:relative}.takeaway h2{margin-top:8px;color:#ffdd76}.takeaway p{margin:0}
+.note,figcaption{font-size:13px;line-height:1.75}
+.cue{display:block;position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));width:42px;height:42px;left:calc(50% - 21px);border-radius:50%;z-index:4;border:1px solid #fff9;background:#16374773;animation:bob 2.1s ease infinite}
+.cue:after{content:'';display:block;width:11px;height:11px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 auto 4px}
+@keyframes bob{50%{transform:translateY(6px)}}
+.swap{display:flex;gap:12px;position:relative;z-index:2;justify-content:flex-start;margin:0 0 26px}
+.swap a{display:grid;place-items:center;min-height:42px;padding:0 20px;border:1px solid currentColor;border-radius:32px;font-size:15px;font-weight:700}.swap a[aria-current]{background:var(--amber);color:#172f3c;border-color:transparent}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:360px){.topbar{gap:3px}.topbar span{font-size:11px}.chapter-count{padding-inline:7px}.pager a+a{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .appear,.js .reveal-item{opacity:1!important;transform:none!important}}
+
+
+.sheet-film{color:#f9f7e8}.sheet-film .screen p:first-of-type{text-wrap:balance}.headline h1 span{display:block}.sheet-story .campus-photo img{transform-origin:bottom}.campus-photo figcaption{position:relative}.credits h2{margin:0;font-size:14px}.sheet-observation .content-body{padding-bottom:0!important}.sheet-after .endpic{width:100%;height:clamp(260px,46svh,440px)}.sheet-after .endpic img{display:block;width:100%;height:100%;object-fit:cover;object-position:80% 50%}.sheet-after .article>p:nth-child(2){text-wrap:balance}
+
+.quiet .topbar:focus-within{transform:translateX(-50%)}.quiet .music-toggle:focus-visible{transform:none}
+
+
+.lunchtime{min-height:min(var(--vh),830px);padding:calc(75px + var(--safe)) var(--in) 20px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(#a5d9ce,#fff1cb 50%,var(--paper))}
+.lunchtime .headline{padding:0 0 22px}.campus-photo{margin:0 calc(-1 * var(--in));overflow:hidden;position:relative}.campus-photo img{display:block;height:clamp(260px,50svh,450px);width:100%;object-fit:cover;object-position:48% 50%}.campus-photo figcaption{padding:12px var(--in) 0;text-align:center}
+.still-scene{height:auto;margin:38px calc(-1 * var(--in)) 0;position:relative}
+.still-scene .pinned{display:flex;flex-direction:column;justify-content:center;background:#123e45;color:var(--paper)}
+.still-scene:has(.lunch) .pinned{background:#ffe4aa;color:#18363e}
+.still-scene h2{padding:0 var(--in);margin:28px 0;text-align:center}
+.still-scene h2:before{content:'';display:block;width:30px;height:4px;background:#eda52e;margin:0 auto 15px}
+.motion-scene{height:min(92vw,53svh,470px);width:100%;position:relative;overflow:hidden}
+.scenery{height:100%;width:100%;display:block;object-fit:cover}
+.tickets{display:flex;gap:4%;position:absolute;top:0;left:2%;width:22%;height:15%}.tickets i{width:28%;background:repeating-linear-gradient(#fdf8df 0 10%,#d7ceae 10% 15%);border:3px solid #fffbe9;border-top:4px solid #10424f;box-shadow:0 3px 7px #183e4a25}.aroma{position:absolute;left:40%;top:34%;width:12%;height:14%;display:flex;justify-content:space-around}.aroma i{width:32%;border-left:3px solid #fff;border-radius:45%;animation:rise 2.8s infinite ease-in-out}.aroma i+i{animation-delay:-1.4s}
+@keyframes rise{0%,100%{opacity:0;transform:translateY(25%)}45%{opacity:.9}98%{opacity:0;transform:translate(18%,-135%)}}
+@media(prefers-reduced-motion:reduce),(max-height:500px){.still-scene{height:auto}.still-scene .pinned{position:relative;height:auto}.aroma{display:none}}
+
+.sheet-story .still-scene .pinned{position:relative;height:auto;display:flex;background:linear-gradient(#fffaf0,#d1ece1 60%,#fffaf0);color:#153743;padding-bottom:0}
+.sheet-story .still-scene .motion-scene{margin:0;height:auto;aspect-ratio:1.42;mask-image:linear-gradient(transparent,#000 9% 83%,transparent)}
+.sheet-story .still-scene h2{font-size:clamp(21px,5.8vw,27px);margin:7px 0 17px}
+.sheet-story .still-scene h2:before{display:none}
+.sheet-story .lunchtime{min-height:0;padding-bottom:12px}
+.testimony{scroll-margin:70px 0;margin:10px 0 24px}
+.portraits{display:flex;align-items:center;gap:17px;margin-bottom:14px}
+.portraits button{display:grid;justify-items:center;gap:5px;font-size:13px;font-weight:700}
+.portraits img{width:54px;height:54px;object-fit:cover;object-position:50% 33%;background:#fff2cd;border-radius:50%;border:2px solid #fff;opacity:.6}
+.portraits button[aria-pressed=true] img{box-shadow:0 0 0 3px #ffbf27;opacity:1}
+.portraits small{margin-left:auto;color:#63625a;font-size:12px}
+.bubbles{display:flex;align-items:start;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:0 22px 22px;overscroll-behavior-x:contain;gap:18px}
+.bubbles::-webkit-scrollbar{display:none}
+.voice-quote{background:#fff;box-shadow:inset 0 0 0 1px #eedab3;scroll-snap-align:start;flex:0 0 100%;border-radius:0 22px 22px;padding:19px clamp(15px,4.5vw,23px)}
+.quote-role{font-size:14px;font-weight:750;color:#855315;margin-bottom:8px}
+.voice-quote .quote-content{font-size:clamp(16px,4.5vw,20px);text-indent:0;margin:8px 0 0;line-height:1.8;color:#035c60;font-weight:600}
+.testimony:before{display:block;content:'';position:relative;top:97px;margin-left:15px;width:15px;height:13px;clip-path:polygon(0 0,100% 100%,0 100%);background:#eedab3}
+.testimony:has(button+button[aria-pressed=true]):before{margin-left:90px}
+.sheet-story .note{color:#655a4b}
+
+
+.swap{background:#fff9e4cc;padding:4px;border-radius:28px;width:max-content;margin-inline:auto;gap:3px}
+.swap a{color:#164955;border:0;padding:0 24px}
+.swap a[aria-current]{box-shadow:0 3px 8px #964e141a}
+.change-page{position:fixed;inset:0;margin:auto;width:min(480px,100%);background:#fff5d9;z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:19px;color:#164854;animation:fade-in .13s both}
+.change-page i{height:6px;border-radius:8px;width:130px;background:#ebdfbe;overflow:hidden}
+.change-page i:before{display:block;content:'';height:100%;background:#f9ae12;transform-origin:left;animation:page-wait .5s cubic-bezier(.24,.64,.43,1) both}
+@keyframes fade-in{from{opacity:0}}@keyframes page-wait{from{transform:scaleX(.01)}}
+
+</style>
+</head>
+<body>
+    <button class="music-toggle is-muted" id="music-toggle" type="button" aria-label="开启背景音乐" aria-pressed="false" title="开启背景音乐">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+            <path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z"></path>
+            <path class="speaker-wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"></path>
+            <path class="speaker-off" d="m16 9 5 6m0-6-5 6"></path>
+        </svg>
+    </button>
+    <audio id="background-music" src="../audio/BGM.mp3" loop preload="none"></audio><div class="h5-container sheet-story"><div class="bottom-gradient-bg" aria-hidden="true"></div><nav class="topbar"><a href="../index.html#menu" data-menu><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg> 点单</a><span>新经济形态</span><b class="chapter-count">05 / 10</b></nav>    <div class="reading-progress">
+        <div
+            class="reading-progress-track"
+            id="reading-progress-track"
+            role="progressbar"
+            aria-label="页面阅读进度"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+        >
+            <div class="reading-progress-fill" id="reading-progress-fill"></div>
+            <img class="reading-progress-thumb" id="reading-progress-thumb" src="../image/track-story.svg" alt="" draggable="false">
+        </div>
+    </div><main class="content-body"><section class="lunchtime bleed"><header class="headline"><div>校园观察 · 采访摘编</div><h1>校园餐饮与配送服务</h1></header><nav class="swap" aria-label="校园报道版本"><a href="film.html" data-go="3">看视频</a><a aria-current="page" href="story.html" data-go="4">读文字</a></nav><figure class="campus-photo"><img src="../image/queues.webp" alt="午餐时间，学生排队点餐，配送员在窗口取餐的插画" width="1128" height="752"><figcaption>校园观察 · 食堂职工、配送员和学生的五份访谈</figcaption></figure></section><div class="article reporting"><p>食堂窗口前排着队，手机里的外卖单也在等。过去，学生要走到窗口，选好菜，再把饭端到桌上。开通外卖到寝后，他们可以在下课前点好一餐，交给配送员送来。</p><h2>下课铃前后，窗口有两拨客人</h2><div class="testimony" id="talk-0"><div class="portraits"><button type="button" aria-pressed="true" aria-label="听听食堂职工怎么说"><img alt="" width="48" height="48" src="../image/10.jpeg"><span>食堂职工</span></button></div><div class="bubbles" ><article class="voice-quote" aria-label="食堂职工"><h3 class="quote-role">食堂职工 · 订单与出餐节奏</h3>
+                                <p class="quote-content">“变化量大，比以前的生意更好一些。我们做生意的肯定是希望订单越多越好。”</p>
+                                <p class="quote-content" style="margin-top:0.5rem;">“还没有正式放学的时候是外卖会更多一些，但是到了下课之后来食堂的人多了，外卖的单子就顾不过来了。”</p></article></div></div><p>同一个档口要一边招呼来吃饭的学生，一边把外卖装盒，交给在旁边等候的人。</p><section class="still-scene reel bleed"><div class="pinned"><figure class="motion-scene packing" role="img" aria-label="骑手和食堂职工一起打包午餐"><img class="scenery" src="../image/packing.webp" alt="" draggable="false" decoding="async"><div class="tickets"><i></i><i></i><i></i></div></figure><h2>等餐的配送员，也会帮着打包</h2></div></section><div class="testimony" id="talk-1"><div class="portraits"><button type="button" aria-pressed="true" aria-label="听听配送员 A怎么说"><img alt="" width="48" height="48" src="../image/11.png"><span>配送员 A</span></button><button type="button" aria-pressed="false" aria-label="听听配送员 B怎么说"><img alt="" width="48" height="48" src="../image/26.png"><span>配送员 B</span></button><small>左右滑动切换</small></div><div class="bubbles" tabindex="0"><article class="voice-quote" aria-label="配送员 A"><h3 class="quote-role">配送员 A · 工作安排</h3>
+                                <p class="quote-content">“比如说时间上，在学校送餐要更注意安全问题。”</p>
+                                <p class="quote-content" style="margin-top:0.5rem;">“这个要分时间段，在忙的时候，给的时间会长一点；再比如说那边的抄手和米线，它们那边的时间就会比较短；大众餐相对的时间就会更长一点。”</p><p class="quote-content">“如果他们出餐比较慢，我们比他们还着急。就要去催促。是我的话，可能也会要去帮下忙，打包之类的。”</p></article><article class="voice-quote" aria-label="配送员 B"><h3 class="quote-role">配送员 B · 计酬方式</h3>
+                                <p class="quote-content">“在外面是按照单量计算的，工资更高；学校里面就是固定工资，没有提成。”</p></article></div></div><section class="still-scene reel bleed"><div class="pinned"><figure class="motion-scene lunch" role="img" aria-label="学生在课间打开送来的盒饭"><img class="scenery" src="../image/student.webp" alt="" draggable="false" decoding="async"><div class="aroma"><i></i><i></i></div></figure><h2>学生想节省时间，也认得做饭的窗口</h2></div></section><p>学生 A 试过外卖到寝后，觉得在手机上挑选餐品更方便。</p><div class="testimony" id="talk-3"><div class="portraits"><button type="button" aria-pressed="true" aria-label="听听学生 A怎么说"><img alt="" width="48" height="48" src="../image/27.png"><span>学生 A</span></button><button type="button" aria-pressed="false" aria-label="听听学生 B怎么说"><img alt="" width="48" height="48" src="../image/12.png"><span>学生 B</span></button><small>左右滑动切换</small></div><div class="bubbles" tabindex="0"><article class="voice-quote" aria-label="学生 A"><h3 class="quote-role">学生 A · 就餐便利</h3>
+                                <p class="quote-content">“而且下课之后就可以直接拿到也省去很多排队的时间。”</p></article><article class="voice-quote" aria-label="学生 B"><h3 class="quote-role">学生 B · 服务选择</h3>
+                                <p class="quote-content">“相比起校外的外卖，校园送他的餐品是食堂出品的，食品安全更有保障。”</p></article></div></div><p>换到手机上下单后，对食堂的熟悉依然影响着选择。</p><p class="note">根据本项目校园采访记录整理。两种计酬方式来自配送员 B 的个人经历，学生对餐品的评价为个人感受。</p></div><nav class="pager"><a href="film.html" data-step="-1"><small></small><strong></strong></a><a href="route.html" data-step="1"><small></small><strong></strong></a></nav></main><div hidden class="change-page" role="status"><i></i><strong></strong></div></div>
+<script>
+
+const page=4, files=["city","data","platform","film","story","route","ride","rider","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮与配送服务","校园餐饮数字化与劳动生态","换你来送这一单","跑完最后一单","订单没有记下的事","你看见了什么？"];
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+const params=new URLSearchParams(page<0?location.hash.split('?')[1]||'':location.search)
+const picks=[...new Set((params.get('list')||'').split('-').filter(x=>/^\d+$/.test(x)&&Number(x)<files.length).map(Number))]
+const url=(n,custom=false)=>(page<0?'html/':'')+files[n]+'.html'+(picks.length?'?list='+picks.join('-')+(custom?'&play=1':''):'')
+const menuUrl=n=>(page<0?'':'../')+'index.html#menu?at='+n+(picks.length?'&list='+picks.join('-'):'')
+const audio=$('audio'), sound=all('.music-toggle,.menu-sound')
+function updateMusic(){
+  for(const b of sound){
+    b.classList.toggle('is-muted',audio.paused)
+    b.setAttribute('aria-pressed',String(!audio.paused))
+    b.title=audio.paused?'开启背景音乐':'关闭背景音乐'
+    b.setAttribute('aria-label',b.title)
+  }
+}
+for(const b of sound)b.onclick=()=>{
+  if(!audio.paused)audio.pause()
+  else{ $('video')?.pause(); audio.play().catch(updateMusic) }
+}
+audio.onplay=audio.onpause=updateMusic
+$('video')?.addEventListener('play',()=>audio.pause())
+try{
+  const state=JSON.parse(sessionStorage.getItem('order-sound'))
+  if(state?.enabled){audio.currentTime=state.time||0;audio.play().catch(updateMusic)}
+}catch{}
+addEventListener('pagehide',()=>{
+  try{sessionStorage.setItem('order-sound',JSON.stringify({enabled:!audio.paused,time:audio.currentTime}))}catch{}
+  audio.pause()
+})
+if(page>=0){
+  const queue=params.has('play')&&picks.includes(page)?picks:files.map((_,i)=>i)
+  const at=queue.indexOf(page)
+  const home=menuUrl(page)
+  for(const a of all('[data-menu]'))a.href=home
+  for(const a of all('[data-go]'))a.href=url(Number(a.dataset.go),params.has('play')&&picks.includes(Number(a.dataset.go)))
+  for(const a of all('[data-step]')){
+    const n=queue[at+Number(a.dataset.step)]
+    a.href=n===undefined?home:url(n,params.has('play'))
+    a.querySelector('strong').textContent=n===undefined?'点单目录':titles[n]
+    a.querySelector('small').textContent=n===undefined?'回到':(Number(a.dataset.step)>0?'下一篇':'上一篇')
+  }
+  if(params.has('play'))$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
+}
+;
+document.documentElement.classList.add('js')
+const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n))
+const span=(n,a,b)=>clamp((n-a)/(b-a))
+const ease=n=>n*n*(3-2*n)
+const shift=(el,x=0,y=0,scale=1)=>{el.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')'}
+const track=$('.reading-progress-track'),fill=$('.reading-progress-fill'),thumb=$('.reading-progress-thumb')
+let lastY=0,raf=0,dy=0
+const timelines=[]
+function paint(){
+ raf=0
+ const vh=innerHeight,y=Math.max(0,scrollY),p=clamp(y/Math.max(1,document.documentElement.scrollHeight-vh))
+ if(y<46||y-lastY<-4){document.body.classList.remove('quiet');lastY=y}
+ else if(y>100&&y-lastY>6){document.body.classList.add('quiet');lastY=y}
+ else if(y<=100)lastY=y
+ const frames=timelines.map(t=>[t,t.el.getBoundingClientRect()])
+ thumb.style.transform='translateX('+p*track.clientWidth+'px)'
+ fill.style.transform='scaleX('+p+')'
+ if(dy!==Math.round(p*100)){dy=Math.round(p*100);track.setAttribute('aria-valuenow',dy)}
+ for(const [t,r] of frames)if(r.top<vh+100&&r.bottom>-100)t.update(r,vh)
+}
+function queuePaint(){if(!raf)raf=requestAnimationFrame(paint)}
+function follow(el,update){if(el)timelines.push({el,update});queuePaint()}
+function scrollScene(el,fn){
+ const pin=el.firstElementChild
+ follow(el,r=>{const p=clamp(-r.top/Math.max(1,r.height-pin.offsetHeight));fn(p,pin)})
+}
+const inView='IntersectionObserver' in window?new IntersectionObserver(items=>items.forEach(entry=>{
+ if(entry.isIntersecting){entry.target.classList.add('visible');if(!entry.target.matches('.chart-card-container,.xjy-illustration,.media-container-16-9'))inView.unobserve(entry.target)}
+ else if(!motion.matches)entry.target.classList.remove('visible')
+}),{rootMargin:'0px 0px -2% 0px'}):null
+all('.article>p,.article>h2,blockquote,.editorial-copy,.occupation-intro-copy p,.takeaway').forEach(n=>n.classList.add('appear'))
+all('.appear,.reveal-item').forEach(el=>inView?inView.observe(el):el.classList.add('visible'))
+addEventListener('scroll',queuePaint,{passive:true})
+addEventListener('resize',queuePaint)
+addEventListener('pageshow',queuePaint)
+addEventListener('load',queuePaint)
+document.addEventListener('focusin',()=>{document.body.classList.remove('quiet');lastY=scrollY})
+if('ResizeObserver'in window)new ResizeObserver(queuePaint).observe(document.body)
+motion.addEventListener?.('change',queuePaint)
+all('.cue').forEach(button=>button.addEventListener('click',()=>{
+ const wrapper=button.closest('.reel')||button.parentElement
+ const top=wrapper.getBoundingClientRect().top+scrollY
+ const pos=button.dataset.at?top+(wrapper.clientHeight-wrapper.firstElementChild.clientHeight)*Number(button.dataset.at):top+wrapper.clientHeight-14
+ scrollTo({top:pos,behavior:motion.matches?'instant':'smooth'})
+}))
+paint()
+
+;
+all('.still-scene').forEach(section=>{
+ const picture=section.querySelector('img'),tickets=section.querySelectorAll('.tickets i')
+ follow(section,(r,h)=>{
+   const k=motion.matches?1:ease(span(h-r.top,0,Math.min(h*.65,r.height)))
+   picture.style.transform='scale('+(1.1-.1*k)+')'
+   tickets.forEach((t,i)=>shift(t,0,-70*(1-ease(span(k,.02+i*.11,.31+i*.14)))))
+ })
+})
+all('.portrait,.campus-photo').forEach(fig=>follow(fig,(r,h)=>{
+ const k=motion.matches?0:clamp((r.top+r.height*.9)/(h+r.height))
+ fig.querySelector('img').style.transform='scale('+(1+.14*k)+')'
+}))
+
+;
+all('.testimony').forEach(group=>{
+ const tabs=Array.from(group.querySelectorAll('button')),strip=group.querySelector('.bubbles'),items=Array.from(strip.children)
+ if(tabs.length<2)return
+ let current=0
+ function mark(i){
+   current=i
+   tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+   strip.style.height=items[i].offsetHeight+'px'
+ }
+ function go(i){
+   i=clamp(i,0,tabs.length-1)
+   mark(i)
+   strip.scrollTo({left:items[i].offsetLeft-items[0].offsetLeft,behavior:motion.matches?'instant':'smooth'})
+ }
+ tabs.forEach((b,i)=>b.onclick=()=>go(i))
+ strip.addEventListener('scroll',()=>{
+  const active=Math.round(strip.scrollLeft/(strip.clientWidth+18))
+  if(current!==active&&items[active])mark(active)
+ },{passive:true})
+ group.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(current+(e.key==='ArrowLeft'?-1:1));tabs[current].focus({preventScroll:true})}}
+ if('ResizeObserver' in window)new ResizeObserver(()=>mark(current)).observe(strip.firstElementChild)
+ addEventListener('resize',()=>mark(current))
+ mark(0)
+})
+
+;
+
+;(()=>{
+ const cover=$('.change-page'),extra=$('.inline')
+ if(extra)extra.href+='#talk-0'
+ let timer=0
+ function reset(){clearTimeout(timer);timer=0;cover.hidden=true}
+ addEventListener('pageshow',reset)
+ addEventListener('pagehide',reset)
+ for(const a of all('.swap a,.inline')){
+  a.addEventListener('click',e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return
+   e.preventDefault()
+   if(timer||a.hasAttribute('aria-current'))return
+   const dest=a.href
+   cover.querySelector('strong').textContent=a.dataset.go==='3'?'看视频':'读文字'
+   cover.hidden=false
+   document.querySelector('video')?.pause()
+   if(/^https?:$/.test(location.protocol)){
+    const link=document.createElement('link');link.rel='prefetch';link.href=dest;document.head.append(link)
+   }
+   timer=setTimeout(()=>location.assign(dest),500)
+  })
+ }
+})()
+
+</script>
+</body></html>
