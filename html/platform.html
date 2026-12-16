@@ -170,6 +170,21 @@ body.docked:not(.quiet) .topbar,body.docked:not(.quiet) .music-toggle{top:calc(v
 @media(max-height:540px){.cinema .place,.cinema .collection{width:min(100%,49.5svh)}}
 .theatre[data-scene="3"] .cinema{background:linear-gradient(#91d6e1,#ffe6aa 60%,#f0ce90 60%)}
 .js .counter b .sr-only{min-width:0}
+
+.sequence{overflow-anchor:none}
+.projection{position:relative;overflow:hidden;background:linear-gradient(#c0e6d6,#e8f2d7 60%,#ffefb9);height:min(66.667vw,320px,37svh)}
+.cinema{transform-origin:50% 0;transform:scale(var(--zoom,1));border-radius:var(--round,0px)}
+@media(max-height:540px){.projection{height:min(33svh,66vw)}}
+@media(prefers-reduced-motion:no-preference){
+ .js .figures>div:not(.preview),.js .counter:not(.preview)>div,.js .counter:not(.preview)>figcaption,.js .arrangements:not(.preview){visibility:hidden}
+ .figures>div,.counter>div,.arrangements,.counter>figcaption{transition:opacity .24s}
+}
+
+.projection{overflow:hidden}
+.projection .cinema{width:auto;aspect-ratio:3/2;max-width:100%;margin:auto;overflow:visible;background:transparent!important;border-radius:0}
+.projection .cinema .motion-scene,.projection .field,.projection .new-order,.projection .collection svg,.projection .stall{overflow:visible;background:transparent}
+.stall{position:absolute;inset:0;width:100%;height:100%}
+.cinema .field .scenery{width:calc(var(--wide,100%) * 1.47);left:calc((100% - var(--wide,100%)) / 2 - 1px);object-position:center 89%}
 </style>
 </head>
 <body>
@@ -200,7 +215,26 @@ body.docked:not(.quiet) .topbar,body.docked:not(.quiet) .music-toggle{top:calc(v
                     <div class="flow-arrow">→</div>
                     <div class="flow-step">线下履约</div><div class="flow-arrow">→</div><div class="flow-step">取餐交付</div>
                 </div>
-                <div class="cinema"><figure class="motion-scene place" role="img" aria-label="点击手机上的餐品，平台向商家发出订单"><svg viewBox="0 0 360 240" class="new-order" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="0" y="0" width="360" height="240" rx="0" fill="#badecf"/><circle cx="44" cy="66" r="122" fill="#e0f1de"/><path fill="#ffefb9" d="M0 215L360 98V242H0"/><g transform="rotate(15 300 60)"><rect x="284" y="5" width="92" height="121" rx="5" fill="#fffdf0"/><path d="M297 38H349M297 53H340M297 68H350M297 83H343" stroke="#cbddd6" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" /><path d="M333 29V111" stroke="#ef6135" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none" /></g><g class="phone"><rect x="149" y="21" width="113" height="208" rx="20" fill="#11656b"/><rect x="144" y="17" width="113" height="208" rx="20" fill="#133747"/><rect x="151" y="24" width="99" height="191" rx="14" fill="#fffdf0"/><rect x="183" y="22" width="37" height="7" rx="4" fill="#133747"/><rect x="162" y="40" width="76" height="56" rx="8" fill="#fbd68d"/><circle cx="202" cy="68" r="25" fill="#167c7d"/><circle cx="202" cy="68" r="21" fill="#fffdf0"/><circle cx="194" cy="66" r="9" fill="#ef6135"/><circle cx="208" cy="70" r="9" fill="#ffca33"/><path fill="#167c7d" d="M201 83Q218 82 217 55Q204 62 201 83"/><rect x="163" y="108" width="51" height="6" rx="3" fill="#133747"/><rect x="163" y="120" width="71" height="4" rx="2" fill="#95c7be"/><rect x="163" y="130" width="39" height="4" rx="2" fill="#95c7be"/><rect x="162" y="153" width="77" height="35" rx="16" fill="#ffca33"/><path d="M188 170L198 179L214 163" stroke="#133747" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none" /><rect x="185" y="205" width="30" height="3" rx="1" fill="#133747"/></g><g class="finger"><path fill="#ffd1b5" d="M293 263L266 233Q254 232 240 215L202 175C197 168 205 160 213 166L247 191Q242 179 256 179Q258 167 272 172Q281 160 294 173L314 194Q321 202 324 215L355 250Z"/><path fill="#167c7d" d="M271 245L322 203L386 262H275Z"/><path fill="#27958b" d="M273 243L322 203L330 211L285 251Z"/><path d="M247 191l10 8M256 179l11 10M272 172l10 9" stroke="#eda483" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" fill="none" /></g><circle class="tapring" cx="203" cy="170" r="13" fill="none" stroke="#e85b28" stroke-width="3"/><defs><mask maskUnits="userSpaceOnUse" id="send-route" x="50" y="95" width="145" height="110"><path d="M170 171Q70 205 73 118" stroke="white" stroke-dasharray="1 1" stroke-dashoffset="1" pathLength="1" fill="none" stroke-width="10"/></mask></defs><path class="signal" mask="url(#send-route)" d="M170 171Q70 205 73 118" stroke-dasharray="4 7"/></svg><div class="slip"><span class="meal"></span><i></i><i></i><i></i><strong>✓</strong></div></figure><figure class="motion-scene rush" role="img" aria-label="食堂窗口接单，餐袋依次打包出餐"><img class="scenery" src="../image/kiosk.webp" alt="" draggable="false" decoding="async"><div class="steam"><i></i><i></i><i></i></div><div class="meal-line"><span class="parcel"><img class="" src="../image/carton.svg" alt="" draggable="false" decoding="async"></span><span class="parcel"><img class="" src="../image/drink.svg" alt="" draggable="false" decoding="async"></span><span class="parcel"><img class="" src="../image/bag.webp" alt="" draggable="false" decoding="async"><b><i class="meal"></i></b></span></div></figure><figure class="motion-scene transport" role="img" aria-label="骑手骑车从食堂经过校园，朝宿舍方向驶去"><div class="field"><img class="scenery" src="../image/land.webp" alt="" draggable="false" decoding="async"><div class="pass"></div><div class="cycle"><i class="contact"></i><img class="vehicle" src="../image/scoot.webp" alt="" draggable="false" decoding="async"><i class="hub front"></i><i class="hub rear"></i></div></div></figure><figure class="motion-scene collection" role="img" aria-label="学生在校园智能取餐柜前查看手机，打开柜门并取走餐袋"><svg viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <div class="projection"><div class="cinema"><figure class="motion-scene place" role="img" aria-label="点击手机上的餐品，平台向商家发出订单"><svg viewBox="0 0 360 240" class="new-order" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="-950" y="0" width="2260" height="240" rx="0" fill="#badecf"/><circle cx="44" cy="66" r="122" fill="#e0f1de"/><path fill="#ffefb9" d="M-950 524L1310 -211V530H-950"/><g transform="rotate(15 300 60)"><rect x="284" y="5" width="92" height="121" rx="5" fill="#fffdf0"/><path d="M297 38H349M297 53H340M297 68H350M297 83H343" stroke="#cbddd6" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" /><path d="M333 29V111" stroke="#ef6135" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none" /></g><g class="phone"><rect x="149" y="21" width="113" height="208" rx="20" fill="#11656b"/><rect x="144" y="17" width="113" height="208" rx="20" fill="#133747"/><rect x="151" y="24" width="99" height="191" rx="14" fill="#fffdf0"/><rect x="183" y="22" width="37" height="7" rx="4" fill="#133747"/><rect x="162" y="40" width="76" height="56" rx="8" fill="#fbd68d"/><circle cx="202" cy="68" r="25" fill="#167c7d"/><circle cx="202" cy="68" r="21" fill="#fffdf0"/><circle cx="194" cy="66" r="9" fill="#ef6135"/><circle cx="208" cy="70" r="9" fill="#ffca33"/><path fill="#167c7d" d="M201 83Q218 82 217 55Q204 62 201 83"/><rect x="163" y="108" width="51" height="6" rx="3" fill="#133747"/><rect x="163" y="120" width="71" height="4" rx="2" fill="#95c7be"/><rect x="163" y="130" width="39" height="4" rx="2" fill="#95c7be"/><rect x="162" y="153" width="77" height="35" rx="16" fill="#ffca33"/><path d="M188 170L198 179L214 163" stroke="#133747" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none" /><rect x="185" y="205" width="30" height="3" rx="1" fill="#133747"/></g><g class="finger"><path fill="#ffd1b5" d="M293 263L266 233Q254 232 240 215L202 175C197 168 205 160 213 166L247 191Q242 179 256 179Q258 167 272 172Q281 160 294 173L314 194Q321 202 324 215L355 250Z"/><path fill="#167c7d" d="M271 245L322 203L386 262H275Z"/><path fill="#27958b" d="M273 243L322 203L330 211L285 251Z"/><path d="M247 191l10 8M256 179l11 10M272 172l10 9" stroke="#eda483" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" fill="none" /></g><circle class="tapring" cx="203" cy="170" r="13" fill="none" stroke="#e85b28" stroke-width="3"/><defs><mask maskUnits="userSpaceOnUse" id="send-route" x="50" y="95" width="145" height="110"><path d="M170 171Q70 205 73 118" stroke="white" stroke-dasharray="1 1" stroke-dashoffset="1" pathLength="1" fill="none" stroke-width="10"/></mask></defs><path class="signal" mask="url(#send-route)" d="M170 171Q70 205 73 118" stroke-dasharray="4 7"/></svg><div class="slip"><span class="meal"></span><i></i><i></i><i></i><strong>✓</strong></div></figure><figure class="motion-scene rush" role="img" aria-label="食堂窗口接单，餐袋依次打包出餐"><svg class="stall" viewBox="0 0 360 240" aria-hidden="true">
+<defs>
+<pattern id="ceramic" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#5fb9aa"/><path d="M0 16V0H16" fill="none" stroke="#afe3cf" stroke-width="1"/></pattern>
+<pattern id="blind" width="42" height="38" patternUnits="userSpaceOnUse"><path fill="#fff1c4" d="M0 0H21V19Q21 30 10 30T0 19Z"/><path fill="#ffb515" d="M21 0H42V19Q42 30 31 30T21 19Z"/></pattern>
+<pattern id="planks" width="28" height="60" patternUnits="userSpaceOnUse"><rect width="28" height="60" fill="#026063"/><path d="M0 0V60" stroke="#044c52" stroke-width="2"/></pattern>
+<g id="bowls"><path d="M0 0H43L36 9H7" fill="#fffce3"/><path d="M1 2H42" stroke="#b6dbd3" stroke-width="2"/></g>
+</defs>
+<path fill="url(#ceramic)" d="M-950 0H1310V180H-950Z"/>
+<path fill="#267e77" d="M-950 93H1310V99H-950Z"/>
+<path fill="#fff3d2" d="M-950 90H1310V94H-950Z"/>
+<path fill="url(#blind)" d="M-950 0H1310V35H-950Z"/>
+<path fill="url(#planks)" d="M-950 180H1310V242H-950Z"/>
+<path fill="#f6a628" d="M-950 170H1310V192H-950Z"/><path fill="#ffcb55" d="M-950 170H1310V177H-950Z"/>
+<path fill="#cb7216" d="M-950 185H1310V191H-950Z"/>
+<use href="#bowls" x="-66" y="81"/><use href="#bowls" x="389" y="81"/><use href="#bowls" x="-66" y="75"/><use href="#bowls" x="389" y="76"/><use href="#bowls" x="-66" y="69"/><use href="#bowls" x="389" y="71"/><use href="#bowls" x="-66" y="63"/><use href="#bowls" x="389" y="66"/><use href="#bowls" x="-66" y="57"/><use href="#bowls" x="389" y="61"/>
+<path fill="#e5e6d8" d="M-76 127H-21V169H-76Z"/><path fill="#a1bdba" d="M-76 137H-57V169H-76Z"/><path d="M-80 127H-18M-56 121H-41" stroke="#274e53" stroke-width="6" stroke-linecap="round"/>
+<path fill="#d6742d" d="M392 143H427L424 171H396Z"/><path d="M410 147Q369 104 405 120Q430 82 418 127Q457 107 410 147" fill="#126956"/>
+<path d="M409 144L404 123M411 144L423 126" stroke="#86c374" stroke-width="3"/>
+<path d="M-3 0V170M363 0V170" stroke="#166d68" stroke-width="9"/>
+</svg><img fetchpriority="low" class="scenery" src="../image/kiosk.webp" alt="" draggable="false" decoding="async"><div class="steam"><i></i><i></i><i></i></div><div class="meal-line"><span class="parcel"><img class="" src="../image/carton.svg" alt="" draggable="false" decoding="async"></span><span class="parcel"><img class="" src="../image/drink.svg" alt="" draggable="false" decoding="async"></span><span class="parcel"><img class="" src="../image/bag.webp" alt="" draggable="false" decoding="async"><b><i class="meal"></i></b></span></div></figure><figure class="motion-scene transport" role="img" aria-label="骑手骑车从食堂经过校园，朝宿舍方向驶去"><div class="field"><img fetchpriority="low" class="scenery" src="../image/land.webp" alt="" draggable="false" decoding="async"><div class="pass"></div><div class="cycle"><i class="contact"></i><img fetchpriority="low" class="vehicle" src="../image/scoot.webp" alt="" draggable="false" decoding="async"><i class="hub front"></i><i class="hub rear"></i></div></div></figure><figure class="motion-scene collection" role="img" aria-label="学生在校园智能取餐柜前查看手机，打开柜门并取走餐袋"><svg viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
  <linearGradient id="yard" x2=".12" y2="1"><stop stop-color="#91d6e1"/><stop offset=".6" stop-color="#ffe6aa"/><stop offset="1" stop-color="#fff1d7"/></linearGradient>
  <pattern id="windows" width="20" height="24" patternUnits="userSpaceOnUse"><path fill="#43788b" d="M1 2H15V20H1Z"/><path d="M1 2H15V7H1Z" fill="#86b9c2"/></pattern>
@@ -210,7 +244,16 @@ body.docked:not(.quiet) .topbar,body.docked:not(.quiet) .music-toggle{top:calc(v
   <path stroke="#d3cbaa" stroke-width="2" d="M9 42H26M9 46H26"/>
  </pattern>
 </defs>
-<rect width="420" height="280" fill="url(#yard)"/>
+<rect x="-950" width="2320" height="280" fill="url(#yard)"/>
+<path d="M-950 124L-150 44 15 92H416L500 46 1360 125V225H-950Z" fill="#8fc2b6"/>
+<path fill="#ffce89" d="M-520 87H0V220H-520ZM410 104H1320V222H410Z"/>
+<path fill="url(#windows)" d="M-510 94H0V215H-510ZM411 109H1320V215H411Z"/>
+<path d="M-520 83H0M410 98H1320" stroke="#f98e50" stroke-width="12"/>
+<path d="M-520 154H0M416 154H1320" stroke="#ffeab3" stroke-width="7"/>
+<path fill="#277763" d="M389 0H553Q527 25 500 17Q469 60 446 46Q450 81 413 92L384 95Z"/>
+<path fill="#5ba55b" d="M380 0H529Q485 26 461 21Q438 36 388 25Z"/>
+<path fill="#559666" d="M-955 169H-95Q-64 140-35 180Q-11 159 24 187V230H-955ZM411 168Q459 148 486 184Q508 150 541 172H1360V230H411Z"/>
+<path fill="#258172" d="M-950 189H-85Q-48 157 13 201V228H-950ZM419 179Q461 173 480 204Q533 161 572 195H1360V233H420Z"/>
 <circle cx="229" cy="44" r="29" fill="#fff5c5"/>
 <path fill="#fffbe8" d="M0 51L148 42Q159 30 177 36Q185 21 202 33Q219 32 224 43L252 52ZM277 29Q308 27 314 20Q328 5 347 20Q366 16 381 25L420 31Z"/>
 <path fill="#8fc2b6" d="M137 130L232 60L270 86L356 47L419 62V180H136Z"/>
@@ -221,7 +264,7 @@ body.docked:not(.quiet) .topbar,body.docked:not(.quiet) .music-toggle{top:calc(v
 <path d="M294 0H420Q403 41 373 28Q359 51 337 39Q304 56 294 0" fill="#5ba55b"/>
 <path fill="#559666" d="M165 229V194Q203 165 212 182Q234 141 274 174L364 186Q394 146 420 167V239Z"/>
 <path fill="#258172" d="M150 229Q192 186 213 207Q232 178 263 199L399 203Q405 179 420 178V239Z"/>
-<path fill="#f0ce90" d="M0 222H420V280H0Z"/><path fill="#ce996a" d="M0 252H169L232 225H0Z"/>
+<path fill="#f0ce90" d="M-950 222H1360V281H-950Z"/><path fill="#ce996a" d="M-55 252H169L232 225H0Z"/>
 <g>
  <path fill="#0a4b55" d="M4 36H191V245H4Z"/>
  <path d="M188 35L201 47V230L188 245Z" fill="#1d6967"/>
@@ -279,7 +322,7 @@ body.docked:not(.quiet) .topbar,body.docked:not(.quiet) .music-toggle{top:calc(v
  <g class="grip"><path d="M8 -9L-3 -10L-12 -6Q-16 -3 -12 2L-6 9L7 9Z" fill="#ffdbb9"/></g>
 </g>
 </svg>
-</figure></div></div><p class="editorial-copy">消费者产生需求，平台汇集并组织订单，商家与劳动者再通过备餐、取送、运输等环节完成服务。</p>
+</figure></div></div></div><p class="editorial-copy">消费者产生需求，平台汇集并组织订单，商家与劳动者再通过备餐、取送、运输等环节完成服务。</p>
                 <p class="editorial-copy">订单连接的不只是消费与交易，也连接着具体的工作流程。市场需求影响订单的产生与分布，而平台规则、服务场景及劳动组织方式，则影响这些订单如何被完成。</p><div class="article reporting"><h2>订单集中到来时，谁来接住</h2><figure class="report-graphic figures bleed"><figcaption>美团 · 2024 年</figcaption>
 <div class="annual"><svg viewBox="0 0 135 111" aria-hidden="true"><rect x="24" y="12" width="88" height="90" rx="8" fill="#ffb53f"/><path d="M14 26V9H98V26" fill="#f7932d"/><path d="M9 23H105V106L95 99L84 106L72 99L62 106L52 99L41 106L30 99L19 106L9 99" fill="#fff9df"/><path stroke="#78a8a2" stroke-width="5" d="M20 38H89M20 51H67M20 63H53M20 77H63"/><circle cx="96" cy="78" r="29" fill="#ffd44e"/><circle cx="96" cy="78" r="22" fill="none" stroke="#ec9826" stroke-width="3"/><text x="96" y="88" text-anchor="middle" font-size="28" font-weight="800" fill="#a45e17">¥</text></svg><div>全年配送服务收入<strong>约 <b>980.65</b> 亿元</strong></div></div>
 <div class="peak"><div>立秋当天 · 即时配送订单峰值<strong>约 <b>9800</b> 万单</strong></div><svg viewBox="0 0 135 111" aria-hidden="true"><rect x="16" y="13" width="106" height="91" rx="11" fill="#fff9da"/><path d="M16 42V22Q16 13 27 13H111Q122 13 122 23V42" fill="#ee7044"/><path d="M41 7V25M96 7V25" stroke="#0b4d56" stroke-linecap="round" stroke-width="8"/><g fill="#326e76"><rect x="30" y="50" width="12" height="10" rx="3"/><rect x="51" y="50" width="12" height="10" rx="3"/><rect x="72" y="50" width="12" height="10" rx="3"/><rect x="93" y="50" width="12" height="10" rx="3"/><rect x="30" y="67" width="12" height="10" rx="3"/><rect x="51" y="67" width="12" height="10" rx="3"/><rect x="72" y="67" width="12" height="10" rx="3"/><rect x="93" y="67" width="12" height="10" rx="3"/><rect x="30" y="84" width="12" height="10" rx="3"/><rect x="51" y="84" width="12" height="10" rx="3"/><rect x="72" y="84" width="12" height="10" rx="3"/><rect x="93" y="84" width="12" height="10" rx="3"/></g><circle cx="98" cy="72" r="16" fill="#ffc438"/><path d="M91 72L97 78L107 66" fill="none" stroke="#193840" stroke-width="4"/></svg></div></figure><p>美团《2024 年度报告》披露，当年配送服务收入约为 980.65 亿元。另据公司年度业绩发布，立秋当天即时配送订单量达到全年单日峰值，约 9800 万单。</p><p>前一个数字记录企业的配送业务收入，后一个记录高峰当天的配送需求，范围还包括餐饮以外的即时零售。要看高峰怎样改变工作，还得走到接单的一端。</p><p>《新华每日电讯》2025 年走访的一位商家说，店里原来平均每天出约 100 单，后来一天能出 150 至 160 单。订单多起来，店员要多做的备餐和打包工作也随之增加。</p><figure class="report-graphic counter"><figcaption>《新华每日电讯》走访商家的日出单量</figcaption><div><b>约 <span>100</span> 单</b>原来平均每天</div><div><b><span>150</span> 至 <span>160</span> 单</b>后来一天能出</div><svg viewBox="0 0 360 103" aria-hidden="true"><path fill="#0d6667" d="M0 85H360V101H0Z"/><path stroke="#f6c36c" stroke-width="6" stroke-dasharray="10 9" class="rollers" d="M-38 94H398"/><g class="conveyor"><g id="bags"><g transform="translate(9 0)"><g class="box" style="--n:0"><path d="M16 36V20Q29 1 42 20V36" fill="none" stroke="#0e5a60" stroke-width="4"/><path d="M5 32H53L58 85H0Z" fill="#ffd153"/><path d="M43 32H53L58 85H44Z" fill="#c97830"/><path d="M11 45H35V65H11Z" fill="#fffadd"/><path d="M15 51H31M15 58H27" stroke="#67978e" stroke-width="3"/></g></g><g transform="translate(80 0)"><g class="box" style="--n:1"><path d="M16 36V20Q29 1 42 20V36" fill="none" stroke="#0e5a60" stroke-width="4"/><path d="M5 32H53L58 85H0Z" fill="#ed8646"/><path d="M43 32H53L58 85H44Z" fill="#c97830"/><path d="M11 45H35V65H11Z" fill="#fffadd"/><path d="M15 51H31M15 58H27" stroke="#67978e" stroke-width="3"/></g></g><g transform="translate(151 0)"><g class="box" style="--n:2"><path d="M16 36V20Q29 1 42 20V36" fill="none" stroke="#0e5a60" stroke-width="4"/><path d="M5 32H53L58 85H0Z" fill="#ffd153"/><path d="M43 32H53L58 85H44Z" fill="#c97830"/><path d="M11 45H35V65H11Z" fill="#fffadd"/><path d="M15 51H31M15 58H27" stroke="#67978e" stroke-width="3"/></g></g><g transform="translate(222 0)"><g class="box" style="--n:3"><path d="M16 36V20Q29 1 42 20V36" fill="none" stroke="#0e5a60" stroke-width="4"/><path d="M5 32H53L58 85H0Z" fill="#ed8646"/><path d="M43 32H53L58 85H44Z" fill="#c97830"/><path d="M11 45H35V65H11Z" fill="#fffadd"/><path d="M15 51H31M15 58H27" stroke="#67978e" stroke-width="3"/></g></g><g transform="translate(293 0)"><g class="box" style="--n:4"><path d="M16 36V20Q29 1 42 20V36" fill="none" stroke="#0e5a60" stroke-width="4"/><path d="M5 32H53L58 85H0Z" fill="#ffd153"/><path d="M43 32H53L58 85H44Z" fill="#c97830"/><path d="M11 45H35V65H11Z" fill="#fffadd"/><path d="M15 51H31M15 58H27" stroke="#67978e" stroke-width="3"/></g></g></g><use href="#bags" x="-355"/></g></svg></figure><h2>同样是送餐，工作怎样安排</h2><p>2023 年，饿了么披露活跃骑手超过 400 万人。到 2026 年 1 月，《工人日报》报道京东外卖的全职骑手超过 15 万人。前者看接单活跃情况，后者看全职人员，两者不能相加或用来比较平台的就业规模。</p><figure class="report-graphic arrangements"><figcaption>校内配送可以怎样安排</figcaption><svg viewBox="0 0 360 140" aria-hidden="true"><path d="M180 63V91H54V108M180 91H306V108M180 89V108" stroke="#258b7c" stroke-width="3" fill="none"/><rect x="129" y="17" width="102" height="51" fill="#126067"/><path fill="#f9bc39" d="M125 8H235L250 34H110Z"/><path d="M134 11L124 32M152 11L147 32M171 11L170 32M189 11L190 32M208 11L213 32M226 11L236 32" stroke="#fff9dc" stroke-width="12"/><text x="180" y="57">校园食堂</text><g class="box" style="--n:0"><rect x="0" y="105" rx="17" width="108" height="34" fill="#13696c"/><text x="54" y="127">商家自送</text></g><g class="box" style="--n:1"><rect x="126" y="105" rx="17" width="108" height="34" fill="#13696c"/><text x="180" y="127">学生兼职</text></g><g class="box" style="--n:2"><rect x="252" y="105" rx="17" width="108" height="34" fill="#13696c"/><text x="306" y="127">骑手驻点</text></g></svg></figure><p>当用户在学校里点餐，送餐人又是谁？华东师范大学转载的报道显示，高校食堂接入线上点餐后，校内有商家自行配送、学生兼职和骑手驻点等安排。到了交付环节，一些学校还设置了智能取餐柜。</p><p>订单数量的变化，并不必然等同于新增岗位数量的变化。要理解平台经济如何影响劳动，还需要进入具体的工作场景。</p></div></section><nav class="pager"><a href="data.html" data-step="-1"><small></small><strong></strong></a><a href="film.html" data-step="1"><small></small><strong></strong></a></nav></main></div>
@@ -330,6 +373,72 @@ if(page>=0){
   if(params.has('play'))$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
 }
 ;
+
+;// 本页即将使用的素材提前解码。弱网和省流模式只请求当前所需的图片。
+const mediaQueue=(()=>{
+ const net=navigator.connection
+ const limited=!!(net?.saveData||/2g/.test(net?.effectiveType||''))
+ const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:900}):setTimeout(fn,100)
+ const images=new Map()
+ function decode(img){
+   if(!img)return Promise.resolve()
+   if(img.loading==='lazy')img.loading='eager'
+   if(img.decode)return img.decode().catch(()=>{})
+   if(img.complete)return Promise.resolve()
+   return new Promise(done=>{for(const name of ['load','error'])img.addEventListener(name,done,{once:true})})
+ }
+ function prep(src,urgent=false){
+   if(!src||(!urgent&&limited))return Promise.resolve()
+   const key=new URL(src,document.baseURI).href
+   if(!images.has(key)){
+     const image=new Image()
+     image.decoding='async'
+     image.fetchPriority=urgent?'high':'low'
+     image.src=key
+     const task=decode(image).then(()=>{if(!image.naturalWidth)images.delete(key)})
+     images.set(key,{image,task})
+   }
+   const item=images.get(key)
+   if(urgent)item.image.fetchPriority='high'
+   return item.task
+ }
+ function near(el,fn,margin=1){
+   if(!el)return
+   if(!('IntersectionObserver' in window)){idle(fn);return}
+   const io=new IntersectionObserver(rows=>{
+     if(rows.some(x=>x.isIntersecting)){io.disconnect();fn()}
+   },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
+   io.observe(el)
+ }
+ const first={city:'dri-d6eb8d12.webp',platform:'kiosk.webp',film:'15-ed551a72.webp',story:'10-79ca780a.webp',ride:'ready.webp',rider:'rest.webp'}
+ function hint(link){
+   if(limited||!link)return
+   const name=link.pathname.split('/').pop().split('.')[0]
+   if(first[name])idle(()=>prep((page<0?'':'../')+'image/'+first[name]))
+ }
+ if(page>=0){
+   const next=$('.pager a[data-step="1"]')
+   if(next&&!limited)near($('.pager'),()=>hint(next),.55)
+   all('.swap a:not([aria-current])').forEach(a=>a.addEventListener('pointerdown',()=>hint(a),{once:true}))
+ }else{
+   const menu=$('.opening-menu')
+   function warmMenu(){
+     if(!document.documentElement.classList.contains('opening-directory'))return
+     const start=picks.length?picks[0]:0
+     hint($('.dish[data-id="'+start+'"] a'))
+   }
+   if(menu){
+     menu.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')hint(e.target.closest('.dish a'))})
+     menu.addEventListener('pointerdown',e=>hint(e.target.closest('a')))
+     warmMenu()
+     const watch=new MutationObserver(()=>{if(document.documentElement.classList.contains('opening-directory')){warmMenu();watch.disconnect()}})
+     watch.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+   }
+ }
+ return {prep,decode,idle,near,limited}
+})()
+;
+
 document.documentElement.classList.add('js')
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n))
 const span=(n,a,b)=>clamp((n-a)/(b-a))
@@ -432,8 +541,13 @@ function run(now){
  draw(t)
  if(t<1&&visible)frame=requestAnimationFrame(run)
 }
+function prepareScene(i){
+ if(panels[i])panels[i].querySelectorAll('img').forEach(img=>mediaQueue.decode(img))
+}
 function selectScene(i){
  if(active===i)return
+ prepareScene(i)
+ if(!mediaQueue.limited)mediaQueue.idle(()=>prepareScene(i+1))
  active=i;cancelAnimationFrame(frame);frame=0
  steps.forEach((el,j)=>el.classList.toggle('on',i===j))
  panels.forEach((el,j)=>{
@@ -444,7 +558,18 @@ function selectScene(i){
  start=performance.now()
  run(start)
 }
+const projection=$('.projection'),lead=$('.sequence .headline'),strip=$('.flow-strip')
 function timeline(){
+ const view=innerHeight,full=cinema.offsetHeight
+ const finalHeight=Math.max(0,Math.min(full,view*.288-strip.offsetHeight))
+ const amount=ease(span(-lead.getBoundingClientRect().bottom,0,view*.35))
+ const next=full-(full-finalHeight)*amount
+ if(full&&projection.dataset.px!==next.toFixed(2)+'/'+projection.clientWidth+'/'+full){
+   projection.dataset.px=next.toFixed(2)+'/'+projection.clientWidth+'/'+full
+   projection.style.height=next+'px'
+   projection.style.setProperty('--zoom',next/full)
+   projection.style.setProperty('--wide',projection.clientWidth*full/next+'px')
+ }
  const h=innerHeight,r=theatre.getBoundingClientRect(),picture=cinema.getBoundingClientRect()
  const docked=r.top<=1&&r.bottom>0
  document.body.classList.toggle('docked',docked)
@@ -502,11 +627,17 @@ graphics.forEach(el=>{
  follow(el,(r,h)=>{
    const edge=Math.max(0,theatre.getBoundingClientRect().bottom)
    const line=Math.min(h*.66,(edge+h)*.5)
-   const inFrame=r.bottom>edge&&r.top<h
-   if(!motion.matches&&r.top>=h){
+   const atEnd=scrollY+h>=document.documentElement.scrollHeight-2
+   const preview=motion.matches||atEnd||r.top<=h*.75
+   el.classList.toggle('preview',preview)
+   if(el.classList.contains('counter')){
+     const belt=el.querySelector('svg').getBoundingClientRect()
+     el.classList.toggle('running',!motion.matches&&belt.top<=h*.90&&belt.bottom>edge)
+   }
+   if(!preview){
       if(played){finish();played=false;el.classList.remove('played')}
    }else if(!played&&(motion.matches||r.top+Math.min(r.height*.4,h*.09)<=line||scrollY+h>=document.documentElement.scrollHeight-2))enter()
-   if(el.classList.contains('counter'))el.classList.toggle('running',played&&inFrame&&!motion.matches)
+   
  })
 })
 motion.addEventListener?.('change',()=>{active=-1;queuePaint()})

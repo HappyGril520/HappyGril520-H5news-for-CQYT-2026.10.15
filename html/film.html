@@ -97,7 +97,7 @@ video{width:100%;height:100%;display:block;object-fit:contain}
         </div>
     </div><main class="content-body"><section class="screen bleed"><header class="headline"><div>微观社会观察</div><h1>当配送服务进入校园</h1></header><nav class="swap" aria-label="校园报道版本"><a aria-current="page" href="film.html" data-go="3">看视频</a><a href="story.html" data-go="4">读文字</a></nav>            <h3 class="video-heading reveal-item">校园观察｜校园餐饮与配送服务</h3>
             <div class="video-container-16-9 reveal-item">
-                <video poster="../image/15.jpg" controls playsinline preload="none">
+                <video poster="../image/15-ed551a72.webp" controls playsinline preload="none">
                     <source src="../video/video_01.mp4" type="video/mp4">
                     您的浏览器不支持视频播放。
                 </video>
@@ -151,6 +151,72 @@ if(page>=0){
   if(params.has('play'))$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
 }
 ;
+
+;// 本页即将使用的素材提前解码。弱网和省流模式只请求当前所需的图片。
+const mediaQueue=(()=>{
+ const net=navigator.connection
+ const limited=!!(net?.saveData||/2g/.test(net?.effectiveType||''))
+ const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:900}):setTimeout(fn,100)
+ const images=new Map()
+ function decode(img){
+   if(!img)return Promise.resolve()
+   if(img.loading==='lazy')img.loading='eager'
+   if(img.decode)return img.decode().catch(()=>{})
+   if(img.complete)return Promise.resolve()
+   return new Promise(done=>{for(const name of ['load','error'])img.addEventListener(name,done,{once:true})})
+ }
+ function prep(src,urgent=false){
+   if(!src||(!urgent&&limited))return Promise.resolve()
+   const key=new URL(src,document.baseURI).href
+   if(!images.has(key)){
+     const image=new Image()
+     image.decoding='async'
+     image.fetchPriority=urgent?'high':'low'
+     image.src=key
+     const task=decode(image).then(()=>{if(!image.naturalWidth)images.delete(key)})
+     images.set(key,{image,task})
+   }
+   const item=images.get(key)
+   if(urgent)item.image.fetchPriority='high'
+   return item.task
+ }
+ function near(el,fn,margin=1){
+   if(!el)return
+   if(!('IntersectionObserver' in window)){idle(fn);return}
+   const io=new IntersectionObserver(rows=>{
+     if(rows.some(x=>x.isIntersecting)){io.disconnect();fn()}
+   },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
+   io.observe(el)
+ }
+ const first={city:'dri-d6eb8d12.webp',platform:'kiosk.webp',film:'15-ed551a72.webp',story:'10-79ca780a.webp',ride:'ready.webp',rider:'rest.webp'}
+ function hint(link){
+   if(limited||!link)return
+   const name=link.pathname.split('/').pop().split('.')[0]
+   if(first[name])idle(()=>prep((page<0?'':'../')+'image/'+first[name]))
+ }
+ if(page>=0){
+   const next=$('.pager a[data-step="1"]')
+   if(next&&!limited)near($('.pager'),()=>hint(next),.55)
+   all('.swap a:not([aria-current])').forEach(a=>a.addEventListener('pointerdown',()=>hint(a),{once:true}))
+ }else{
+   const menu=$('.opening-menu')
+   function warmMenu(){
+     if(!document.documentElement.classList.contains('opening-directory'))return
+     const start=picks.length?picks[0]:0
+     hint($('.dish[data-id="'+start+'"] a'))
+   }
+   if(menu){
+     menu.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')hint(e.target.closest('.dish a'))})
+     menu.addEventListener('pointerdown',e=>hint(e.target.closest('a')))
+     warmMenu()
+     const watch=new MutationObserver(()=>{if(document.documentElement.classList.contains('opening-directory')){warmMenu();watch.disconnect()}})
+     watch.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+   }
+ }
+ return {prep,decode,idle,near,limited}
+})()
+;
+
 document.documentElement.classList.add('js')
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n))
 const span=(n,a,b)=>clamp((n-a)/(b-a))

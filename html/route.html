@@ -54,209 +54,35 @@ cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inheri
 .sheet-film{color:#f9f7e8}.sheet-film .screen p:first-of-type{text-wrap:balance}.headline h1 span{display:block}.sheet-story .campus-photo img{transform-origin:bottom}.campus-photo figcaption{position:relative}.credits h2{margin:0;font-size:14px}.sheet-observation .content-body{padding-bottom:0!important}.sheet-after .endpic{width:100%;height:clamp(260px,46svh,440px)}.sheet-after .endpic img{display:block;width:100%;height:100%;object-fit:cover;object-position:80% 50%}.sheet-after .article>p:nth-child(2){text-wrap:balance}
 
 .quiet .topbar:focus-within{transform:translateX(-50%)}.quiet .music-toggle:focus-visible{transform:none}
-
-        /* 校园餐饮数字化插画 */
-        @supports (overflow: clip) {
-            body:not(.modal-open),
-            .h5-container { overflow-x: clip; }
-        }
-
-        .campus-order-roll {
-            --track-gap: clamp(1.45rem, 4.4vw, 2.25rem);
-            --bowl-window: clamp(13rem, 35svh, 19rem);
-            position: relative;
-            isolation: isolate;
-            overflow: clip;
-            margin: 0.55rem -1.5rem 1.5rem;
-        }
-
-        .order-scene { position: relative; }
-        .campus-order-roll figure { margin: 0; }
-        .campus-order-roll img { display: block; width: 100%; height: auto; }
-        .order-route {
-            position: absolute;
-            z-index: -1;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
-        .order-route path {
-            fill: none;
-            stroke: #edb900;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            stroke-dasharray: 1;
-            stroke-dashoffset: 1;
-        }
-        .order-route-main { stroke-width: 17; }
-        .order-route-branch { stroke-width: 8; }
-
-        .order-caption {
-            position: relative;
-            box-sizing: border-box;
-            width: 60%;
-            margin: clamp(0.625rem, 1.75svh, 0.875rem) auto 0 1%;
-            padding: 0.16em 0.12em;
-            background: rgb(255 255 255 / 76%);
-            color: #263347;
-            font-family: "Noto Serif CJK SC", "Songti SC", SimSun, serif;
-            font-size: clamp(1.75rem, 7.4vw, 2.28rem);
-            font-weight: 550;
-            line-height: 1.28;
-            text-align: left;
-            text-indent: 2em;
-            text-wrap: balance;
-            overflow-wrap: anywhere;
-        }
-        .order-caption[data-caption-side="right"] { margin-inline: auto 1%; }
-        .order-caption strong {
-            color: #a16c00;
-            font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
-            font-weight: 800;
-        }
-        .order-roll-ready .order-caption {
-            opacity: var(--caption-alpha, 0);
-            transform: translate(var(--caption-slide, 0px), var(--caption-shift, 0px));
-        }
-
-        .order-student-scene {
-            padding-top: clamp(2.35rem, 6.5vh, 4.75rem);
-            padding-bottom: clamp(3rem, 9svh, 5rem);
-        }
-        .campus-order-roll .order-student-figure {
-            position: relative;
-            width: 112%;
-            margin-left: -2.5%;
-            aspect-ratio: 1677 / 1576;
-            overflow: hidden;
-        }
-        .order-student-layers { position: absolute; inset: 0; isolation: isolate; }
-        .order-student-layers img { position: absolute; max-width: none; }
-        /* PSD registration uses a 1677 × 1576 canvas and retains the body's left padding. */
-        .order-student-layers .order-student-body {
-            z-index: 3;
-            width: 100%;
-            left: 0;
-            top: 6.472%;
-            opacity: var(--student-alpha, 1);
-            transform: translateX(var(--student-right, 0px));
-        }
-        .order-student-layers .order-student-phone {
-            z-index: 1;
-            width: 28.742%;
-            left: 1.371%;
-            top: 55.584%;
-            opacity: var(--phone-alpha, 1);
-            transform: translate(var(--phone-right, 0px), var(--phone-down, 0px));
-        }
-        .order-student-layers .order-student-hand {
-            z-index: 2;
-            width: 47.167%;
-            left: 26.416%;
-            top: 59.708%;
-            opacity: var(--student-alpha, 1);
-            transform: translate(
-                calc(var(--student-right, 0px) + var(--tap-x, 0%)),
-                var(--tap-y, 0%)
-            );
-        }
-
-        .order-kitchen-scene { padding-bottom: var(--track-gap); }
-        .campus-order-roll .order-kitchen-figure {
-            position: relative;
-            width: 94%;
-            margin-inline: auto;
-            overflow: hidden;
-            aspect-ratio: 1420 / 1009;
-        }
-        .order-kitchen-figure img {
-            opacity: var(--kitchen-alpha, 1);
-            transform: translateY(var(--kitchen-down, 0px));
-        }
-        .order-soft-edge {
-            -webkit-mask-image: linear-gradient(#000 0 87%, transparent 100%);
-            mask-image: linear-gradient(#000 0 87%, transparent 100%);
-        }
-        .order-soft-edge::after {
-            content: "";
-            position: absolute;
-            z-index: 4;
-            inset: auto 0 0;
-            height: 13%;
-            pointer-events: none;
-            -webkit-backdrop-filter: blur(5px);
-            backdrop-filter: blur(5px);
-            -webkit-mask-image: linear-gradient(transparent, #000);
-            mask-image: linear-gradient(transparent, #000);
-        }
-
-        .order-bowl-scene { padding-bottom: calc(var(--track-gap) + 0.75rem); }
-        .order-bowl-stage { display: grid; place-items: center; height: var(--bowl-window); }
-        .order-bowl-stage img {
-            width: 52%;
-            max-width: 13.5rem;
-            opacity: var(--bowl-alpha, 1);
-            transform: scale(var(--bowl-scale, 1));
-            transform-origin: center;
-        }
-
-        .order-rider-scene { padding-bottom: 1.2rem; }
-        .campus-order-roll .order-rider-figure {
-            width: 82%;
-            margin-inline: auto;
-            aspect-ratio: 1028 / 1158;
-        }
-        .order-rider-figure img {
-            opacity: var(--rider-alpha, 1);
-            transform: translate(var(--rider-x, 0px), var(--rider-y, 0px));
-        }
-
-        @media (max-width: 350px) {
-            .order-route-main { stroke-width: 14; }
-            .order-route-branch { stroke-width: 7; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .order-roll-ready .order-caption,
-            .campus-order-roll img { opacity: 1; transform: none; }
-            .campus-order-roll .order-student-layers img { opacity: 1; transform: none; }
-        }.campus-order-roll{margin-inline:calc(-1 * clamp(18px,5.6vw,26px));counter-reset:scene}
-.order-scene{counter-increment:scene}
-.order-route-main{stroke-width:6}
-.order-route-branch{stroke-width:2.5}
-.order-route path{stroke:#ffcd38}
-.order-caption,.order-caption[data-caption-side="right"]{width:100%;text-indent:0;background:white;margin:20px 0 16px;padding:16px 14px 20px;font:600 14px/1.65 system-ui,sans-serif;text-align:center;color:#805614}
-.order-caption:before{content:'0' counter(scene);display:inline-block;border-radius:16px;background:#ffdb42;color:#261c0c;margin-right:8px;padding:1px 9px;font:700 13px/20px Arial}
-.order-caption strong{display:block;font:700 clamp(17px,5vw,22px)/1.65 system-ui,sans-serif;margin-top:7px;color:#222}
-.order-rider-figure{max-width:320px}
-.closing-thought h3{margin-bottom:12px;font-size:19px}
-.order-student-scene{padding-top:1rem}
-@media(prefers-reduced-motion:reduce){.campus-order-roll.order-roll-ready .order-caption{opacity:1;transform:none}}
-
-.sheet-route{background:linear-gradient(to bottom,#fbd578,#fff9ed 13%,#fff9ed 65%,#e5f3eb 82%,#fff7da)}.order-caption,.order-caption[data-caption-side=right]{background:#fff9ed;padding-block:24px;margin-bottom:4px}
-.campus-order-roll{margin-inline:calc(-1 * var(--in))}.order-scene figure{isolation:isolate}.order-scene figure:before{content:'';position:absolute;z-index:-1;inset:4% 9%;border-radius:50%;background:#ffdfa0}.order-kitchen-scene figure:before{background:#bee3d8}.order-rider-scene figure:before{background:#f5ce94}
-
-
-.handover{margin-block:0 24px}
-.handover svg,.handoff-art{width:100%;display:block}
-.handover text{font-size:15px;font-weight:700;text-anchor:middle;fill:white}
-.handover figcaption{display:flex;justify-content:center;gap:22px;color:#224955;font-weight:600}
-.handover span:before{content:'';display:inline-block;vertical-align:middle;width:21px;margin-right:7px;border-top:3px dotted #789795}
-.handover span+span:before{border-top:3px solid #057975}
-#leg{stroke-dasharray:1 1}
-.case-note{text-align:center;padding:24px var(--in);margin:22px calc(-1 * var(--in)) 32px;background:linear-gradient(transparent,#fff3ca,transparent)}
-.case-note figcaption{font-weight:700;font-size:16px;color:#865111}
-.case-note div{display:flex;align-items:center;justify-content:space-around;margin-top:14px;font-size:14px}
-.case-note div+div{padding-top:16px;border-top:1px solid #bf98495e}
-.case-note span{display:grid}.case-note b{color:#115a61;font:900 clamp(22px,7vw,32px)/1.4 system-ui}.case-note svg{width:20%}
-.case-note strong{font-size:21px}
-.handoff-art{margin:16px calc(-1 * var(--in)) -2px;width:calc(100% + var(--in) * 2)}
-.sheet-route .takeaway{margin-block:0;padding-top:10px}
-.sheet-route .pager{margin-top:0;background:linear-gradient(#10555d,#103d4b);color:white}
-.sheet-route .pager a+a:after{background:#ffce3d;color:#113842}
-.sheet-route .topbar span{background:#fffef0dc;padding:0 8px}
-.sheet-route .takeaway h2:before{display:none}
-
+.sheet-route{background:linear-gradient(#a2dfe4,#fff9e5 700px,#fffaf1 75%,#c7e7dd)}
+.headline{padding-bottom:9px}.headline span{display:block}
+.deck{margin:0 0 16px;color:#145664;font-weight:650}
+.comparison{margin-block:12px 26px}
+.comparison [role=group]{display:flex;margin:8px auto 0;width:max-content;background:#fffbef;padding:4px;border-radius:40px;position:relative;z-index:2}
+.comparison button{font-weight:700;padding:10px clamp(9px,3.8vw,23px);font-size:clamp(13px,3.7vw,16px);border-radius:24px}
+.comparison button[aria-pressed=true]{background:var(--amber)}
+.plaza{display:block;width:100%;margin-top:-6px;mask-image:linear-gradient(transparent,#000 16%,#000 93%,transparent)}
+.clouds{animation:float-by 12s alternate ease-in-out infinite}
+@keyframes float-by{to{transform:translateX(38px)}}
+.comparison[data-way="0"] .bike,.comparison[data-way="1"] .stride{display:none}
+.comparison figcaption{margin:15px var(--in) 0;font-size:16px;min-height:5.25em;line-height:1.75}
+.comparison b{display:block;color:#0a5957;font-size:18px}
+.roles{margin:22px 0 26px}
+.roles figcaption,.wages figcaption,.staff figcaption{text-align:center;color:#825216;font-weight:700;font-size:15px}
+.roles div{display:flex;align-items:center;gap:6%;padding:16px 0;border-bottom:1px dashed #cbba96}
+.roles svg{width:21%;flex-shrink:0}
+.roles p{font-size:16px;line-height:1.75;margin:0}
+.roles b{display:block;color:#006b69}
+.wages,.staff{text-align:center;padding:18px 0 24px;background:linear-gradient(100deg,#fff0c8,#fbebc3);margin:22px 0;position:relative}
+.wages:before,.staff:before{content:"";display:block;position:absolute;top:0;left:0;width:100%;height:6px;background:radial-gradient(circle at 50% 0,#fffaf1 4px,transparent 4.5px) 0 0/5% 100%}
+.wages div{display:grid;grid-template-columns:1fr 1fr;margin-top:17px}
+.wages span{font-size:14px}.wages span+span{border-left:1px dashed #af9764}
+.wages b,.staff strong{display:block;font-size:clamp(20px,5.7vw,26px);color:#075d5c}
+.staff strong{font-size:clamp(18px,5vw,24px);margin:4px 0 12px}
+.staff em{font:900 44px Arial;color:#b05a09}
+.staff span{font-size:clamp(13px,3.5vw,16px);display:inline-block;padding:5px 2%;border-radius:8px;background:#fffaf0;margin:0 1%}
+.takeaway{margin-bottom:0}
+.sheet-route .pager{margin-top:0;background:linear-gradient(#10555d 11%,#ffdc69 11%)}
 </style>
 </head>
 <body>
@@ -280,76 +106,75 @@ cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inheri
             <div class="reading-progress-fill" id="reading-progress-fill"></div>
             <img class="reading-progress-thumb" id="reading-progress-thumb" src="../image/track-route.svg" alt="" draggable="false">
         </div>
-    </div><main class="content-body"><header class="headline"><div>现象归纳</div><h1>校园餐饮数字化<span>与劳动生态</span></h1></header><p class="intro">往下滑，跟着这份午饭从手机屏幕走到配送箱。</p><section aria-label="校园餐饮数字化与劳动生态">                <div class="campus-order-roll">
-                    <svg class="order-route" aria-hidden="true" focusable="false">
-                        <path class="order-route-main" pathLength="1"></path>
-                        <path class="order-route-branch" pathLength="1"></path>
-                        <path class="order-route-branch" pathLength="1"></path>
-                        <path class="order-route-branch" pathLength="1"></path>
-                        <path class="order-route-branch" pathLength="1"></path>
-                    </svg>
-
-                    <div class="order-scene order-student-scene">
-                        <figure class="order-student-figure order-soft-edge">
-                            <div class="order-student-layers" role="img" aria-label="学生用手机点餐">
-                                <img class="order-student-body" src="../image/oder01body.png" alt="">
-                                <img class="order-student-phone" src="../image/oder01lefthand.png" alt="">
-                                <img class="order-student-hand" src="../image/oder01rghithand.png" alt="">
-                            </div>
-                        </figure>
-                        <p class="order-caption" data-caption-side="left"><span>学生下单<strong>赶在下课前，先点好午饭。</strong></span></p>
-                    </div>
-
-                    <div class="order-scene order-kitchen-scene">
-                        <figure class="order-kitchen-figure order-soft-edge">
-                            <img src="../image/oder02.png" alt="食堂职工把餐装进餐盒">
-                        </figure>
-                        <p class="order-caption" data-caption-side="right"><span>档口接单<strong>一边顾着窗口，一边打包。</strong></span></p>
-                    </div>
-
-                    <div class="order-scene order-bowl-scene">
-                        <figure class="order-bowl-stage">
-                            <img src="../image/oder03.png" alt="打包完成的外卖餐盒">
-                        </figure>
-                        <p class="order-caption" data-caption-side="right"><span>等待取餐<strong>饭装进餐盒，轮到配送员接手。</strong></span></p>
-                    </div>
-
-                    <div class="order-scene order-rider-scene">
-                        <figure class="order-rider-figure">
-                            <img src="../image/oder04.png" alt="骑手带着配送箱出发">
-                        </figure>
-                        <p class="order-caption" data-caption-side="left"><span>骑手出发<strong>从食堂到宿舍，还要跑一程。</strong></span></p>
-                    </div>
-                </div><div class="article reporting"><h2>食堂和宿舍之间，多了一段工作</h2><figure class="handover bleed"><svg viewBox="0 0 400 268" role="img" aria-label="从食堂到宿舍，原来由学生自己走的一段路，现在也可交给配送员。">
-<defs><linearGradient id="lawn" x2="0" y2="1"><stop stop-color="#a4ddbe" stop-opacity="0"/><stop offset=".24" stop-color="#c6e2b4"/><stop offset=".82" stop-color="#bee2c4"/><stop offset="1" stop-color="#bae4c4" stop-opacity="0"/></linearGradient>
-<pattern id="glass" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="11" height="12" rx="1" fill="#357381"/><path d="M1 1H10V4H1Z" fill="#99c2bd"/></pattern>
-<g id="shade"><ellipse cy="4" rx="13" ry="9" fill="#358d7452"/><circle r="11" fill="#409466"/><circle cx="-3" cy="-3" r="8" fill="#79bc76"/></g></defs>
-<rect width="400" height="268" fill="url(#lawn)"/>
-<path fill="#a3dade" d="M-2 131Q31 158 84 154C171 161 135 216 55 224L-2 227Z"/>
-<path stroke="#fffde8" fill="none" stroke-width="22" d="M-10 125H169Q192 125 192 151V177Q192 195 218 195H420M287 195V80Q287 63 254 63H113"/>
-<path stroke="#fffde8" stroke-width="2" d="M12 185H51M70 191H87M46 206H64"/>
-<use href="#shade" x="17" y="61"/><use href="#shade" x="21" y="86"/><use href="#shade" x="150" y="66"/><use href="#shade" x="165" y="77"/><use href="#shade" x="215" y="99"/><use href="#shade" x="239" y="100"/><use href="#shade" x="152" y="178"/><use href="#shade" x="165" y="207"/><use href="#shade" x="302" y="222"/><use href="#shade" x="268" y="221"/><use href="#shade" x="384" y="168"/><use href="#shade" x="277" y="40"/><use href="#shade" x="302" y="33"/><use href="#shade" x="327" y="50"/><use href="#shade" x="372" y="56"/>
-<g transform="translate(40 31)">
-<rect x="1" y="13" width="95" height="63" rx="4" fill="#ffedbd"/><rect x="10" y="33" width="78" height="36" fill="#145f67"/>
-<path d="M-5 20L7 3H92L103 20Z" fill="#eb7b44"/><path d="M-2 23H101" stroke="#ffb345" stroke-width="7"/>
-<text x="49" y="57">食堂</text></g>
-<g transform="translate(300 70)">
-<path d="M-5 12H82V101H-5Z" fill="#f8e4ba"/>
-<path fill="#fff5e1" d="M-5 20H53V101H-5Z"/><rect width="74" height="47" y="26" fill="url(#glass)"/>
-<path fill="#dd784b" d="M-12 19L-1 6H72L87 19Z"/><path fill="#176577" d="M1 76H76V101H1Z"/><text x="38" y="94">宿舍</text></g>
-<path class="feet" d="M91 121H170Q197 121 197 145V167Q197 191 214 191H339" stroke="#839c9b" stroke-width="4" stroke-dasharray="3 7" stroke-linecap="round" fill="none"/>
-<path id="leg" pathLength="1" d="M91 130H167Q187 130 187 151V174Q187 200 214 200H339" stroke="#057975" stroke-linecap="round" stroke-width="5" fill="none"/>
-<g class="bundle"><circle r="18" fill="#ffcb34" stroke="white" stroke-width="3"/><path d="M-9 -5H9L10 10H-10Z" fill="#145561"/><path d="M-4 -2V-7Q0 -14 4 -7V-2" fill="none" stroke="#145561" stroke-width="3"/></g>
-</svg><figcaption><span>学生自行带餐</span><span>配送员取餐送达</span></figcaption></figure><p>过去，学生自己把一餐饭从窗口带走。现在，学生在手机上点好餐，还要有人核对订单、等餐、取餐，再把餐送到约定地点。食堂原有的出餐流程由此多了一个交接环节。</p><p>其他校园也能看到这段工作如何成为岗位。2019 年，武昌理工学院转载的澎湃新闻报道记录，校内送餐从首日 80 单增加到每天 700 多单。学校食堂引进的送餐公司配有 10 名专职配送员，另有 30 多名学生兼职送餐。</p><figure class="case-note"><figcaption>2019 年 · 武昌理工学院</figcaption>
-<div><span>首日<b>80 单</b></span><svg viewBox="0 0 96 45" aria-hidden="true"><path d="M4 37L31 20L47 28L86 5M64 4L87 5L79 24" stroke="#d88121" fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>后来每天<b>700 多单</b></span></div>
-<div><span><strong>10 名</strong>专职配送员</span><span><strong>30 多名</strong>学生兼职送餐</span></div></figure><p>回到本次采访，食堂职工要兼顾窗口和外卖，配送员有时也会参与打包。学生仍在熟悉的食堂选餐，餐品从窗口到宿舍的这段路，却由专门的配送队伍接了过去。</p><svg class="handoff-art" viewBox="0 0 400 217" aria-hidden="true">
-<path d="M0 92Q120 156 213 102T400 92V218H0Z" fill="#10555d"/>
-<circle cx="201" cy="99" r="91" fill="#ffe89c"/>
-<g class="seller"><path fill="#ffceb2" d="M56 67L135 71L175 46Q182 39 201 46L222 62L217 82L161 97L134 115H58Z"/><path d="M0 37L103 63L95 130L0 138" fill="#ffb92d"/><path d="M88 60L80 130" stroke="#1a6269" stroke-width="12"/></g>
-<g class="lunchbag"><path d="M176 93V60Q179 40 203 40Q225 40 225 64V96" fill="none" stroke="#a16328" stroke-width="8"/><path d="M151 79H248L257 166H142Z" fill="#fffbed"/><path d="M229 79H248L257 166H232Z" fill="#f5b759"/><path d="M168 126H211Q208 147 190 147Q172 147 168 126Z" fill="#137470"/><path d="M175 122Q189 97 204 122Z" fill="#f6992c"/><path d="M158 91H221" stroke="#f6d795" stroke-width="4"/></g>
-<path class="seller" stroke="#ffceb2" stroke-width="14" stroke-linecap="round" d="M176 54L201 56"/>
-<g class="receiver"><path fill="#ffdabe" d="M388 148L281 152L248 137Q229 123 224 136L240 157L187 167Q158 175 187 185L262 187L304 178L383 198Z"/><path d="M299 138L400 110V217H348L308 197Z" fill="#2d8a89"/><path d="M306 137L314 197" stroke="#fff4d4" stroke-width="11"/></g>
-</svg><section class="takeaway"><h2>市场需求催生新的就业岗位</h2><p>持续的送餐需求让取餐和交付成为专门的工作。校园餐饮数字化也改变了食堂、配送员与学生之间的分工。校内固定工资和校外按单计酬的经历，说明同一类工作可以有不同的用工和报酬安排。仅凭计酬方式，无法判定具体的劳动关系。</p></section></div></section><nav class="pager"><a href="story.html" data-step="-1"><small></small><strong></strong></a><a href="ride.html" data-step="1"><small></small><strong></strong></a></nav></main></div>
+    </div><main class="content-body"><header class="headline"><div>现象归纳</div><h1>校园餐饮数字化<span>与劳动生态</span></h1></header>
+<div class="article">
+<p class="deck">食堂和宿舍之间，多了一段工作</p>
+<figure class="comparison bleed" data-way="0">
+<div role="group" aria-label="切换带餐方式"><button type="button" aria-pressed="true">学生自行带餐</button><button type="button" aria-pressed="false">配送员取餐送达</button></div>
+<svg viewBox="0 0 400 270" class="plaza" role="img" aria-label="校园食堂与宿舍之间的同一段路，切换两种就餐方式看谁带餐">
+<defs><linearGradient id="air" x2="0" y2="1"><stop stop-color="#9cdde5"/><stop offset=".6" stop-color="#fff3c7"/></linearGradient></defs>
+<path fill="url(#air)" d="M0 0H400V270H0Z"/>
+<circle cx="156" cy="76" r="39" fill="#fffbc6"/>
+<path class="clouds" d="M-20 46h155Q114 25 89 31Q60 -7 27 31Q9 28-20 46M219 23h98Q280-2 263 16Q242 9 219 23" fill="#fffbee"/>
+<path d="M0 126L140 78 189 102 268 51 400 99V194H0" fill="#7bbeba"/>
+<path d="M0 141L166 93 245 124 339 83 400 98V218H0" fill="#429e91"/>
+<path d="M0 173H400V263H0Z" fill="#99c791"/>
+<g fill="#ed8850"><path d="M261 177V59H391V177"/><path fill="#ffe4b4" d="M286 43H372V177H286Z"/><path d="M254 54H395V62H254ZM280 39H378V47H280Z"/></g>
+<path d="M294 68h10v13h-10z" fill="#225363"/><path d="M294 77h10" stroke="#fceaca" stroke-width="1.5"/><path d="M294 89h10v13h-10z" fill="#225363"/><path d="M294 98h10" stroke="#fceaca" stroke-width="1.5"/><path d="M294 110h10v13h-10z" fill="#225363"/><path d="M294 119h10" stroke="#fceaca" stroke-width="1.5"/><path d="M294 131h10v13h-10z" fill="#225363"/><path d="M294 140h10" stroke="#fceaca" stroke-width="1.5"/><path d="M310 68h10v13h-10z" fill="#225363"/><path d="M310 77h10" stroke="#fceaca" stroke-width="1.5"/><path d="M310 89h10v13h-10z" fill="#225363"/><path d="M310 98h10" stroke="#fceaca" stroke-width="1.5"/><path d="M310 110h10v13h-10z" fill="#225363"/><path d="M310 119h10" stroke="#fceaca" stroke-width="1.5"/><path d="M310 131h10v13h-10z" fill="#225363"/><path d="M310 140h10" stroke="#fceaca" stroke-width="1.5"/><path d="M326 68h10v13h-10z" fill="#225363"/><path d="M326 77h10" stroke="#fceaca" stroke-width="1.5"/><path d="M326 89h10v13h-10z" fill="#225363"/><path d="M326 98h10" stroke="#fceaca" stroke-width="1.5"/><path d="M326 110h10v13h-10z" fill="#225363"/><path d="M326 119h10" stroke="#fceaca" stroke-width="1.5"/><path d="M326 131h10v13h-10z" fill="#225363"/><path d="M326 140h10" stroke="#fceaca" stroke-width="1.5"/><path d="M342 68h10v13h-10z" fill="#225363"/><path d="M342 77h10" stroke="#fceaca" stroke-width="1.5"/><path d="M342 89h10v13h-10z" fill="#225363"/><path d="M342 98h10" stroke="#fceaca" stroke-width="1.5"/><path d="M342 110h10v13h-10z" fill="#225363"/><path d="M342 119h10" stroke="#fceaca" stroke-width="1.5"/><path d="M342 131h10v13h-10z" fill="#225363"/><path d="M342 140h10" stroke="#fceaca" stroke-width="1.5"/><path d="M358 68h10v13h-10z" fill="#225363"/><path d="M358 77h10" stroke="#fceaca" stroke-width="1.5"/><path d="M358 89h10v13h-10z" fill="#225363"/><path d="M358 98h10" stroke="#fceaca" stroke-width="1.5"/><path d="M358 110h10v13h-10z" fill="#225363"/><path d="M358 119h10" stroke="#fceaca" stroke-width="1.5"/><path d="M358 131h10v13h-10z" fill="#225363"/><path d="M358 140h10" stroke="#fceaca" stroke-width="1.5"/>
+<path d="M308 177v-22h40v22" fill="#17435a"/>
+<path d="M-6 87H124V176H-6Z" fill="#fff0c7"/>
+<path fill="#f09046" d="M-4 81H133V90H-4ZM2 102H123V135H2Z"/>
+<path d="M13 110h10v13h-10z" fill="#286d76"/><path d="M13 119h10" stroke="#fceaca" stroke-width="1.5"/><path d="M29 110h10v13h-10z" fill="#286d76"/><path d="M29 119h10" stroke="#fceaca" stroke-width="1.5"/><path d="M45 110h10v13h-10z" fill="#286d76"/><path d="M45 119h10" stroke="#fceaca" stroke-width="1.5"/><path d="M61 110h10v13h-10z" fill="#286d76"/><path d="M61 119h10" stroke="#fceaca" stroke-width="1.5"/><path d="M77 110h10v13h-10z" fill="#286d76"/><path d="M77 119h10" stroke="#fceaca" stroke-width="1.5"/><path d="M93 110h10v13h-10z" fill="#286d76"/><path d="M93 119h10" stroke="#fceaca" stroke-width="1.5"/><path d="M109 110h10v13h-10z" fill="#286d76"/><path d="M109 119h10" stroke="#fceaca" stroke-width="1.5"/>
+<path d="M0 151H120V177H0Z" fill="#255568"/>
+<path d="M0 143H122" stroke="#ffb420" stroke-width="18"/><path d="M0 143H122" stroke="#fff6c9" stroke-width="18" stroke-dasharray="11"/>
+<path d="M0 173H119M310 174H359" stroke="#fcf5dc" stroke-width="5"/>
+<g transform="translate(151 176) scale(0.78)"><path d="M-16 -29C-42 -41 -11 -88 1 -86Q20 -78 24 -51Q28 -20 -16 -29" fill="#399a7c"/><path d="M-19 -52Q-12 -85 1 -86Q14 -78 17 -65Q10 -50 -19 -52" fill="#7fc477"/><path d="M0 0V-57M0 -30L-12 -43M0 -41L10 -52" stroke="#245760" stroke-width="3" fill="none"/></g><g transform="translate(173 162) scale(0.46)"><path d="M-16 -29C-42 -41 -11 -88 1 -86Q20 -78 24 -51Q28 -20 -16 -29" fill="#399a7c"/><path d="M-19 -52Q-12 -85 1 -86Q14 -78 17 -65Q10 -50 -19 -52" fill="#7fc477"/><path d="M0 0V-57M0 -30L-12 -43M0 -41L10 -52" stroke="#245760" stroke-width="3" fill="none"/></g><g transform="translate(264 177) scale(1.1)"><path d="M-16 -29C-42 -41 -11 -88 1 -86Q20 -78 24 -51Q28 -20 -16 -29" fill="#399a7c"/><path d="M-19 -52Q-12 -85 1 -86Q14 -78 17 -65Q10 -50 -19 -52" fill="#7fc477"/><path d="M0 0V-57M0 -30L-12 -43M0 -41L10 -52" stroke="#245760" stroke-width="3" fill="none"/></g><g transform="translate(382 185) scale(0.88)"><path d="M-16 -29C-42 -41 -11 -88 1 -86Q20 -78 24 -51Q28 -20 -16 -29" fill="#399a7c"/><path d="M-19 -52Q-12 -85 1 -86Q14 -78 17 -65Q10 -50 -19 -52" fill="#7fc477"/><path d="M0 0V-57M0 -30L-12 -43M0 -41L10 -52" stroke="#245760" stroke-width="3" fill="none"/></g><g transform="translate(2 190) scale(0.8)"><path d="M-16 -29C-42 -41 -11 -88 1 -86Q20 -78 24 -51Q28 -20 -16 -29" fill="#399a7c"/><path d="M-19 -52Q-12 -85 1 -86Q14 -78 17 -65Q10 -50 -19 -52" fill="#7fc477"/><path d="M0 0V-57M0 -30L-12 -43M0 -41L10 -52" stroke="#245760" stroke-width="3" fill="none"/></g>
+<g fill="#064f57"><rect x="24" y="50" width="76" height="38" rx="6"/><rect x="291" y="20" width="76" height="38" rx="6"/></g>
+<g font-size="17" font-weight="700" text-anchor="middle" fill="#fff3cf"><text x="62" y="75">食堂</text><text x="329" y="45">宿舍</text></g>
+<path d="M0 191H400V270H0" fill="#fff5d8"/><path d="M0 196H400V253H0" fill="#e8cca2"/>
+<path id="walk" d="M62 185Q68 231 132 231H260Q322 231 330 185" fill="none" stroke="#967c55" stroke-width="3" stroke-dasharray="4 6"/>
+<path class="trail" d="M62 185Q68 231 132 231H260Q322 231 330 185" pathLength="1" fill="none" stroke="#008584" stroke-linecap="round" stroke-width="5"/>
+<g class="walker" transform="translate(62 185)">
+<ellipse cy="0" rx="29" ry="5" fill="#38484b" opacity=".28"/>
+<g class="stride"><path d="M2-33L-14-5H-7M2-33L11-5H18" stroke="#153b50" fill="none" stroke-width="8" stroke-linejoin="round"/>
+<path d="M-10-34L-9-60Q-5-72 6-66L14-34Z" fill="#ec613c"/>
+<rect x="-19" y="-61" width="15" height="24" rx="6" fill="#144a64"/>
+<path d="M4-57L17-43H25" fill="none" stroke="#ffcc9e" stroke-width="7" stroke-linecap="round"/>
+<path d="M18-33L23-42L29-33" stroke="#b06e2c" stroke-width="2" fill="none"/><path d="M15-34H33L34-17H14Z" fill="#fff6c6"/></g>
+<g class="bike"><g fill="#bed5d1" stroke="#1b394a" stroke-width="5"><circle cx="-24" cy="-13" r="10"/><circle cx="25" cy="-13" r="10"/></g>
+<path d="M-38-17L-32-31H-9L1-16H14L20-44H29L37-21L23-19L16-10H-6L-15-17Z" fill="#ffae19"/>
+<path d="M-34-32H1M27-43L15-53" stroke="#174451" stroke-width="5"/>
+<path d="M-8-39L9-34L5-19H11" stroke="#19384c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M-16-39L-9-64Q2-72 8-63L10-38Z" fill="#ffc52a"/>
+<rect x="-39" y="-55" width="24" height="22" rx="3" fill="#f0970d"/><path d="M-39-47H-15" stroke="#ffed8c" stroke-width="4"/>
+<path d="M5-56L15-43H22" stroke="#ffd3aa" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+<path d="M-5-77Q6-92 14-80L14-70Q11-64 4-65L-4-69" fill="#ffd4a9"/><path d="M-6-70Q-15-88 4-88Q13-88 15-79L2-78L0-70" fill="#163641"/>
+<path class="bike" d="M-11-75Q-8-95 8-89Q15-87 15-80L20-78V-75" fill="#ffc824"/>
+</g>
+<path d="M0 258H400V270H0" fill="#83b676"/>
+<g transform="translate(11 277) scale(0.7)"><path d="M-16 -29C-42 -41 -11 -88 1 -86Q20 -78 24 -51Q28 -20 -16 -29" fill="#399a7c"/><path d="M-19 -52Q-12 -85 1 -86Q14 -78 17 -65Q10 -50 -19 -52" fill="#7fc477"/><path d="M0 0V-57M0 -30L-12 -43M0 -41L10 -52" stroke="#245760" stroke-width="3" fill="none"/></g><g transform="translate(392 280) scale(0.86)"><path d="M-16 -29C-42 -41 -11 -88 1 -86Q20 -78 24 -51Q28 -20 -16 -29" fill="#399a7c"/><path d="M-19 -52Q-12 -85 1 -86Q14 -78 17 -65Q10 -50 -19 -52" fill="#7fc477"/><path d="M0 0V-57M0 -30L-12 -43M0 -41L10 -52" stroke="#245760" stroke-width="3" fill="none"/></g>
+</svg>
+<figcaption aria-live="polite"><b>窗口点餐</b>学生到食堂排队，取到午餐，自己带回宿舍。</figcaption></figure>
+<p>过去，学生自己把一餐饭从窗口带走。现在，学生在手机上点好餐，还要有人核对订单、等餐、取餐，再把餐送到约定地点。食堂原有的出餐流程由此多了一个交接环节。</p>
+<h2>学生省下的时间，谁在忙</h2>
+<p>下课前，窗口前的队伍还不长，外卖单已经到了。受访食堂职工说，下课后，堂食的学生一多，外卖单就有些顾不过来。两拨客人，挤在了同一个午休时段。</p>
+<figure class="roles">
+<figcaption>午餐高峰里的三种变化</figcaption>
+<div><svg viewBox="0 0 72 72" aria-hidden="true"><path fill="#ffbf3c" d="M2 24L36 9 70 24 36 39Z"/><path fill="#036262" d="M15 35L36 44 57 35V50Q36 65 15 50Z"/><path d="M66 26V49" stroke="#ec7927" stroke-width="4"/></svg><p><b>学生</b>把选餐时间提前，少在窗口排一会儿队。</p></div>
+<div><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M13 31C-8 17 19 4 24 14Q36-6 49 14C73 5 78 35 58 34L55 56H16Z" fill="#fffdf2" stroke="#216564" stroke-width="3"/><path d="M15 47H56V59H15Z" fill="#eda12c"/><path d="M28 23V38M43 23V38" stroke="#78b6af" stroke-width="4"/></svg><p><b>食堂职工</b>照看堂食窗口，还要把线上订单分装好。</p></div>
+<div><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="18" width="56" height="42" rx="7" fill="#086566"/><path d="M5 14H67V28H5ZM12 44H60V50H12" fill="#ffbf24"/><path d="M22 15V9H50V15" fill="none" stroke="#0f414b" stroke-width="5"/></svg><p><b>校内配送员</b>核单、等餐、取送。窗口忙时，配送员 A 有时还帮着打包。</p></div></figure>
+<p>学生 A 看重的是方便，学生 B 选择校园送，理由是餐品来自熟悉的食堂。换到手机上下单，对这位学生来说，知道饭菜出自哪个窗口，仍是选择的一部分。</p>
+<h2>一份送餐工作，两种计酬方式</h2>
+<figure class="wages"><figcaption>配送员 B 的两段经历</figcaption>
+<div><span>校外配送<b>按单计酬</b></span><span>校内配送<b>固定工资</b></span></div></figure>
+<p>对配送员 B 来说，在校外多跑一单，能多一笔收入。换到校内，工资固定，没有提成。这是他个人的两段经历，其他学校和平台的安排可能不同。</p>
+<h2>一所大学怎样安排配送岗位</h2>
+<p>2025 年 10 月，中北大学后勤管理部发布食堂外卖配送服务商遴选公告。学校把食堂取餐点到公寓、办公楼或教学楼前的配送，写进了服务范围。</p>
+<figure class="staff"><figcaption>中北大学 · 服务商人员配置要求</figcaption>
+<strong>至少 <em>1</em> 名专职配送站长</strong>
+<span>食品安全管理人员</span><span>专业配送团队</span></figure>
+<p>一份餐从哪里取、送到哪里，谁来管站点、谁负责配送，校方在遴选服务商时就提出了要求。公告列出的是人员配置条件，实际到岗人数尚不能据此确定。</p>
+<section class="takeaway"><h2>市场需求催生新的就业岗位</h2><p>持续的送餐需求让取餐和交付成为专门的工作。校园餐饮数字化也改变了食堂、配送员与学生之间的分工。校内固定工资和校外按单计酬的经历，说明同一类工作可以有不同的用工和报酬安排。仅凭计酬方式，无法判定具体的劳动关系。</p></section></div><nav class="pager"><a href="story.html" data-step="-1"><small></small><strong></strong></a><a href="ride.html" data-step="1"><small></small><strong></strong></a></nav></main></div>
 <script>
 
 const page=5, files=["city","data","platform","film","story","route","ride","rider","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮与配送服务","校园餐饮数字化与劳动生态","换你来送这一单","跑完最后一单","订单没有记下的事","你看见了什么？"];
@@ -397,6 +222,72 @@ if(page>=0){
   if(params.has('play'))$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
 }
 ;
+
+;// 本页即将使用的素材提前解码。弱网和省流模式只请求当前所需的图片。
+const mediaQueue=(()=>{
+ const net=navigator.connection
+ const limited=!!(net?.saveData||/2g/.test(net?.effectiveType||''))
+ const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:900}):setTimeout(fn,100)
+ const images=new Map()
+ function decode(img){
+   if(!img)return Promise.resolve()
+   if(img.loading==='lazy')img.loading='eager'
+   if(img.decode)return img.decode().catch(()=>{})
+   if(img.complete)return Promise.resolve()
+   return new Promise(done=>{for(const name of ['load','error'])img.addEventListener(name,done,{once:true})})
+ }
+ function prep(src,urgent=false){
+   if(!src||(!urgent&&limited))return Promise.resolve()
+   const key=new URL(src,document.baseURI).href
+   if(!images.has(key)){
+     const image=new Image()
+     image.decoding='async'
+     image.fetchPriority=urgent?'high':'low'
+     image.src=key
+     const task=decode(image).then(()=>{if(!image.naturalWidth)images.delete(key)})
+     images.set(key,{image,task})
+   }
+   const item=images.get(key)
+   if(urgent)item.image.fetchPriority='high'
+   return item.task
+ }
+ function near(el,fn,margin=1){
+   if(!el)return
+   if(!('IntersectionObserver' in window)){idle(fn);return}
+   const io=new IntersectionObserver(rows=>{
+     if(rows.some(x=>x.isIntersecting)){io.disconnect();fn()}
+   },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
+   io.observe(el)
+ }
+ const first={city:'dri-d6eb8d12.webp',platform:'kiosk.webp',film:'15-ed551a72.webp',story:'10-79ca780a.webp',ride:'ready.webp',rider:'rest.webp'}
+ function hint(link){
+   if(limited||!link)return
+   const name=link.pathname.split('/').pop().split('.')[0]
+   if(first[name])idle(()=>prep((page<0?'':'../')+'image/'+first[name]))
+ }
+ if(page>=0){
+   const next=$('.pager a[data-step="1"]')
+   if(next&&!limited)near($('.pager'),()=>hint(next),.55)
+   all('.swap a:not([aria-current])').forEach(a=>a.addEventListener('pointerdown',()=>hint(a),{once:true}))
+ }else{
+   const menu=$('.opening-menu')
+   function warmMenu(){
+     if(!document.documentElement.classList.contains('opening-directory'))return
+     const start=picks.length?picks[0]:0
+     hint($('.dish[data-id="'+start+'"] a'))
+   }
+   if(menu){
+     menu.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')hint(e.target.closest('.dish a'))})
+     menu.addEventListener('pointerdown',e=>hint(e.target.closest('a')))
+     warmMenu()
+     const watch=new MutationObserver(()=>{if(document.documentElement.classList.contains('opening-directory')){warmMenu();watch.disconnect()}})
+     watch.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+   }
+ }
+ return {prep,decode,idle,near,limited}
+})()
+;
+
 document.documentElement.classList.add('js')
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n))
 const span=(n,a,b)=>clamp((n-a)/(b-a))
@@ -443,200 +334,42 @@ all('.cue').forEach(button=>button.addEventListener('click',()=>{
  scrollTo({top:pos,behavior:motion.matches?'instant':'smooth'})
 }))
 paint()
-
 ;
-// 校园餐饮数字化插画与滚动联动
-        (() => {
-            const roll = document.querySelector('.campus-order-roll');
-            if (!roll) return;
-
-            const route = roll.querySelector('.order-route');
-            const spine = route.querySelector('.order-route-main');
-            const branches = [...route.querySelectorAll('.order-route-branch')];
-            const student = roll.querySelector('.order-student-figure');
-            const kitchen = roll.querySelector('.order-kitchen-figure');
-            const bowlStage = roll.querySelector('.order-bowl-stage');
-            const rider = roll.querySelector('.order-rider-figure');
-            const captions = [...roll.querySelectorAll('.order-caption')];
-            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-            const supportsClip = window.CSS && CSS.supports('overflow', 'clip');
-            const riderSlope = Math.tan(25 * Math.PI / 180);
-            const tapLine = 0.48;
-            let pathRanges = [];
-            let frame = 0;
-            let needsLayout = true;
-
-            if (supportsClip) roll.classList.add('order-roll-ready');
-
-            function clamp(value) {
-                return Math.max(0, Math.min(1, value));
-            }
-
-            function smooth(progress) {
-                return progress * progress * (3 - 2 * progress);
-            }
-
-            function progressBetween(position, start, finish) {
-                return clamp((position - start) / (finish - start));
-            }
-
-            function layoutRoute(rollBounds) {
-                const { width, height, top } = rollBounds;
-                const center = width * 0.5;
-                const left = center - width * 0.075;
-                const right = center + width * 0.088;
-                const beginning = student.getBoundingClientRect().top - top + student.offsetHeight * 0.77;
-                const kitchenTop = kitchen.getBoundingClientRect().top - top;
-                const bowlMiddle = bowlStage.getBoundingClientRect().top - top + bowlStage.offsetHeight * 0.5;
-                const riderTop = rider.getBoundingClientRect().top - top;
-                const end = Math.min(height, riderTop + rider.offsetHeight * 0.7);
-                route.setAttribute('viewBox', `0 0 ${width} ${height}`);
-                spine.setAttribute('d', `M ${center} ${beginning} V ${end}`);
-                pathRanges = [[spine, beginning, end]];
-
-                const sections = [[beginning, kitchenTop + 60], [bowlMiddle, riderTop + 72]];
-                sections.forEach(([start, finish], index) => {
-                    const length = finish - start;
-                    const rightStart = start + length * 0.19;
-                    const leftStart = start + length * 0.49;
-                    const rightEnd = finish - length * 0.07;
-                    const leftEnd = finish - length * 0.02;
-                    const elbow = Math.min(30, length * 0.12);
-                    const rightBranch = branches[index * 2];
-                    const leftBranch = branches[index * 2 + 1];
-                    rightBranch.setAttribute('d', `M ${center} ${rightStart} L ${right} ${rightStart + elbow} V ${rightEnd}`);
-                    leftBranch.setAttribute('d', `M ${center} ${leftStart} L ${left} ${leftStart + elbow} V ${leftEnd}`);
-                    pathRanges.push([rightBranch, rightStart, rightEnd], [leftBranch, leftStart, leftEnd]);
-                });
-            }
-
-            function updateStudent(bounds, contact, viewport, width) {
-                const entry = smooth(progressBetween(bounds.top, viewport * 0.94, viewport * 0.5));
-                const phone = smooth(progressBetween(bounds.top + bounds.height * 0.55584, viewport * 1.02, viewport * 0.79));
-                const approach = smooth(progressBetween(contact, viewport * 0.84, viewport * tapLine));
-                const retract = smooth(progressBetween(contact, viewport / 3, viewport * 0.12));
-                const tap = approach * (1 - retract);
-                const exit = smooth(progressBetween(bounds.bottom, 0, viewport * 0.1));
-                student.style.setProperty('--student-right', `${width * 0.36 * (1 - entry)}px`);
-                student.style.setProperty('--student-alpha', String(entry * exit));
-                student.style.setProperty('--phone-right', `${width * 0.36 * (1 - entry) + width * 0.025 * (1 - phone)}px`);
-                student.style.setProperty('--phone-down', `${12 * (1 - phone)}px`);
-                student.style.setProperty('--phone-alpha', String(entry * exit));
-                student.style.setProperty('--tap-x', `${-37 * tap}%`);
-                student.style.setProperty('--tap-y', `${18 * tap}%`);
-            }
-
-            function updateKitchen(viewport) {
-                const bounds = kitchen.getBoundingClientRect();
-                const entry = smooth(progressBetween(bounds.top, viewport * 0.94, viewport * 0.5));
-                const exit = smooth(progressBetween(bounds.bottom, 0, viewport * 0.1));
-                kitchen.style.setProperty('--kitchen-down', `${58 * (1 - entry)}px`);
-                kitchen.style.setProperty('--kitchen-alpha', String(entry * exit));
-            }
-
-            function bowlEntranceScale(progress) {
-                if (progress < 0.62) return 0.16 + smooth(progress / 0.62);
-                if (progress < 0.86) return 1.16 - 0.18 * smooth((progress - 0.62) / 0.24);
-                return 0.98 + 0.02 * smooth((progress - 0.86) / 0.14);
-            }
-
-            function updateBowl(viewport) {
-                const bounds = bowlStage.getBoundingClientRect();
-                const center = bounds.top + bounds.height / 2;
-                const entry = progressBetween(center, viewport * 0.86, viewport * 0.36);
-                const exit = smooth(progressBetween(center, viewport * 0.24, -viewport * 0.1));
-                const fade = smooth(progressBetween(center, viewport * 0.14, -viewport * 0.1));
-                const scale = bowlEntranceScale(entry) * (1 - 0.84 * exit);
-                bowlStage.style.setProperty('--bowl-scale', String(scale));
-                bowlStage.style.setProperty('--bowl-alpha', String(smooth(clamp(entry * 1.7)) * (1 - fade)));
-            }
-
-            function updateRider(viewport, width) {
-                const bounds = rider.getBoundingClientRect();
-                const entry = smooth(progressBetween(bounds.top, viewport * 0.97, viewport * 0.46));
-                const exit = smooth(progressBetween(bounds.top, viewport * 0.30, -bounds.height * 0.38));
-                const fade = smooth(progressBetween(bounds.top, viewport * 0.12, -bounds.height * 0.48));
-                const x = width * (0.66 * (1 - entry) - 0.78 * exit);
-                rider.style.setProperty('--rider-x', `${x}px`);
-                rider.style.setProperty('--rider-y', `${x * riderSlope}px`);
-                rider.style.setProperty('--rider-alpha', String(entry * (1 - fade)));
-            }
-
-            function updateCaption(caption, viewport) {
-                const bounds = caption.getBoundingClientRect();
-                const untransformedTop = bounds.top - (Number.parseFloat(caption.style.getPropertyValue('--caption-shift')) || 0);
-                const shown = smooth(progressBetween(untransformedTop, viewport * 0.94, viewport * 0.69));
-                const direction = caption.dataset.captionSide === 'right' ? 1 : -1;
-                caption.style.setProperty('--caption-alpha', String(shown));
-                caption.style.setProperty('--caption-slide', `${direction * bounds.width * 0.19 * (1 - shown)}px`);
-                caption.style.setProperty('--caption-shift', `${18 * (1 - shown)}px`);
-            }
-
-            function update() {
-                frame = 0;
-                const viewport = window.innerHeight;
-                const bounds = roll.getBoundingClientRect();
-                if (needsLayout) {
-                    layoutRoute(bounds);
-                    needsLayout = false;
-                }
-                if (bounds.bottom <= 0 || bounds.top >= viewport) return;
-
-                const studentBounds = student.getBoundingClientRect();
-                const contact = studentBounds.top + studentBounds.height * 0.65;
-                const afterTap = Math.max(0, viewport * tapLine - contact);
-                const revealed = Math.min(viewport * 0.92 - bounds.top, pathRanges[0][1] + afterTap * 1.55);
-                pathRanges.forEach(([path, start, end]) => {
-                    const progress = reducedMotion.matches ? 1 : clamp((revealed - start) / Math.max(1, end - start));
-                    path.style.strokeDashoffset = String(1 - progress);
-                    path.style.opacity = progress > 0 ? '1' : '0';
-                });
-
-                if (!supportsClip || reducedMotion.matches) return;
-                updateStudent(studentBounds, contact, viewport, bounds.width);
-                updateKitchen(viewport);
-                updateBowl(viewport);
-                updateRider(viewport, bounds.width);
-                captions.forEach((caption) => updateCaption(caption, viewport));
-            }
-
-            function schedule() {
-                if (!frame) frame = requestAnimationFrame(update);
-            }
-
-            function relayout() {
-                needsLayout = true;
-                schedule();
-            }
-
-            window.addEventListener('scroll', schedule, { passive: true });
-            window.addEventListener('resize', relayout, { passive: true });
-            window.addEventListener('load', relayout, { once: true });
-            if ('ResizeObserver' in window) {
-                const observer = new ResizeObserver(relayout);
-                observer.observe(roll);
-                observer.observe(kitchen);
-                observer.observe(rider);
-            }
-            if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', relayout);
-            update();
-        })();
-;
-
-;(()=>{
- const leg=$('#leg'),length=leg.getTotalLength(),bag=$('.bundle')
- follow($('.handover'),(r,h)=>{
-  const k=motion.matches?1:ease(span(h-r.top,0,r.height+h*.28))
-  const point=leg.getPointAtLength(length*k)
-  leg.style.strokeDashoffset=1-k
-  bag.setAttribute('transform','translate('+point.x+' '+point.y+')')
+(()=>{
+const fig=$('.comparison'),walk=$('#walk'),len=walk.getTotalLength(),walker=$('.walker'),trail=$('.trail'),buttons=all('.comparison button')
+let selected=0,frame=0,started=false,manual=false,clock
+function pose(k){
+ const at=walk.getPointAtLength(k*len)
+ walker.setAttribute('transform','translate('+at.x+' '+(at.y-(selected?0:Math.abs(Math.sin(k*12*Math.PI))*4))+')')
+ trail.style.strokeDasharray='1';trail.style.strokeDashoffset=1-k
+}
+function show(i,user){
+ if(user){manual=true;clearTimeout(clock)}
+ selected=i
+ fig.dataset.way=i
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ fig.querySelector('figcaption').innerHTML=i?'<b>线上点餐</b>学生在手机上选餐，配送员接过打包好的午餐，送到约定地点。':'<b>窗口点餐</b>学生到食堂排队，取到午餐，自己带回宿舍。'
+ cancelAnimationFrame(frame)
+ const time=performance.now()
+ function tick(now){
+  const q=motion.matches?1:clamp((now-time)/(i?1640:2080))
+  pose(ease(q))
+  if(q<1)frame=requestAnimationFrame(tick)
+  else if(!manual&&i===0&&!motion.matches)clock=setTimeout(()=>show(1,false),1950)
+ }
+ tick(time)
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i,true))
+pose(0)
+follow(fig,(r,h)=>{if(!started&&!manual&&r.top<h*.6){started=true;show(0,false)}})
+all('.roles div,.wages span,.staff strong,.staff span').forEach((el,i)=>{
+ let played=false
+ follow(el,(r,h)=>{
+  if(played||motion.matches||r.top>h*.74)return
+  played=true
+  el.animate([{transform:'translateY(19px)',opacity:0},{transform:'none',opacity:1}],{duration:570,delay:70*(i%3),fill:'backwards',easing:'ease-out'})
  })
- follow($('.handoff-art'),(r,h)=>{
-  const k=motion.matches?1:ease(span(h-r.top,10,r.height+h*.21))
-  all('.seller,.lunchbag').forEach(el=>shift(el,-75*(1-k)))
-  shift($('.receiver'),115*(1-k),12*(1-k))
- })
+})
 })()
-
 </script>
 </body></html>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" href="image/14-bcfe06dd.webp" as="image" fetchpriority="high">
 <title>新就业形态下的外卖骑手观察 · 订单之外</title>
 <style>
         :root {
@@ -304,7 +305,7 @@
             overflow: hidden;
             touch-action: none;
             background-color: #fff;
-            background-image: linear-gradient(to bottom, transparent 75%, #ffe89a 100%), url('image/14.png');
+            background-image: linear-gradient(to bottom, transparent 75%, #ffe89a 100%), url('image/14-bcfe06dd.webp');
             translate: 0 0;
             transition: translate 540ms cubic-bezier(.22,.78,.22,1);
         }
@@ -437,7 +438,7 @@ dialog>a,dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
         <div class="startup-loader-content">
             <div class="startup-loader-ride">
                 <div class="startup-loader-road" aria-hidden="true"></div>
-                <img class="startup-loader-image" src="image/progbar.png" alt="" fetchpriority="high">
+                <img class="startup-loader-image" src="image/progbar-6a2599b8.webp" alt="" fetchpriority="high">
             </div>
             <p class="startup-loader-status" role="status">骑手正在出发</p>
             <div class="startup-loader-spinner" aria-hidden="true"></div>
@@ -448,61 +449,49 @@ dialog>a,dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
         (() => {
             const root = document.documentElement;
             const loader = document.querySelector('.startup-loader');
-            const status = loader.querySelector('.startup-loader-status');
-            const retry = loader.querySelector('.startup-loader-retry');
-            const files = ["14.png"];
-            const required = Math.ceil(files.length * 0.7);
-            let loaded = 0;
-            let failed = 0;
-            let minimumShown = false;
-            let pageParsed = false;
-            let finished = false;
-            if(location.hash.startsWith('#menu')){root.classList.add('opening-directory','instant');return}root.classList.add('is-preloading');
-
-            function offerRetry(message) {
-                if (finished) return;
-                status.textContent = message;
-                retry.hidden = false;
+            const art=loader.querySelector('.startup-loader-image')
+            if(location.hash.startsWith('#menu')){root.classList.add('opening-directory','instant');return}
+            root.classList.add('is-preloading')
+            const hero=new Image()
+            hero.fetchPriority='high'
+            hero.src='image/14-bcfe06dd.webp'
+            const critical=[hero,art]
+            const key='order:intro:'+location.pathname
+            const version=critical.map(img=>img.src).join('|')
+            let previous=false,ended=false
+            try{previous=sessionStorage.getItem(key)===version;sessionStorage.removeItem(key)}catch{}
+            const deadline=setTimeout(close,6000)
+            const wait=new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(done,1000))))
+            const parsed=new Promise(done=>document.addEventListener('DOMContentLoaded',done,{once:true}))
+            function close(){
+                if(ended)return
+                ended=true
+                clearTimeout(deadline)
+                root.classList.remove('is-preloading')
             }
-
-            function update() {
-                if (!minimumShown || finished) return;
-                if (loaded >= required && pageParsed) {
-                    finished = true;
-                    clearTimeout(slowLoad);
-                    root.classList.remove('is-preloading');
-                } else if (files.length - failed < required) {
-                    clearTimeout(slowLoad);
-                    root.classList.remove('is-preloading');
-                }
+            function fromCache(img){
+                const entries=performance.getEntriesByName?.(img.src,'resource')||[]
+                return entries.length>0&&entries.every(e=>e.transferSize===0&&e.decodedBodySize>0)
             }
+            async function ready(img){
+                if(img.decode)await img.decode()
+                else if(!img.complete)await new Promise((resolve,reject)=>{
+                    img.addEventListener('load',resolve,{once:true})
+                    img.addEventListener('error',reject,{once:true})
+                })
+                if(!img.naturalWidth)throw Error('image')
+            }
+            Promise.all([parsed,...critical.map(ready)]).then(async()=>{
+                if(ended)return
+                // 缓存标记只说明过去成功过，本次还须核对实际传输与解码。
+                const cached=previous&&critical.every(fromCache)
+                try{sessionStorage.setItem(key,version)}catch{}
+                if(!cached)await wait
+                close()
+            }).catch(async()=>{await wait;close()})
+            loader.querySelector('.startup-loader-retry').addEventListener('click',()=>location.reload())
 
-            const slowLoad = setTimeout(() => root.classList.remove('is-preloading'), 6000);
-            retry.addEventListener('click', () => location.reload());
-            document.addEventListener('DOMContentLoaded', () => {
-                pageParsed = true;
-                update();
-            }, { once: true });
-            requestAnimationFrame(() => requestAnimationFrame(() => {
-                setTimeout(() => {
-                    minimumShown = true;
-                    update();
-                }, 1000);
-            }));
 
-            files.forEach(file => {
-                const image = new Image();
-                if (file === '14.png' || file === 'progbar.png') image.fetchPriority = 'high';
-                image.onload = () => {
-                    loaded += 1;
-                    update();
-                };
-                image.onerror = () => {
-                    failed += 1;
-                    update();
-                };
-                image.src = 'image/' + file;
-            });
         })();
     </script>    <button class="music-toggle is-muted" id="music-toggle" type="button" aria-label="开启背景音乐" aria-pressed="false" title="开启背景音乐">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
@@ -547,21 +536,21 @@ dialog>a,dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
 <button type="button" data-group="4">群体观察</button></aside>
     <div class="feed" tabindex="0" aria-label="报道目录">
       <section class="category"><h2>新就业形态</h2>
-<article class="dish" data-id="0"><a href="html/city.html"><span class="thumb t0"><img src="image/menu-0.svg" alt="" ></span><span class="copy"><strong>谁在接单</strong><span>一趟车、一份外卖、一个包裹。看看屏幕另一端的劳动者。</span><small><b>职业图谱</b>3 种职业</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，谁在接单"></button></article>
-<article class="dish" data-id="1"><a href="html/data.html"><span class="thumb t1"><img src="image/menu-1.svg" alt="" ></span><span class="copy"><strong>一笔订单 连接起怎样的劳动</strong><span>从三种职业看平台如何改变人们的工作方式。</span><small><b>宏观社会观察</b>数据与报道</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，一笔订单 连接起怎样的劳动"></button></article></section>
+<article class="dish" data-id="0"><a href="html/city.html"><span class="thumb t0"><img decoding="async" fetchpriority="low" src="image/menu-0.svg" alt="" ></span><span class="copy"><strong>谁在接单</strong><span>一趟车、一份外卖、一个包裹。看看屏幕另一端的劳动者。</span><small><b>职业图谱</b>3 种职业</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，谁在接单"></button></article>
+<article class="dish" data-id="1"><a href="html/data.html"><span class="thumb t1"><img decoding="async" fetchpriority="low" src="image/menu-1.svg" alt="" ></span><span class="copy"><strong>一笔订单 连接起怎样的劳动</strong><span>从三种职业看平台如何改变人们的工作方式。</span><small><b>宏观社会观察</b>数据与报道</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，一笔订单 连接起怎样的劳动"></button></article></section>
 <section class="category"><h2>新经济形态</h2>
-<article class="dish" data-id="2"><a href="html/platform.html"><span class="thumb t2"><img src="image/menu-2.svg" alt="" ></span><span class="copy"><strong>平台经济与供需关系</strong><span>从线上下单到线下交付，谁把需求变成一份工作？</span><small><b>平台运行机制</b>行业数据</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，平台经济与供需关系"></button></article>
-<article class="dish" data-id="3"><a href="html/film.html"><span class="thumb t3"><img src="image/menu-3.svg" alt="" ><i>▶</i></span><span class="copy"><strong>当配送服务进入校园</strong><span>走进食堂，看线上订单如何改变窗口的出餐节奏。</span><small><b>纪实视频</b>05:30</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，当配送服务进入校园"></button></article>
-<article class="dish" data-id="4"><a href="html/story.html"><span class="thumb t4"><img src="image/menu-4.svg" alt="" loading="lazy"></span><span class="copy"><strong>校园餐饮与配送服务</strong><span>下课前后，食堂职工、配送员和学生的时间怎样衔接？</span><small><b>文字版</b>5 人受访</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，校园餐饮与配送服务"></button></article>
+<article class="dish" data-id="2"><a href="html/platform.html"><span class="thumb t2"><img decoding="async" fetchpriority="low" src="image/menu-2.svg" alt="" ></span><span class="copy"><strong>平台经济与供需关系</strong><span>从线上下单到线下交付，谁把需求变成一份工作？</span><small><b>平台运行机制</b>行业数据</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，平台经济与供需关系"></button></article>
+<article class="dish" data-id="3"><a href="html/film.html"><span class="thumb t3"><img decoding="async" fetchpriority="low" src="image/menu-3.svg" alt="" ><i>▶</i></span><span class="copy"><strong>当配送服务进入校园</strong><span>走进食堂，看线上订单如何改变窗口的出餐节奏。</span><small><b>纪实视频</b>05:30</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，当配送服务进入校园"></button></article>
+<article class="dish" data-id="4"><a href="html/story.html"><span class="thumb t4"><img decoding="async" fetchpriority="low" src="image/menu-4.svg" alt="" loading="lazy"></span><span class="copy"><strong>校园餐饮与配送服务</strong><span>下课前后，食堂职工、配送员和学生的时间怎样衔接？</span><small><b>采访小票</b>5 人受访</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，校园餐饮与配送服务"></button></article>
 
-<article class="dish" data-id="5"><a href="html/route.html"><span class="thumb t6"><img src="image/menu-6.svg" alt="" loading="lazy"></span><span class="copy"><strong>校园餐饮数字化与劳动生态</strong><span>跟着一份餐走到宿舍，看看配送岗位如何产生。</span><small><b>滚动插画</b>4 个环节</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，校园餐饮数字化与劳动生态"></button></article></section>
+<article class="dish" data-id="5"><a href="html/route.html"><span class="thumb t6"><img decoding="async" fetchpriority="low" src="image/menu-6.svg" alt="" loading="lazy"></span><span class="copy"><strong>校园餐饮数字化与劳动生态</strong><span>学生省下的排队时间，变成了谁的工作？</span><small><b>分工对照</b>校园观察</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，校园餐饮数字化与劳动生态"></button></article></section>
 <section class="category"><h2>配送模拟</h2>
-<article class="dish" data-id="6"><a href="html/ride.html"><span class="thumb t7"><img src="image/menu-7.svg" alt="" loading="lazy"></span><span class="copy"><strong>换你来送这一单</strong><span>核对餐号、装箱、选路，把午餐送到宿舍楼下。</span><small><b>配送模拟</b>10 步</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，换你来送这一单"></button></article></section>
+<article class="dish" data-id="6"><a href="html/ride.html"><span class="thumb t7"><img decoding="async" fetchpriority="low" src="image/menu-7.svg" alt="" loading="lazy"></span><span class="copy"><strong>换你来送这一单</strong><span>核对餐号、装箱、选路，把午餐送到宿舍楼下。</span><small><b>配送模拟</b>10 步</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，换你来送这一单"></button></article></section>
 <section class="category"><h2>骑手专访</h2>
-<article class="dish" data-id="7"><a href="html/rider.html"><span class="thumb t8"><img src="image/menu-8.svg" alt="" loading="lazy"></span><span class="copy"><strong>跑完最后一单</strong><span>他有时在路边坐一会儿，有时直接回家。</span><small><b>骑手访谈</b>匿名记录</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，跑完最后一单"></button></article></section>
-<section class="category"><h2>群体观察</h2>
-<article class="dish" data-id="8"><a href="html/after.html"><span class="thumb t9"><img src="image/menu-9.svg" alt="" loading="lazy"></span><span class="copy"><strong>订单没有记下的事</strong><span>跑单时间灵活，能约好和家人吃顿饭吗？</span><small><b>报道手记</b>结语</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，订单没有记下的事"></button></article>
-<article class="dish" data-id="9"><a href="html/observation.html"><span class="thumb t10"><img src="image/menu-10.svg" alt="" loading="lazy"></span><span class="copy"><strong>你看见了什么？</strong><span>说说你在校门口、档口或宿舍楼下见过的一幕。</span><small><b>弹幕</b>本页可见</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，你看见了什么？"></button></article></section>
+<article class="dish" data-id="7"><a href="html/rider.html"><span class="thumb t8"><img decoding="async" fetchpriority="low" src="image/menu-8.svg" alt="" loading="lazy"></span><span class="copy"><strong>跑完最后一单</strong><span>他有时在路边坐一会儿，有时直接回家。</span><small><b>骑手访谈</b>匿名记录</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，跑完最后一单"></button></article></section>
+<section class="category"><h2>灵活就业观察</h2>
+<article class="dish" data-id="8"><a href="html/after.html"><span class="thumb t9"><img decoding="async" fetchpriority="low" src="image/menu-9.svg" alt="" loading="lazy"></span><span class="copy"><strong>订单没有记下的事</strong><span>等单、送单和休息，骑手的时间怎么分？</span><small><b>群体观察</b>调查与手记</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，订单没有记下的事"></button></article>
+<article class="dish" data-id="9"><a href="html/observation.html"><span class="thumb t10"><img decoding="async" fetchpriority="low" src="image/menu-10.svg" alt="" loading="lazy"></span><span class="copy"><strong>你看见了什么？</strong><span>说说你在校门口、档口或宿舍楼下见过的一幕。</span><small><b>弹幕</b>本页可见</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，你看见了什么？"></button></article></section>
       <p hidden class="empty">没有找到相关内容<br>试试“食堂”或“骑手”</p>
     </div>
   </div>
@@ -799,6 +788,72 @@ syncRail()
 updateBasket()
 
 })();
+
+;// 本页即将使用的素材提前解码。弱网和省流模式只请求当前所需的图片。
+const mediaQueue=(()=>{
+ const net=navigator.connection
+ const limited=!!(net?.saveData||/2g/.test(net?.effectiveType||''))
+ const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:900}):setTimeout(fn,100)
+ const images=new Map()
+ function decode(img){
+   if(!img)return Promise.resolve()
+   if(img.loading==='lazy')img.loading='eager'
+   if(img.decode)return img.decode().catch(()=>{})
+   if(img.complete)return Promise.resolve()
+   return new Promise(done=>{for(const name of ['load','error'])img.addEventListener(name,done,{once:true})})
+ }
+ function prep(src,urgent=false){
+   if(!src||(!urgent&&limited))return Promise.resolve()
+   const key=new URL(src,document.baseURI).href
+   if(!images.has(key)){
+     const image=new Image()
+     image.decoding='async'
+     image.fetchPriority=urgent?'high':'low'
+     image.src=key
+     const task=decode(image).then(()=>{if(!image.naturalWidth)images.delete(key)})
+     images.set(key,{image,task})
+   }
+   const item=images.get(key)
+   if(urgent)item.image.fetchPriority='high'
+   return item.task
+ }
+ function near(el,fn,margin=1){
+   if(!el)return
+   if(!('IntersectionObserver' in window)){idle(fn);return}
+   const io=new IntersectionObserver(rows=>{
+     if(rows.some(x=>x.isIntersecting)){io.disconnect();fn()}
+   },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
+   io.observe(el)
+ }
+ const first={city:'dri-d6eb8d12.webp',platform:'kiosk.webp',film:'15-ed551a72.webp',story:'10-79ca780a.webp',ride:'ready.webp',rider:'rest.webp'}
+ function hint(link){
+   if(limited||!link)return
+   const name=link.pathname.split('/').pop().split('.')[0]
+   if(first[name])idle(()=>prep((page<0?'':'../')+'image/'+first[name]))
+ }
+ if(page>=0){
+   const next=$('.pager a[data-step="1"]')
+   if(next&&!limited)near($('.pager'),()=>hint(next),.55)
+   all('.swap a:not([aria-current])').forEach(a=>a.addEventListener('pointerdown',()=>hint(a),{once:true}))
+ }else{
+   const menu=$('.opening-menu')
+   function warmMenu(){
+     if(!document.documentElement.classList.contains('opening-directory'))return
+     const start=picks.length?picks[0]:0
+     hint($('.dish[data-id="'+start+'"] a'))
+   }
+   if(menu){
+     menu.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')hint(e.target.closest('.dish a'))})
+     menu.addEventListener('pointerdown',e=>hint(e.target.closest('a')))
+     warmMenu()
+     const watch=new MutationObserver(()=>{if(document.documentElement.classList.contains('opening-directory')){warmMenu();watch.disconnect()}})
+     watch.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+   }
+ }
+ return {prep,decode,idle,near,limited}
+})()
+;
+
 </script>
 </body>
 </html>

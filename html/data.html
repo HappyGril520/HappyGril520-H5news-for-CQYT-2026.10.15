@@ -250,7 +250,7 @@ cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inheri
             .bar-value { font-size: calc(0.62rem * var(--text-scale)); }
         }
 .census{padding:calc(56px + var(--safe)) var(--in) 0;position:relative;min-height:var(--vh);background:linear-gradient(#ffde72,#fff1ba 27%,#fffaf0 85%);display:flex;flex-direction:column;justify-content:center}
-.census .headline{padding:10px 0 21px}.media-container-16-9{margin:0 calc(-1 * var(--in))}.media-container-16-9 img{width:100%;display:block;mask-image:linear-gradient(transparent,#000 14% 84%,transparent)}.xjy-illustration{margin:4px calc(-1 * var(--in)) 0}.xjy-illustration img{display:block;width:100%;height:auto;mask-image:linear-gradient(#000 78%,transparent)}
+.census .headline{padding:10px 0 21px}.media-container-16-9{margin:0 calc(-1 * var(--in))}.media-container-16-9 svg{width:100%;display:block;mask-image:linear-gradient(transparent,#000 14% 84%,transparent)}.xjy-illustration{margin:4px calc(-1 * var(--in)) 0}.xjy-illustration img{display:block;width:100%;height:auto;mask-image:linear-gradient(#000 78%,transparent)}
 .sheet-data p:not(.statline p){text-align:center;text-wrap:balance}.sheet-data .multi{text-indent:2em}
 .sheet-data h2{text-align:center}.sheet-data h2:before{margin:auto auto 15px}
 .scope{position:relative;color:#fffbe9;background:#103d4b;padding:0}
@@ -346,12 +346,31 @@ cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inheri
         </div>
     </div><main class="content-body"><div class="census bleed">            
             <div class="media-container-16-9 reveal-item">
-                <img src="../image/18.png" alt="新就业形态观察">
+                <svg viewBox="0 0 640 360" role="img" aria-label="新就业形态观察" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="leaflet"><stop stop-color="#f3ca24"/><stop offset=".51" stop-color="#f6d965"/><stop offset="1" stop-color="#ffcd16"/></linearGradient>
+ <linearGradient id="deed" x2=".21" y2="1"><stop stop-color="#fffeeb"/><stop offset=".08" stop-color="#ffefb4"/><stop offset=".8" stop-color="#ffda64"/><stop offset="1" stop-color="#fff0ae"/></linearGradient>
+ <linearGradient id="roll" x2="0" y2="1"><stop stop-color="#fff2b5"/><stop offset=".5" stop-color="#ffda61"/><stop offset="1" stop-color="#ffe799"/></linearGradient>
+ <filter id="sealShade" x="-24%" y="-30%" width="148%" height="180%"><feDropShadow dx="-1" dy="6" stdDeviation="4" flood-color="#724f02" flood-opacity=".39"/></filter>
+</defs>
+<path fill="url(#leaflet)" d="M0 27H640V333H0Z"/>
+<g stroke="#fffce0" stroke-width="1.4" stroke-linejoin="round" opacity=".89">
+ <path d="M530 89Q596 60 593 122L531 121" fill="#fdde74"/>
+ <path d="M317 237Q362 244 372 216L399 119Q411 82 433 82H577Q557 82 548 127L524 245Q505 314 472 307L332 292Z" fill="url(#deed)"/>
+ <path d="M455 266L486 269Q484 249 471 249L448 251" fill="#eab634"/>
+ <path d="M317 237L471 249C447 249 449 304 477 307L325 292C294 288 300 238 317 237Z" fill="url(#roll)"/>
+ <g fill="#fff4d2" opacity=".75" stroke="#f1d288" transform="matrix(1 .045 -.23 1 424 111)"><rect width="24" height="20" rx="4"/><rect x="33" y="8" width="72" height="8" rx="3"/>
+ <rect y="31" width="107" height="8" rx="3"/><rect y="52" width="107" height="8" rx="3"/><rect x="42" y="74" width="65" height="8" rx="3"/><rect x="42" y="95" width="65" height="8" rx="3"/></g>
+ <g transform="matrix(1 .08 -.24 1 351 173)" stroke="#edbb49"><rect width="88" height="52" rx="6" fill="#ffe594"/><rect x="3" y="10" width="85" height="42" rx="4" fill="#fff4cc"/><ellipse cx="21" cy="31" rx="11" ry="14" fill="#ffdf82"/><ellipse cx="21" cy="28" rx="5" ry="6" fill="#fff7c8"/><path d="M13 39Q21 29 29 39Q21 52 13 39" fill="#ffc219"/><path d="M39 23h19m-19 8h38m-38 8h19" stroke="#edbe46" stroke-width="3.5" stroke-linecap="round"/></g>
+ <g transform="translate(552 145) skewX(-9) rotate(4)"><path d="M0 0Q12 6 30 10V30Q30 60 0 78Q-30 60-30 30V10Q-14 7 0 0Z" fill="#ffc31d" fill-opacity=".7" stroke-width="5"/><path d="M0 1V75Q-28 59-28 31V12Z" fill="#ffe7a0" opacity=".6" stroke="none"/><path d="M0 21Q5 25 13 26Q14 42 0 51Q-14 42-13 26Z" fill="white"/><path d="M0 21V51Q14 42 13 26Z" fill="#fff1cc"/></g>
+</g>
+<text x="41" y="182" font-size="72" textLength="366" lengthAdjust="spacingAndGlyphs" font-family="STSong,SimSun,Songti SC,Noto Serif CJK SC,serif" font-weight="bold" stroke-linejoin="round" paint-order="stroke" stroke="#ffad00" stroke-width="3.2" fill="#fff" filter="url(#sealShade)">新就业形态</text>
+</svg>
             </div><header class="headline"><div>宏观社会观察</div><h1>一笔订单 <span>连接起怎样的劳动</span></h1></header>                <p class="editorial-copy">外卖订单出现在手机屏幕上，完成订单的劳动却发生在线下。</p>
                 <p class="editorial-copy">从消费者下单、商家备餐，到配送人员取餐和交付，平台将分散的需求组织起来，也让不同环节的劳动产生联系。</p>
                 <p class="editorial-copy reveal-item">这种联系并不只存在于外卖行业。出行服务、快递物流等领域，也在以各自不同的方式，将市场需求转化为具体的工作任务。</p>
                 <figure class="xjy-illustration reveal-item" aria-label="正文配图">
-                    <img src="../image/XJY01.png" width="1579" height="1264" alt="骑手群像插画" loading="lazy" decoding="async">
+                    <img src="../image/XJY01-3d40e710.webp" width="1040" height="823" alt="骑手群像插画" loading="lazy" decoding="async">
                 </figure></div><div class="article reporting"><h2>全国职工队伍中的新就业形态劳动者</h2><p>如果把视线从一张订单移向全国，像网约车司机、外卖骑手这样依托平台工作的人，已在职工队伍中占有多大比重？</p><div class="scope bleed reel"><section class="statline"><div class="workers" role="img" aria-label="约占五分之一，30 人中用 6 人示意"><div><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i></div><div><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i></div><div><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i></div><div><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i><i style="--i:24"></i><i style="--i:25"></i></div><div><i style="--i:26"></i><i style="--i:27"></i><i style="--i:28"></i><i style="--i:29"></i></div></div><b role="img" aria-label="8400 万人"><em aria-hidden="true">8400</em><span>万人</span></b><p>全国总工会第九次全国职工队伍状况调查公布的新就业形态劳动者人数。</p><p>2023 年公布的这次调查显示，全国职工约 4.02 亿人。按这一口径，当时每五名职工中，约有一名新就业形态劳动者。</p></section></div><section class="chapter flexible"><h2>灵活就业的范围有多大</h2><svg class="market scene" viewBox="0 0 400 278" aria-hidden="true">
 <defs>
  <linearGradient id="morning" x2="0" y2="1"><stop stop-color="#addef0" stop-opacity="0"/><stop offset=".33" stop-color="#bde6df"/><stop offset=".8" stop-color="#fff0b6"/></linearGradient>
@@ -607,6 +626,72 @@ if(page>=0){
   if(params.has('play'))$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
 }
 ;
+
+;// 本页即将使用的素材提前解码。弱网和省流模式只请求当前所需的图片。
+const mediaQueue=(()=>{
+ const net=navigator.connection
+ const limited=!!(net?.saveData||/2g/.test(net?.effectiveType||''))
+ const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:900}):setTimeout(fn,100)
+ const images=new Map()
+ function decode(img){
+   if(!img)return Promise.resolve()
+   if(img.loading==='lazy')img.loading='eager'
+   if(img.decode)return img.decode().catch(()=>{})
+   if(img.complete)return Promise.resolve()
+   return new Promise(done=>{for(const name of ['load','error'])img.addEventListener(name,done,{once:true})})
+ }
+ function prep(src,urgent=false){
+   if(!src||(!urgent&&limited))return Promise.resolve()
+   const key=new URL(src,document.baseURI).href
+   if(!images.has(key)){
+     const image=new Image()
+     image.decoding='async'
+     image.fetchPriority=urgent?'high':'low'
+     image.src=key
+     const task=decode(image).then(()=>{if(!image.naturalWidth)images.delete(key)})
+     images.set(key,{image,task})
+   }
+   const item=images.get(key)
+   if(urgent)item.image.fetchPriority='high'
+   return item.task
+ }
+ function near(el,fn,margin=1){
+   if(!el)return
+   if(!('IntersectionObserver' in window)){idle(fn);return}
+   const io=new IntersectionObserver(rows=>{
+     if(rows.some(x=>x.isIntersecting)){io.disconnect();fn()}
+   },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
+   io.observe(el)
+ }
+ const first={city:'dri-d6eb8d12.webp',platform:'kiosk.webp',film:'15-ed551a72.webp',story:'10-79ca780a.webp',ride:'ready.webp',rider:'rest.webp'}
+ function hint(link){
+   if(limited||!link)return
+   const name=link.pathname.split('/').pop().split('.')[0]
+   if(first[name])idle(()=>prep((page<0?'':'../')+'image/'+first[name]))
+ }
+ if(page>=0){
+   const next=$('.pager a[data-step="1"]')
+   if(next&&!limited)near($('.pager'),()=>hint(next),.55)
+   all('.swap a:not([aria-current])').forEach(a=>a.addEventListener('pointerdown',()=>hint(a),{once:true}))
+ }else{
+   const menu=$('.opening-menu')
+   function warmMenu(){
+     if(!document.documentElement.classList.contains('opening-directory'))return
+     const start=picks.length?picks[0]:0
+     hint($('.dish[data-id="'+start+'"] a'))
+   }
+   if(menu){
+     menu.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')hint(e.target.closest('.dish a'))})
+     menu.addEventListener('pointerdown',e=>hint(e.target.closest('a')))
+     warmMenu()
+     const watch=new MutationObserver(()=>{if(document.documentElement.classList.contains('opening-directory')){warmMenu();watch.disconnect()}})
+     watch.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+   }
+ }
+ return {prep,decode,idle,near,limited}
+})()
+;
+
 document.documentElement.classList.add('js')
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n))
 const span=(n,a,b)=>clamp((n-a)/(b-a))
@@ -653,6 +738,7 @@ all('.cue').forEach(button=>button.addEventListener('click',()=>{
  scrollTo({top:pos,behavior:motion.matches?'instant':'smooth'})
 }))
 paint()
+mediaQueue.near($('.xjy-illustration'),()=>mediaQueue.decode($('.xjy-illustration img')))
 
 ;
 const pin=$('.statline'),num=pin.querySelector('em'),goal=Number(num.textContent)

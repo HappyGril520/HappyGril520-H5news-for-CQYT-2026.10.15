@@ -54,42 +54,6 @@ cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inheri
 .sheet-film{color:#f9f7e8}.sheet-film .screen p:first-of-type{text-wrap:balance}.headline h1 span{display:block}.sheet-story .campus-photo img{transform-origin:bottom}.campus-photo figcaption{position:relative}.credits h2{margin:0;font-size:14px}.sheet-observation .content-body{padding-bottom:0!important}.sheet-after .endpic{width:100%;height:clamp(260px,46svh,440px)}.sheet-after .endpic img{display:block;width:100%;height:100%;object-fit:cover;object-position:80% 50%}.sheet-after .article>p:nth-child(2){text-wrap:balance}
 
 .quiet .topbar:focus-within{transform:translateX(-50%)}.quiet .music-toggle:focus-visible{transform:none}
-
-
-.lunchtime{min-height:min(var(--vh),830px);padding:calc(75px + var(--safe)) var(--in) 20px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(#a5d9ce,#fff1cb 50%,var(--paper))}
-.lunchtime .headline{padding:0 0 22px}.campus-photo{margin:0 calc(-1 * var(--in));overflow:hidden;position:relative}.campus-photo img{display:block;height:clamp(260px,50svh,450px);width:100%;object-fit:cover;object-position:48% 50%}.campus-photo figcaption{padding:12px var(--in) 0;text-align:center}
-.still-scene{height:auto;margin:38px calc(-1 * var(--in)) 0;position:relative}
-.still-scene .pinned{display:flex;flex-direction:column;justify-content:center;background:#123e45;color:var(--paper)}
-.still-scene:has(.lunch) .pinned{background:#ffe4aa;color:#18363e}
-.still-scene h2{padding:0 var(--in);margin:28px 0;text-align:center}
-.still-scene h2:before{content:'';display:block;width:30px;height:4px;background:#eda52e;margin:0 auto 15px}
-.motion-scene{height:min(92vw,53svh,470px);width:100%;position:relative;overflow:hidden}
-.scenery{height:100%;width:100%;display:block;object-fit:cover}
-.tickets{display:flex;gap:4%;position:absolute;top:0;left:2%;width:22%;height:15%}.tickets i{width:28%;background:repeating-linear-gradient(#fdf8df 0 10%,#d7ceae 10% 15%);border:3px solid #fffbe9;border-top:4px solid #10424f;box-shadow:0 3px 7px #183e4a25}.aroma{position:absolute;left:40%;top:34%;width:12%;height:14%;display:flex;justify-content:space-around}.aroma i{width:32%;border-left:3px solid #fff;border-radius:45%;animation:rise 2.8s infinite ease-in-out}.aroma i+i{animation-delay:-1.4s}
-@keyframes rise{0%,100%{opacity:0;transform:translateY(25%)}45%{opacity:.9}98%{opacity:0;transform:translate(18%,-135%)}}
-@media(prefers-reduced-motion:reduce),(max-height:500px){.still-scene{height:auto}.still-scene .pinned{position:relative;height:auto}.aroma{display:none}}
-
-.sheet-story .still-scene .pinned{position:relative;height:auto;display:flex;background:linear-gradient(#fffaf0,#d1ece1 60%,#fffaf0);color:#153743;padding-bottom:0}
-.sheet-story .still-scene .motion-scene{margin:0;height:auto;aspect-ratio:1.42;mask-image:linear-gradient(transparent,#000 9% 83%,transparent)}
-.sheet-story .still-scene h2{font-size:clamp(21px,5.8vw,27px);margin:7px 0 17px}
-.sheet-story .still-scene h2:before{display:none}
-.sheet-story .lunchtime{min-height:0;padding-bottom:12px}
-.testimony{scroll-margin:70px 0;margin:10px 0 24px}
-.portraits{display:flex;align-items:center;gap:17px;margin-bottom:14px}
-.portraits button{display:grid;justify-items:center;gap:5px;font-size:13px;font-weight:700}
-.portraits img{width:54px;height:54px;object-fit:cover;object-position:50% 33%;background:#fff2cd;border-radius:50%;border:2px solid #fff;opacity:.6}
-.portraits button[aria-pressed=true] img{box-shadow:0 0 0 3px #ffbf27;opacity:1}
-.portraits small{margin-left:auto;color:#63625a;font-size:12px}
-.bubbles{display:flex;align-items:start;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:0 22px 22px;overscroll-behavior-x:contain;gap:18px}
-.bubbles::-webkit-scrollbar{display:none}
-.voice-quote{background:#fff;box-shadow:inset 0 0 0 1px #eedab3;scroll-snap-align:start;flex:0 0 100%;border-radius:0 22px 22px;padding:19px clamp(15px,4.5vw,23px)}
-.quote-role{font-size:14px;font-weight:750;color:#855315;margin-bottom:8px}
-.voice-quote .quote-content{font-size:clamp(16px,4.5vw,20px);text-indent:0;margin:8px 0 0;line-height:1.8;color:#035c60;font-weight:600}
-.testimony:before{display:block;content:'';position:relative;top:97px;margin-left:15px;width:15px;height:13px;clip-path:polygon(0 0,100% 100%,0 100%);background:#eedab3}
-.testimony:has(button+button[aria-pressed=true]):before{margin-left:90px}
-.sheet-story .note{color:#655a4b}
-
-
 .swap{background:#fff9e4cc;padding:4px;border-radius:28px;width:max-content;margin-inline:auto;gap:3px}
 .swap a{color:#164955;border:0;padding:0 24px}
 .swap a[aria-current]{box-shadow:0 3px 8px #964e141a}
@@ -98,6 +62,116 @@ cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inheri
 .change-page i:before{display:block;content:'';height:100%;background:#f9ae12;transform-origin:left;animation:page-wait .5s cubic-bezier(.24,.64,.43,1) both}
 @keyframes fade-in{from{opacity:0}}@keyframes page-wait{from{transform:scaleX(.01)}}
 
+.voice-ring {
+            position: absolute;
+            inset: 0;
+            --voice-ring-mask: linear-gradient(90deg, transparent, #000 var(--voice-feather, 8%), #000 calc(100% - var(--voice-feather, 8%)), transparent);
+            -webkit-mask-image: var(--voice-ring-mask);
+            mask-image: var(--voice-ring-mask);
+        }
+        .voice-person {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 31%;
+            aspect-ratio: 1;
+            padding: 0;
+            border: 2px solid #edbd37;
+            border-radius: 50%;
+            background: #fffbec;
+            box-shadow: 0 0.45rem 1.3rem #64490028;
+            cursor: pointer;
+            touch-action: pan-y;
+        }
+        .voice-person:disabled { cursor: default; }
+        .voice-person:focus-visible, .voice-action:focus-visible { outline: 3px solid #996400; outline-offset: 4px; }
+        .voice-person img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            object-fit: cover;
+            object-position: center 35%;
+            pointer-events: none;
+        }
+        .sheet-story{background:linear-gradient(#bce5df,#fff6d9 48%,#ffdd83);--foot:calc(64px + env(safe-area-inset-bottom));--tab:calc(var(--safe) + 60px);--heads:calc(var(--tab) + 86px);--rack:calc(var(--heads) + 61px)}
+.sheet-story .content-body{display:grid;grid-template-rows:minmax(0,1fr) var(--foot);height:100vh;height:100dvh;min-height:470px;overflow:clip}
+.press{position:relative;isolation:isolate;overflow:hidden}
+.press .headline{padding:calc(var(--safe) + 68px) var(--in) 0;text-align:center;transition:transform .38s,opacity .26s}
+.press .headline>div:first-child{font-size:clamp(14px,3.5vw,17px);justify-content:center;letter-spacing:.1em}
+.press .headline>div:first-child:before{display:none}
+.press h1{font-size:clamp(24px,6.9vw,33px);margin-top:4px}
+.press .swap{position:absolute;inset:calc(var(--tab) + 99px) 0 auto;z-index:9;transition:transform .45s cubic-bezier(.22,.8,.24,1);margin-bottom:0}
+.press .swap a{min-height:34px;font-size:14px;padding-inline:21px}
+.press.reading .headline{transform:translateY(-50px);opacity:0;pointer-events:none}
+.press.reading .swap{transform:translateY(-99px)}
+.voice-orbit{position:absolute;inset:0;overflow:hidden;isolation:isolate;touch-action:pan-y;--start:calc(var(--tab) + 152px)}
+.ripples,.voice-ring{position:absolute;inset:0}
+.ripples{top:var(--start);bottom:42px;background:repeating-radial-gradient(circle at 50% 46%,transparent 0 43px,#35747427 44px 45px,transparent 46px 61px);mask-image:linear-gradient(transparent,#000 18% 80%,transparent);transition:opacity .4s}
+.ripples:before{content:'“';position:absolute;top:46%;left:50%;transform:translate(-50%,-25%);font:900 144px/.9 Georgia;color:#efaa24}
+.reading :is(.ripples,.prompt){opacity:0}
+.voice-ring{z-index:3;pointer-events:none}
+.voice-person{pointer-events:auto;user-select:none;transition:border-color .3s;will-change:transform}
+.voice-person[aria-expanded=true]{border:6px solid #ec8c01;box-shadow:0 8px 24px #8f521d63}
+.voice-person:focus-visible{opacity:1!important;z-index:105!important}
+.prompt{position:absolute;left:0;bottom:16px;width:100%;text-align:center;font-size:14px;color:#185155;transition:opacity .22s;pointer-events:none}
+.rail,.clasp{position:absolute;top:var(--rack);box-shadow:0 4px 5px #582e002f;opacity:0;transition:opacity .26s;pointer-events:none}
+.rail{height:22px;width:100%;background:linear-gradient(#153645,#48757b 11%,#a8c6c0 25%,#6c989c 36%,#43656c 62%,#173b40 91%);border-block:1px solid #173d40}
+.rail:after,.rail:before{content:'';position:absolute;left:3%;top:5px;width:8px;height:8px;border-radius:50%;background:linear-gradient(130deg,#aac7c0 40%,#26424b 42% 57%,#6c8c8e 60%);border:1px solid #16333e}
+.rail:after{left:auto;right:3%}
+.clasp{left:calc(50% - 23px);width:46px;height:53px;margin-top:-16px;border-radius:8px 8px 5px 5px;z-index:5;background:linear-gradient(90deg,#b27c15,#ffc53a 10% 90%,#dfa725);transform-origin:50% 10%}
+.clasp:before{content:"";position:absolute;inset:4px 6px 6px;background:linear-gradient(#fce6a3,#edad24 41%,#df9221 42%,#ffce46);border-radius:4px;border-bottom:3px solid #c17816}
+.clasp i{position:absolute;inset:20px -2px auto;height:10px;background:linear-gradient(#31555e,#c3d2cb,#31555e);border-radius:6px}
+.reading :is(.rail,.clasp){opacity:1}
+.board{position:absolute;inset:calc(var(--rack) + 11px) 6.6% 54px;z-index:4;filter:drop-shadow(0 10px 10px #95643d32);transform-origin:50% 0}
+.sheet{position:absolute;inset:0;background:linear-gradient(110deg,#fffdf5,#fff 57%,#fffbed);padding:34px 0 25px;--teeth:radial-gradient(circle at 50% 0,transparent 5px,#000 5.65px) 0 0/5% 52% repeat-x,radial-gradient(circle at 50% 100%,transparent 5px,#000 5.65px) 0 100%/5% 52% repeat-x;-webkit-mask:var(--teeth);mask:var(--teeth)}
+#receipt{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#dbbe7c transparent;scrollbar-gutter:stable both-edges;height:100%;padding:0 5%;touch-action:pan-y;outline-offset:-4px;-webkit-overflow-scrolling:touch}
+#receipt h2{font-size:clamp(19px,5.45vw,25px);line-height:1.46;letter-spacing:-.02em;margin:16px 0 12px}
+.stub{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px dashed #bba789;padding:2px 0 9px;color:#915617;font-size:clamp(12px,3.4vw,15px)}
+.stub span{font:bold 13px monospace;white-space:nowrap}
+#receipt p{font-size:clamp(15px,4.1vw,17px);line-height:1.86;letter-spacing:0;margin:12px 0}
+#receipt .said{color:#006366;font-weight:650;font-size:clamp(16px,4.5vw,20px)}
+#receipt .still{display:block;width:100%;height:auto;min-height:1px;margin:16px 0;aspect-ratio:1.7;object-fit:cover;background:#ffeabb}
+#receipt .note{font-size:12px;line-height:1.7;color:#6c665a;margin:12px 0}
+.perforation{height:1px;border-bottom:1px dashed #bdaf91;margin-top:21px}
+.barcode{height:24px;width:46%;margin:0 auto 8px;background:repeating-linear-gradient(90deg,#35515b 0 1px,transparent 1px 3px,#35515b 3px 6px,transparent 6px 7px,#35515b 7px 9px,transparent 9px 13px,#35515b 13px 14px,transparent 14px 16px)}
+.more{position:absolute;bottom:4px;left:0;right:0;color:#775121;text-align:center;font-size:12px;background:linear-gradient(transparent,#fffdf7 35%);padding:15px 0 2px;pointer-events:none}
+.voice-actions{display:flex;align-items:center;justify-content:space-between;position:absolute;z-index:6;bottom:3px;left:6.6%;right:6.6%;font-size:14px;font-weight:700}
+.voice-actions button{height:43px;padding:0 14px;border-radius:24px;background:#fff6dc}
+.voice-actions .voice-next{background:#105960;color:#fff6dd}
+.hanger{position:absolute;top:var(--rack);left:50%;width:58%;z-index:7;pointer-events:none;opacity:0}
+.hanger svg{display:block;width:100%;overflow:visible}
+.sheet-story .pager{padding:4px 5% env(safe-area-inset-bottom);border-top:1px solid #d7ab434f;background:#fff6da9e;margin-top:0;align-items:stretch;grid-template-columns:1fr 1fr}
+.sheet-story .pager a{padding:2px 0;gap:0;font-size:12px}
+.sheet-story .pager a+a:after{display:none}
+.sheet-story .pager small{font-size:11px;color:#4f5050}
+@media(max-height:700px){
+.sheet-story{--foot:calc(51px + env(safe-area-inset-bottom));--tab:calc(var(--safe) + 55px);--heads:calc(var(--tab) + 72px);--rack:calc(var(--heads) + 45px)}
+.press .headline{padding-top:calc(var(--safe) + 54px)}.press .headline>div{display:none!important}
+.press .swap{top:calc(var(--tab) + 47px)}.press.reading .swap{transform:translateY(-47px)}
+.voice-orbit{--start:calc(var(--tab) + 95px)}.prompt{bottom:10px}
+.press .swap a{min-height:29px}.voice-actions button{height:38px}.board{bottom:45px}
+.clasp{transform:scale(.8)}.sheet{padding-top:28px}
+}
+
+.voice-actions,.voice-actions button{white-space:nowrap}
+@media(max-width:370px){
+ .voice-actions{font-size:12px;left:5%;right:5%}
+ .voice-actions button{padding-inline:10px}
+ .sheet-story .pager{padding-inline:3%;grid-template-columns:44fr 56fr}
+ .sheet-story .pager a,.sheet-story .pager a+a{font-size:11px;letter-spacing:-.02em}
+}
+@media(max-height:469px){
+ .sheet-story .content-body{min-height:365px}
+ .press .swap{right:6px;left:auto;top:calc(var(--tab) + 33px);transform:scale(.88);transform-origin:right top}
+ .press.reading .swap{transform:translateY(-33px) scale(.88)}
+ .voice-orbit{--start:calc(var(--tab) + 62px)}
+ .sheet-story{--rack:calc(var(--tab) + 76px);--foot:42px}
+ .voice-actions button{height:31px}.board{bottom:37px}.sheet{padding:19px 0}
+ .reading .voice-ring{width:52%}.reading .voice-person{left:-3%}
+ .clasp{transform:scale(.61)}.rail{height:16px}.rail:before,.rail:after{top:2px}
+ .prompt{bottom:2px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -121,14 +195,84 @@ cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inheri
             <div class="reading-progress-fill" id="reading-progress-fill"></div>
             <img class="reading-progress-thumb" id="reading-progress-thumb" src="../image/track-story.svg" alt="" draggable="false">
         </div>
-    </div><main class="content-body"><section class="lunchtime bleed"><header class="headline"><div>校园观察 · 采访摘编</div><h1>校园餐饮与配送服务</h1></header><nav class="swap" aria-label="校园报道版本"><a href="film.html" data-go="3">看视频</a><a aria-current="page" href="story.html" data-go="4">读文字</a></nav><figure class="campus-photo"><img src="../image/queues.webp" alt="午餐时间，学生排队点餐，配送员在窗口取餐的插画" width="1128" height="752"><figcaption>校园观察 · 食堂职工、配送员和学生的五份访谈</figcaption></figure></section><div class="article reporting"><p>食堂窗口前排着队，手机里的外卖单也在等。过去，学生要走到窗口，选好菜，再把饭端到桌上。开通外卖到寝后，他们可以在下课前点好一餐，交给配送员送来。</p><h2>下课铃前后，窗口有两拨客人</h2><div class="testimony" id="talk-0"><div class="portraits"><button type="button" aria-pressed="true" aria-label="听听食堂职工怎么说"><img alt="" width="48" height="48" src="../image/10.jpeg"><span>食堂职工</span></button></div><div class="bubbles" ><article class="voice-quote" aria-label="食堂职工"><h3 class="quote-role">食堂职工 · 订单与出餐节奏</h3>
-                                <p class="quote-content">“变化量大，比以前的生意更好一些。我们做生意的肯定是希望订单越多越好。”</p>
-                                <p class="quote-content" style="margin-top:0.5rem;">“还没有正式放学的时候是外卖会更多一些，但是到了下课之后来食堂的人多了，外卖的单子就顾不过来了。”</p></article></div></div><p>同一个档口要一边招呼来吃饭的学生，一边把外卖装盒，交给在旁边等候的人。</p><section class="still-scene reel bleed"><div class="pinned"><figure class="motion-scene packing" role="img" aria-label="骑手和食堂职工一起打包午餐"><img class="scenery" src="../image/packing.webp" alt="" draggable="false" decoding="async"><div class="tickets"><i></i><i></i><i></i></div></figure><h2>等餐的配送员，也会帮着打包</h2></div></section><div class="testimony" id="talk-1"><div class="portraits"><button type="button" aria-pressed="true" aria-label="听听配送员 A怎么说"><img alt="" width="48" height="48" src="../image/11.png"><span>配送员 A</span></button><button type="button" aria-pressed="false" aria-label="听听配送员 B怎么说"><img alt="" width="48" height="48" src="../image/26.png"><span>配送员 B</span></button><small>左右滑动切换</small></div><div class="bubbles" tabindex="0"><article class="voice-quote" aria-label="配送员 A"><h3 class="quote-role">配送员 A · 工作安排</h3>
-                                <p class="quote-content">“比如说时间上，在学校送餐要更注意安全问题。”</p>
-                                <p class="quote-content" style="margin-top:0.5rem;">“这个要分时间段，在忙的时候，给的时间会长一点；再比如说那边的抄手和米线，它们那边的时间就会比较短；大众餐相对的时间就会更长一点。”</p><p class="quote-content">“如果他们出餐比较慢，我们比他们还着急。就要去催促。是我的话，可能也会要去帮下忙，打包之类的。”</p></article><article class="voice-quote" aria-label="配送员 B"><h3 class="quote-role">配送员 B · 计酬方式</h3>
-                                <p class="quote-content">“在外面是按照单量计算的，工资更高；学校里面就是固定工资，没有提成。”</p></article></div></div><section class="still-scene reel bleed"><div class="pinned"><figure class="motion-scene lunch" role="img" aria-label="学生在课间打开送来的盒饭"><img class="scenery" src="../image/student.webp" alt="" draggable="false" decoding="async"><div class="aroma"><i></i><i></i></div></figure><h2>学生想节省时间，也认得做饭的窗口</h2></div></section><p>学生 A 试过外卖到寝后，觉得在手机上挑选餐品更方便。</p><div class="testimony" id="talk-3"><div class="portraits"><button type="button" aria-pressed="true" aria-label="听听学生 A怎么说"><img alt="" width="48" height="48" src="../image/27.png"><span>学生 A</span></button><button type="button" aria-pressed="false" aria-label="听听学生 B怎么说"><img alt="" width="48" height="48" src="../image/12.png"><span>学生 B</span></button><small>左右滑动切换</small></div><div class="bubbles" tabindex="0"><article class="voice-quote" aria-label="学生 A"><h3 class="quote-role">学生 A · 就餐便利</h3>
-                                <p class="quote-content">“而且下课之后就可以直接拿到也省去很多排队的时间。”</p></article><article class="voice-quote" aria-label="学生 B"><h3 class="quote-role">学生 B · 服务选择</h3>
-                                <p class="quote-content">“相比起校外的外卖，校园送他的餐品是食堂出品的，食品安全更有保障。”</p></article></div></div><p>换到手机上下单后，对食堂的熟悉依然影响着选择。</p><p class="note">根据本项目校园采访记录整理。两种计酬方式来自配送员 B 的个人经历，学生对餐品的评价为个人感受。</p></div><nav class="pager"><a href="film.html" data-step="-1"><small></small><strong></strong></a><a href="route.html" data-step="1"><small></small><strong></strong></a></nav></main><div hidden class="change-page" role="status"><i></i><strong></strong></div></div>
+    </div><main class="content-body"><div class="press bleed">
+<header class="headline"><div>校园观察 · 采访摘编</div><h1>校园餐饮与配送服务</h1></header>
+<nav class="swap" aria-label="校园报道版本"><a href="film.html" data-go="3">看视频</a><a aria-current="page" href="story.html" data-go="4">读文字</a></nav>
+<section class="voice-orbit" aria-label="五份校园访谈">
+<div class="ripples"></div><div class="voice-ring">
+                        <button class="voice-person" type="button" aria-label="食堂职工" aria-controls="receipt" aria-expanded="false">
+                            <img decoding="async" src="../image/10-79ca780a.webp" alt="" draggable="false">
+                        </button>
+                        <button class="voice-person" type="button" aria-label="配送员 A" aria-controls="receipt" aria-expanded="false">
+                            <img decoding="async" src="../image/11-bdd729a2.webp" alt="" draggable="false">
+                        </button>
+                        <button class="voice-person" type="button" aria-label="配送员 B" aria-controls="receipt" aria-expanded="false">
+                            <img decoding="async" src="../image/26-b81a2676.webp" alt="" draggable="false">
+                        </button>
+                        <button class="voice-person" type="button" aria-label="学生 A" aria-controls="receipt" aria-expanded="false">
+                            <img decoding="async" src="../image/27-98ba40d4.webp" alt="" draggable="false">
+                        </button>
+                        <button class="voice-person" type="button" aria-label="学生 B" aria-controls="receipt" aria-expanded="false">
+                            <img decoding="async" src="../image/12-b1e34eef.webp" alt="" draggable="false">
+                        </button>
+                    </div>
+<div class="prompt">轻点头像读原话，左右拖动可以换人</div>
+<div class="rail" aria-hidden="true"></div>
+<div class="board" hidden>
+ <div class="sheet"><div id="receipt" role="region" aria-label="采访小票" tabindex="0"><article hidden class="interview" aria-label="食堂职工"><div class="stub"><b>食堂职工 · 订单与出餐节奏</b><span>№ 001</span></div>
+ <h2>下课铃前后，窗口有两拨客人</h2>
+ <p class="said">“变化量大，比以前的生意更好一些。我们做生意的肯定是希望订单越多越好。”</p><img loading="lazy" decoding="async" class="still" src="../image/queues.webp" alt="午餐时间，学生排队点餐，配送员在窗口取餐的插画" draggable="false"><p class="said">“还没有正式放学的时候是外卖会更多一些，但是到了下课之后来食堂的人多了，外卖的单子就顾不过来了。”</p>
+ <p>同一个档口要一边招呼来吃饭的学生，一边把外卖装盒，交给在旁边等候的人。</p><p>食堂窗口前排着队，手机里的外卖单也在等。过去，学生要走到窗口，选好菜，再把饭端到桌上。开通外卖到寝后，他们可以在下课前点好一餐，交给配送员送来。</p>
+ <div class="perforation"></div><p class="note">根据本项目校园采访记录整理。</p><div class="barcode" aria-hidden="true"></div></article>
+<article hidden class="interview" aria-label="配送员 A"><div class="stub"><b>配送员 A · 工作安排</b><span>№ 002</span></div>
+ <h2>等餐的配送员，也会帮着打包</h2>
+ <p class="said">“比如说时间上，在学校送餐要更注意安全问题。”</p><img loading="lazy" decoding="async" class="still" src="../image/packing.webp" alt="骑手和食堂职工一起打包午餐的插画" draggable="false"><p class="said">“这个要分时间段，在忙的时候，给的时间会长一点；再比如说那边的抄手和米线，它们那边的时间就会比较短；大众餐相对的时间就会更长一点。”</p><p class="said">“如果他们出餐比较慢，我们比他们还着急。就要去催促。是我的话，可能也会要去帮下忙，打包之类的。”</p>
+ 
+ <div class="perforation"></div><p class="note">根据本项目校园采访记录整理。</p><div class="barcode" aria-hidden="true"></div></article>
+<article hidden class="interview" aria-label="配送员 B"><div class="stub"><b>配送员 B · 计酬方式</b><span>№ 003</span></div>
+ <h2>同样是送餐，收入怎么算</h2>
+ <p class="said">“在外面是按照单量计算的，工资更高；学校里面就是固定工资，没有提成。”</p><svg class="still" viewBox="0 0 340 200" role="img" aria-label="两种收入记录，一侧按订单记账，另一侧按月记录固定工资">
+<rect width="340" height="200" fill="#d5ebe0"/><path d="M0 147L340 110V200H0" fill="#7fc4b6"/>
+<g transform="rotate(-9 88 92)"><rect x="32" y="28" width="107" height="136" rx="9" fill="#efa72b"/><rect x="40" y="35" width="91" height="124" fill="#fffcef"/><rect x="60" y="20" width="51" height="23" rx="6" fill="#205963"/>
+<path d="M55 89h60M55 105h60M55 121h42M55 137h46" stroke="#92bdb2" stroke-width="7"/><text x="85" y="72" text-anchor="middle" font-weight="bold" font-size="18" fill="#174b51">按单计酬</text></g>
+<g transform="rotate(6 245 88)"><rect x="180" y="40" width="134" height="110" rx="9" fill="#fffbe9"/><path d="M180 77V45Q180 34 191 34H304Q314 34 314 44V77" fill="#0c6367"/><path d="M203 25v20M291 25v20" stroke="#e99f2b" stroke-width="9" stroke-linecap="round"/><path d="M195 93h106M195 112h106M195 131h106" stroke="#9cc9c3" stroke-dasharray="14 9" stroke-width="11"/><text x="247" y="65" text-anchor="middle" font-weight="bold" font-size="18" fill="#fffbe3">固定工资</text></g>
+<ellipse cx="162" cy="174" rx="51" ry="5" fill="#2c766f" opacity=".35"/><circle cx="161" cy="146" r="29" stroke="#ea8d19" stroke-width="6" fill="#ffcc3e"/><path d="M150 131l11 14 10-14M148 145h26m-26 8h26m-13-8v17" stroke="#b65c16" stroke-width="4" fill="none"/>
+</svg>
+ 
+ <div class="perforation"></div><p class="note">根据本项目校园采访记录整理。两种计酬方式来自配送员 B 的个人经历。</p><div class="barcode" aria-hidden="true"></div></article>
+<article hidden class="interview" aria-label="学生 A"><div class="stub"><b>学生 A · 就餐便利</b><span>№ 004</span></div>
+ <h2>学生想节省时间，也认得做饭的窗口</h2>
+ <p>学生 A 试过外卖到寝后，觉得在手机上挑选餐品更方便。</p><p class="said">“而且下课之后就可以直接拿到也省去很多排队的时间。”</p><img loading="lazy" decoding="async" class="still" src="../image/student.webp" alt="学生在课间打开送来的盒饭的插画" draggable="false">
+ 
+ <div class="perforation"></div><p class="note">根据本项目校园采访记录整理。学生对餐品的评价为个人感受。</p><div class="barcode" aria-hidden="true"></div></article>
+<article hidden class="interview" aria-label="学生 B"><div class="stub"><b>学生 B · 服务选择</b><span>№ 005</span></div>
+ <h2>手机里选的，还是熟悉的食堂</h2>
+ <p class="said">“相比起校外的外卖，校园送他的餐品是食堂出品的，食品安全更有保障。”</p><svg class="still" viewBox="0 0 340 200" role="img" aria-label="熟悉的校园食堂窗口与手机里的同一份餐品">
+<rect width="340" height="200" fill="#bde2d6"/><path fill="#598f88" d="M0 66H340V180H0Z"/><rect x="22" y="62" width="203" height="88" fill="#fff2c1"/><path d="M0 0H340V44H0" fill="#ffbc16"/><path d="M0 21H340" stroke="#fff7da" stroke-dasharray="29 29" stroke-width="46"/>
+<path d="M0 149H340V200H0" fill="#07525c"/><path d="M0 146H340" stroke="#ffc441" stroke-width="10"/>
+<rect x="40" y="12" width="152" height="46" rx="4" fill="#125862"/><text x="116" y="43" font-size="22" fill="#fffcde" text-anchor="middle" font-weight="bold">校园食堂</text>
+<g id="soup"><path d="M67 110H167Q151 147 117 141Q83 146 67 110" fill="#f18237"/><ellipse cx="117" cy="109" rx="51" ry="14" fill="#fbf9ee"/><path d="M75 109Q95 79 112 104Q137 64 158 109Q138 125 75 109" fill="#428e68"/><circle cx="128" cy="101" r="13" fill="#fff2c9"/><circle cx="129" cy="101" r="8" fill="#fcad24"/></g>
+<g transform="rotate(9 255 95)"><rect x="197" y="22" width="111" height="161" rx="17" fill="#123746"/><rect x="204" y="30" width="97" height="146" rx="13" fill="#fffaf0"/><rect x="224" y="37" width="54" height="6" rx="3" fill="#123746"/><use href="#soup" transform="translate(160 -7) scale(.79)"/><path d="M222 123H279" stroke="#b0d5ce" stroke-width="7"/><rect x="220" y="140" width="64" height="21" rx="10" fill="#ffbd1e"/><path d="M245 150l6 5 10-10" fill="none" stroke="#1a555b" stroke-width="4"/></g></svg>
+ <p>换到手机上下单后，对食堂的熟悉依然影响着选择。</p>
+ <div class="perforation"></div><p class="note">根据本项目校园采访记录整理。学生对餐品的评价为个人感受。</p><div class="barcode" aria-hidden="true"></div></article></div>
+ <span class="more" aria-hidden="true">向上滑动小票　⌃</span></div>
+</div>
+<div class="clasp" aria-hidden="true"><i></i></div>
+<div class="hanger" aria-hidden="true"><svg viewBox="0 0 220 180" aria-hidden="true">
+<g transform="translate(7 0)">
+<path d="M119 97L164 49 330 153 237 235Z" fill="#eda21b"/>
+<path d="M129 80L164 49 330 153 279 177Z" fill="#ffcf3d"/>
+<path d="M158 125L200 72" stroke="#fff1b9" stroke-width="12"/>
+<path d="M151 65L119 100 77 78Q62 74 55 63L33 39Q29 33 34 29Q38 25 46 29L61 38 30 20Q23 15 27 9Q31 3 38 7L69 20 41 4Q35 0 39-6Q43-11 51-7L88 10 71-4Q65-10 70-15Q74-19 82-14L114 8Q127 17 132 37Z" fill="#ffca9d"/>
+<path d="M71 22L50 11M61 38L46 29M91 12L79 3" stroke="#ec9667" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M109 80Q85 77 65 60L36 39Q27 32 18 32Q10 32 10 25Q10 17 21 17Q42 16 66 30L82 32Z" fill="#ef996b"/>
+<path d="M119 81Q94 82 74 66L43 39Q35 31 19 30Q9 30 9 22Q9 14 21 14Q38 13 61 23L95 34Z" fill="#ffca9d"/>
+<path d="M14 18Q18 15 28 18L27 26Q15 28 14 23Z" fill="#ffe8ce"/>
+<path d="M110 95L150 48 169 60 126 110Z" fill="#095963"/>
+<path d="M127 109L168 59" stroke="#ffc42a" stroke-width="6"/>
+</g></svg></div>
+<div class="voice-actions" hidden><button type="button" class="voice-back">↶ 返回气泡</button><span role="status"></span><button type="button" class="voice-next">下一位 →</button></div>
+</section></div><nav class="pager"><a href="film.html" data-step="-1"><small></small><strong></strong></a><a href="route.html" data-step="1"><small></small><strong></strong></a></nav></main><div hidden class="change-page" role="status"><i></i><strong></strong></div></div>
 <script>
 
 const page=4, files=["city","data","platform","film","story","route","ride","rider","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮与配送服务","校园餐饮数字化与劳动生态","换你来送这一单","跑完最后一单","订单没有记下的事","你看见了什么？"];
@@ -176,6 +320,72 @@ if(page>=0){
   if(params.has('play'))$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
 }
 ;
+
+;// 本页即将使用的素材提前解码。弱网和省流模式只请求当前所需的图片。
+const mediaQueue=(()=>{
+ const net=navigator.connection
+ const limited=!!(net?.saveData||/2g/.test(net?.effectiveType||''))
+ const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:900}):setTimeout(fn,100)
+ const images=new Map()
+ function decode(img){
+   if(!img)return Promise.resolve()
+   if(img.loading==='lazy')img.loading='eager'
+   if(img.decode)return img.decode().catch(()=>{})
+   if(img.complete)return Promise.resolve()
+   return new Promise(done=>{for(const name of ['load','error'])img.addEventListener(name,done,{once:true})})
+ }
+ function prep(src,urgent=false){
+   if(!src||(!urgent&&limited))return Promise.resolve()
+   const key=new URL(src,document.baseURI).href
+   if(!images.has(key)){
+     const image=new Image()
+     image.decoding='async'
+     image.fetchPriority=urgent?'high':'low'
+     image.src=key
+     const task=decode(image).then(()=>{if(!image.naturalWidth)images.delete(key)})
+     images.set(key,{image,task})
+   }
+   const item=images.get(key)
+   if(urgent)item.image.fetchPriority='high'
+   return item.task
+ }
+ function near(el,fn,margin=1){
+   if(!el)return
+   if(!('IntersectionObserver' in window)){idle(fn);return}
+   const io=new IntersectionObserver(rows=>{
+     if(rows.some(x=>x.isIntersecting)){io.disconnect();fn()}
+   },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
+   io.observe(el)
+ }
+ const first={city:'dri-d6eb8d12.webp',platform:'kiosk.webp',film:'15-ed551a72.webp',story:'10-79ca780a.webp',ride:'ready.webp',rider:'rest.webp'}
+ function hint(link){
+   if(limited||!link)return
+   const name=link.pathname.split('/').pop().split('.')[0]
+   if(first[name])idle(()=>prep((page<0?'':'../')+'image/'+first[name]))
+ }
+ if(page>=0){
+   const next=$('.pager a[data-step="1"]')
+   if(next&&!limited)near($('.pager'),()=>hint(next),.55)
+   all('.swap a:not([aria-current])').forEach(a=>a.addEventListener('pointerdown',()=>hint(a),{once:true}))
+ }else{
+   const menu=$('.opening-menu')
+   function warmMenu(){
+     if(!document.documentElement.classList.contains('opening-directory'))return
+     const start=picks.length?picks[0]:0
+     hint($('.dish[data-id="'+start+'"] a'))
+   }
+   if(menu){
+     menu.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')hint(e.target.closest('.dish a'))})
+     menu.addEventListener('pointerdown',e=>hint(e.target.closest('a')))
+     warmMenu()
+     const watch=new MutationObserver(()=>{if(document.documentElement.classList.contains('opening-directory')){warmMenu();watch.disconnect()}})
+     watch.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+   }
+ }
+ return {prep,decode,idle,near,limited}
+})()
+;
+
 document.documentElement.classList.add('js')
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n))
 const span=(n,a,b)=>clamp((n-a)/(b-a))
@@ -222,49 +432,149 @@ all('.cue').forEach(button=>button.addEventListener('click',()=>{
  scrollTo({top:pos,behavior:motion.matches?'instant':'smooth'})
 }))
 paint()
-
 ;
-all('.still-scene').forEach(section=>{
- const picture=section.querySelector('img'),tickets=section.querySelectorAll('.tickets i')
- follow(section,(r,h)=>{
-   const k=motion.matches?1:ease(span(h-r.top,0,Math.min(h*.65,r.height)))
-   picture.style.transform='scale('+(1.1-.1*k)+')'
-   tickets.forEach((t,i)=>shift(t,0,-70*(1-ease(span(k,.02+i*.11,.31+i*.14)))))
+(()=>{
+const press=$('.press'),orbit=$('.voice-orbit'),ring=$('.voice-ring'),people=all('.voice-person')
+const board=$('.board'),clip=$('.clasp'),hand=$('.hanger'),paper=$('#receipt'),panels=all('.interview'),controls=$('.voice-actions')
+const next=$('.voice-next'),back=$('.voice-back'),tilt=38*Math.PI/180
+let frame=0,last=0,angle=0,rest=0,drift=0,drag=null,moved=false,current=-1,busy=false,w=0,h=0,cy=0,origin=0,rad=0
+const set=(el,x,y,s,a,z)=>{
+ el.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+s+')'
+ el.style.opacity=a; el.style.zIndex=z
+}
+function draw(){
+ people.forEach((el,i)=>{
+  const phase=angle+i*Math.PI*2/people.length,near=Math.cos(phase),depth=(near+1)/2
+  const major=Math.sin(phase)*rad*.47,minor=near*rad*.225
+  if(current<0)set(el,w*.51+major*Math.cos(tilt)+minor*Math.sin(tilt),origin-major*Math.sin(tilt)+minor*Math.cos(tilt),(.88+depth*.99)*rad/w,.25+depth*.75,Math.round(depth*100))
+  else{
+    const slot=(i-current+5)%5,diam=Math.min(w*.161,innerHeight<470?34:h<620?48:70)
+    set(el,ring.clientWidth*(.135+slot*.185),cy,diam/(.31*ring.clientWidth)*(slot ? .77 : 1),slot ? .84 : 1,slot?4:6)
+  }
+  el.setAttribute('aria-expanded',String(i===current))
  })
-})
-all('.portrait,.campus-photo').forEach(fig=>follow(fig,(r,h)=>{
- const k=motion.matches?0:clamp((r.top+r.height*.9)/(h+r.height))
- fig.querySelector('img').style.transform='scale('+(1+.14*k)+')'
-}))
-
-;
-all('.testimony').forEach(group=>{
- const tabs=Array.from(group.querySelectorAll('button')),strip=group.querySelector('.bubbles'),items=Array.from(strip.children)
- if(tabs.length<2)return
- let current=0
- function mark(i){
-   current=i
-   tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
-   strip.style.height=items[i].offsetHeight+'px'
+ ring.style.setProperty('--voice-feather',current<0?'8%':'0%')
+}
+function measure(){
+ w=orbit.clientWidth;h=orbit.clientHeight
+ const ripple=$('.ripples')
+ origin=ripple.offsetTop+ripple.offsetHeight*.46
+ rad=Math.min(w,ripple.offsetHeight*.88)
+ cy=$('.rail').offsetTop-(innerHeight<470?50:innerHeight<=700?44:61)
+ draw();more()
+}
+function tick(now){
+ frame=0
+ if(current>=0||motion.matches||document.hidden||drag||orbit.querySelector(':focus-visible')){last=0;return}
+ drift+=Math.min(40,now-(last||now))*.0001;last=now
+ angle=rest+Math.sin(drift)*Math.PI*.4
+ draw();start()
+}
+function start(){if(!frame)frame=requestAnimationFrame(tick)}
+function move(target){
+ const before=people.map(el=>({transform:el.style.transform,opacity:el.style.opacity}))
+ current=target
+ press.classList.toggle('reading',current>=0)
+ draw()
+ return Promise.all(people.map((el,i)=>play(el,[before[i],{transform:el.style.transform,opacity:el.style.opacity}],450)))
+}
+function play(el,frames,duration,delay=0,easing='cubic-bezier(.22,.76,.29,1)'){
+ if(!el.animate||motion.matches)return Promise.resolve()
+ return el.animate(frames,{duration,delay,easing,fill:'backwards'}).finished.catch(()=>{})
+}
+function more(){
+ $('.more').hidden=paper.scrollHeight-paper.scrollTop<=paper.clientHeight+3
+}
+paper.addEventListener('scroll',more,{passive:true})
+function print(panel){
+ let delay=0
+ for(const line of panel.children){
+   const lh=parseFloat(getComputedStyle(line).lineHeight)||24
+   const rows=line.matches('h2,p')?Math.max(1,Math.round(line.offsetHeight/lh)):1
+   const duration=line.matches('.still')?200:rows*51
+   play(line,[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0)'}],duration,delay,rows===1?'ease-out':'steps('+rows+',end)')
+   delay+=duration
  }
- function go(i){
-   i=clamp(i,0,tabs.length-1)
-   mark(i)
-   strip.scrollTo({left:items[i].offsetLeft-items[0].offsetLeft,behavior:motion.matches?'instant':'smooth'})
- }
- tabs.forEach((b,i)=>b.onclick=()=>go(i))
- strip.addEventListener('scroll',()=>{
-  const active=Math.round(strip.scrollLeft/(strip.clientWidth+18))
-  if(current!==active&&items[active])mark(active)
- },{passive:true})
- group.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(current+(e.key==='ArrowLeft'?-1:1));tabs[current].focus({preventScroll:true})}}
- if('ResizeObserver' in window)new ResizeObserver(()=>mark(current)).observe(strip.firstElementChild)
- addEventListener('resize',()=>mark(current))
- mark(0)
+}
+async function tear(){
+ await play(paper,[{opacity:1},{opacity:0}],145)
+ paper.style.opacity='0'
+ $('.more').hidden=true
+ play(clip,[{rotate:'0deg'},{rotate:'-7deg'},{rotate:'0deg'}],320)
+ await play(board,[{transform:'translate(0,0)'},{transform:'translate(-3%,-8px) rotate(-3deg)',offset:.16},{transform:'translate(-36%,12%) rotate(10deg)',opacity:.95,offset:.56},{transform:'translate(-146%,59%) rotate(-24deg)',opacity:0}],670,0,'cubic-bezier(.35,.04,.65,1)')
+ board.hidden=true
+ panels[current].hidden=true
+}
+const readyPhoto=i=>mediaQueue.decode(panels[i]?.querySelector('img.still'))
+if(!mediaQueue.limited)Promise.all(people.map(b=>mediaQueue.decode(b.querySelector('img')))).then(()=>mediaQueue.idle(()=>readyPhoto(0)))
+async function choose(target){
+ if(busy||target===current)return
+ if(target>=0)readyPhoto(target)
+ busy=true
+ const old=current,byKey=orbit.matches(':focus-within')&&!!orbit.querySelector(':focus-visible')
+ try{
+  if(old>=0)await tear()
+  controls.hidden=true
+  await move(target)
+  if(target<0){
+   if(byKey)people[old].focus({preventScroll:true})
+   start();return
+  }
+  const panel=panels[target]
+  panel.hidden=false
+  paper.style.opacity='0';board.hidden=false
+  paper.scrollTop=0
+  const entry='translate(35%,67%) rotate(10deg)'
+  const duration=550,dx=board.clientWidth*.35,dy=board.clientHeight*.67
+  const grip='translate(calc(-8% + '+dx+'px),calc(-6% + '+dy+'px)) rotate(10deg)'
+  const hold='translate(-8%,-6%)'
+  play(board,[{transform:entry,opacity:0},{opacity:1,offset:.24},{transform:'translate(0,-5px) rotate(-1deg)',offset:.86},{transform:'none'}],duration)
+  play(clip,[{rotate:'0deg'},{rotate:'-8deg',offset:.65},{rotate:'0deg'}],340,240)
+  await play(hand,[{transform:grip,opacity:0},{opacity:1,offset:.24},{transform:'translate(-8%,calc(-6% - 5px)) rotate(-1deg)',offset:.86},{transform:hold,opacity:1}],duration)
+  play(hand,[{transform:hold,opacity:1},{transform:'translate(4%,4%) rotate(5deg)',opacity:1,offset:.25},{transform:'translate(100%,47%) rotate(24deg)',opacity:0}],340,0,'ease-in')
+  play(board,[{rotate:'0deg'},{rotate:'1.6deg'},{rotate:'-.65deg'},{rotate:'0deg'}],500,0,'ease-in-out')
+  paper.style.opacity='1'
+  controls.hidden=false
+  controls.querySelector('span').textContent=people[target].getAttribute('aria-label')+' · '+(target+1)+'/5'
+  if(byKey)paper.focus({preventScroll:true})
+  print(panel);more()
+  if(!mediaQueue.limited)mediaQueue.idle(()=>readyPhoto((target+1)%5))
+ }finally{busy=false}
+}
+people.forEach((el,i)=>el.onclick=e=>{if(!moved||!e.detail)choose(i)})
+next.onclick=()=>choose((current+1)%5)
+back.onclick=()=>choose(-1)
+orbit.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&current>=0){choose(-1);return}
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault()
+ const n=e.key==='ArrowLeft'?-1:1
+ if(current<0)people[(people.indexOf(document.activeElement)+5+n)%5].focus()
+ else choose((current+5+n)%5)
 })
-
-;
-
+orbit.addEventListener('pointerdown',e=>{
+ moved=false
+ if(busy||current>=0||!e.isPrimary)return
+ drag={x:e.clientX,a:angle,id:e.pointerId}
+})
+orbit.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return
+ const delta=e.clientX-drag.x
+ if(!moved&&Math.abs(delta)<10)return
+ if(!moved)orbit.setPointerCapture(e.pointerId)
+ moved=true;angle=rest=drag.a+delta/Math.max(1,w*.32)
+ drift=0;draw()
+})
+for(const event of ['pointerup','pointercancel','pointerleave'])orbit.addEventListener(event,e=>{
+ if(drag&&drag.id===e.pointerId){drag=null;start()}
+})
+orbit.addEventListener('focusout',start)
+document.addEventListener('visibilitychange',start)
+motion.addEventListener?.('change',start)
+if('ResizeObserver' in window)new ResizeObserver(measure).observe(orbit)
+addEventListener('resize',measure)
+measure();start()
+})()
 ;(()=>{
  const cover=$('.change-page'),extra=$('.inline')
  if(extra)extra.href+='#talk-0'
@@ -288,6 +598,7 @@ all('.testimony').forEach(group=>{
   })
  }
 })()
+
 
 </script>
 </body></html>

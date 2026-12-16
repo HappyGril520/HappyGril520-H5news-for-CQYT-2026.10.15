@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>你看见了什么？ · 订单之外</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--paper:#fffaf0;--ink:#132f3c;--sea:#006e70;--amber:#ffcb35;--gold:#895310;--text-scale:1;--text-primary:#122d39;--text-secondary:#344956;--text-muted:#516069;--accent-yellow:#ffcb35;--accent-orange:#f09b26;--in:clamp(20px,6.8vw,34px);--vh:100vh;--safe:env(safe-area-inset-top,0px)}
+@supports(height:100svh){:root{--vh:100svh}}
+html{background:#102f37;overflow-x:clip}body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;line-height:1.6}
+button,a,textarea{font:inherit;color:inherit}button,a{cursor:pointer;touch-action:manipulation}button{border:none;background:none}a{text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid #f58133;outline-offset:3px}
+[hidden]{display:none!important}
+.h5-container{position:relative;background:var(--paper);width:100%;max-width:480px;margin:auto;min-height:var(--vh);isolation:isolate;overflow:clip;box-shadow:0 0 80px #0003}
+.bottom-gradient-bg{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:-1;height:25vh;width:min(100%,480px);background:linear-gradient(to bottom,rgba(255,205,56,0),rgba(255,205,56,.45));pointer-events:none}
+.topbar,.music-toggle,.reading-progress{position:fixed;z-index:60}
+.topbar{top:calc(14px + var(--safe));left:50%;width:min(calc(100% - 30px),450px);display:flex;align-items:center;gap:6px;transform:translateX(-50%);pointer-events:none;font-size:12px;transition:transform .36s}
+.topbar a,.topbar span,.music-toggle,.chapter-count{display:flex;align-items:center;justify-content:center;line-height:1;height:36px;color:#143642;background:#fffdf0e8;box-shadow:0 1px 8px #11364a12;backdrop-filter:blur(12px);border-radius:30px;white-space:nowrap}
+.topbar a{gap:5px;padding:0 12px;font-weight:700;pointer-events:auto}.topbar svg{width:15px}.topbar span{font-weight:700;background:none;box-shadow:none;backdrop-filter:none;padding:0 4px;color:var(--nav-ink,#173c46)}
+.chapter-count{font:600 11px/1 Arial;margin-left:auto;margin-right:44px;padding-inline:10px;letter-spacing:.3px}
+.music-toggle{top:calc(14px + var(--safe));left:calc(50% + min(50vw,240px) - 51px);z-index:70;width:36px;transition:transform .36s}
+.music-toggle svg{width:18px;fill:currentColor}.speaker-wave,.speaker-off{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}.is-muted .speaker-wave,.music-toggle:not(.is-muted) .speaker-off{display:none}
+.quiet .topbar{transform:translate(-50%,calc(-65px - var(--safe)))}.quiet .music-toggle{transform:translateY(calc(-65px - var(--safe)))}
+.reading-progress{top:0;left:50%;transform:translateX(-50%);width:min(100%,480px);pointer-events:none}.reading-progress-track{height:3px;margin:0 8px}.reading-progress-fill{height:100%;background:var(--amber);transform-origin:left;transform:scaleX(0)}.reading-progress-thumb{position:absolute;width:15px;top:0;left:0}
+.pinned{position:sticky;top:0;height:var(--vh);overflow:hidden}.content-body{padding:0 var(--in);position:relative}
+.bleed{margin-inline:calc(-1 * var(--in))}
+.headline{padding:calc(85px + var(--safe)) 0 25px;position:relative}
+.headline>div:first-child,.kicker{color:var(--gold);font-weight:700;font-size:clamp(16px,4.9vw,22.1px);letter-spacing:.055em;display:flex;gap:9px;align-items:center}
+.headline>div:first-child:before,.kicker:before{content:"";display:inline-block;width:20px;height:4px;background:var(--amber);border-radius:4px}
+h1{font-size:clamp(27px,7.7vw,36px);font-weight:900;line-height:1.38;letter-spacing:-.035em;margin-top:8px;text-wrap:balance;color:var(--title,#182225)}
+p{font-size:clamp(16px,4.35vw,18px);line-height:1.98;text-wrap:pretty;margin-bottom:1.22em;letter-spacing:.015em}
+h2{font-weight:850;font-size:clamp(22px,6vw,27px);line-height:1.5;text-wrap:balance;margin:35px 0 16px}
+.article>h2:before,.takeaway h2:before{content:"";display:block;background:var(--amber);height:4px;width:38px;margin-bottom:12px}
+blockquote{position:relative;font-size:clamp(19px,5.35vw,24px);font-weight:650;line-height:1.78;margin:36px 0;padding:14px 6px 4px;color:var(--sea);text-wrap:pretty}
+blockquote:before{position:absolute;content:"“";left:-6px;top:-24px;color:#edb72866;line-height:1;font:900 84px/1 Georgia;z-index:-1}
+cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inherit;font-weight:500}cite:before{content:"——　"}
+.reveal-item,.appear{transition:opacity .7s,transform .8s cubic-bezier(.17,.8,.23,1)}.js .reveal-item:not(.visible),.js .appear:not(.visible){opacity:0;transform:translateY(20px)}
+.pager{position:relative;display:grid;grid-template-columns:1fr 1.55fr;gap:6px;margin:42px calc(-1 * var(--in)) 0;padding:20px var(--in) calc(26px + env(safe-area-inset-bottom));color:var(--ink);background:linear-gradient(175deg,transparent 0 9%,#fbd65c 9.4% 100%)}
+.pager a{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:18px 0 6px;line-height:1.45;gap:4px;font-size:13px}
+.pager small{opacity:.8;font-size:12px;font-weight:600}.pager a:first-child small:before{content:"←　"}.pager a+a{position:relative;padding-right:43px;align-items:end;text-align:right;font-size:16px}.pager a+a:after{content:"→";font-size:22px;width:35px;height:35px;position:absolute;right:0;display:grid;place-items:center;background:var(--ink);color:#fff;border-radius:50%}
+.pager strong{text-wrap:balance}
+.takeaway{padding:25px var(--in) 30px;margin:38px calc(-1 * var(--in));color:#fffaf1;background:#10555d;position:relative}.takeaway h2{margin-top:8px;color:#ffdd76}.takeaway p{margin:0}
+.note,figcaption{font-size:13px;line-height:1.75}
+.cue{display:block;position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));width:42px;height:42px;left:calc(50% - 21px);border-radius:50%;z-index:4;border:1px solid #fff9;background:#16374773;animation:bob 2.1s ease infinite}
+.cue:after{content:'';display:block;width:11px;height:11px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 auto 4px}
+@keyframes bob{50%{transform:translateY(6px)}}
+.swap{display:flex;gap:12px;position:relative;z-index:2;justify-content:flex-start;margin:0 0 26px}
+.swap a{display:grid;place-items:center;min-height:42px;padding:0 20px;border:1px solid currentColor;border-radius:32px;font-size:15px;font-weight:700}.swap a[aria-current]{background:var(--amber);color:#172f3c;border-color:transparent}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:360px){.topbar{gap:3px}.topbar span{font-size:11px}.chapter-count{padding-inline:7px}.pager a+a{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .appear,.js .reveal-item{opacity:1!important;transform:none!important}}
+
+
+.sheet-film{color:#f9f7e8}.sheet-film .screen p:first-of-type{text-wrap:balance}.headline h1 span{display:block}.sheet-story .campus-photo img{transform-origin:bottom}.campus-photo figcaption{position:relative}.credits h2{margin:0;font-size:14px}.sheet-observation .content-body{padding-bottom:0!important}.sheet-after .endpic{width:100%;height:clamp(260px,46svh,440px)}.sheet-after .endpic img{display:block;width:100%;height:100%;object-fit:cover;object-position:80% 50%}.sheet-after .article>p:nth-child(2){text-wrap:balance}
+
+.quiet .topbar:focus-within{transform:translateX(-50%)}.quiet .music-toggle:focus-visible{transform:none}
+
+        .stage { position: relative; isolation: isolate; overflow: hidden; margin-inline: -1.1rem; height: 16rem; background: radial-gradient(ellipse at 65% 65%, #fff3cf, transparent 72%); }
+        .stage-bar {
+            position: absolute;
+            z-index: 2;
+            top: 0.26rem;
+            right: 0.82rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.35rem;
+        }
+        .stage-control {
+            display: grid;
+            place-items: center;
+            width: 2rem;
+            height: 2rem;
+            padding: 0;
+            border: 1px solid #e7d49a;
+            border-radius: 50%;
+            background: #fffdf4f2;
+            color: #684c14;
+            cursor: pointer;
+        }
+        .stage-control::before {
+            content: '';
+            width: 0.63rem;
+            height: 0.78rem;
+            box-sizing: border-box;
+            border-inline: 2px solid currentColor;
+        }
+        .stage-control[aria-pressed="true"]::before {
+            width: 0;
+            height: 0;
+            margin-left: 0.12rem;
+            border: solid transparent;
+            border-width: 0.38rem 0 0.38rem 0.6rem;
+            border-left-color: currentColor;
+        }
+        .danmaku-layer { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+        .danmaku { position: absolute; left: 100%; display: flex; align-items: center; width: max-content; white-space: nowrap; gap: 0.45rem; }
+        .preset-danmaku {
+            color: #29313f;
+            padding: 0.18rem 0.24rem;
+            font-size: 0.93rem;
+            font-weight: 650;
+            text-shadow: 0 0 3px #fffdf3, 0 1px 2px #faf0c7;
+        }
+        .preset-danmaku.is-warm { color: #845a0b; }
+        .sc-danmaku { top: 10.5rem; max-width: min(90%, 370px); min-height: 2.4rem; white-space: normal; }
+        .sc-danmaku.is-static { left: 50%; transform: translateX(-50%); }
+        .sc-avatar { flex: none; display: grid; place-items: center; width: 2.3rem; aspect-ratio: 1; border: 2px solid #e6b33a; border-radius: 50%; background: #ffebac; color: #674700; font-size: 0.84rem; font-weight: 800; }
+        .sc-copy { margin: 0; background: #ffd957; color: #352605; padding: 0.38rem 0.68rem; border-radius: 0.7rem; box-shadow: 0 0.22rem 0.7rem #875d0024; font-size: 0.87rem; font-weight: 680; overflow-wrap: anywhere; }
+        .composer { margin-top: 1.05rem; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        .draft { width: 100%; min-height: 6.4rem; resize: vertical; display: block; border: 1px solid #d9c89a; border-radius: 0.83rem; padding: 0.8rem; background: #fffdf7; color: #283240; line-height: 1.6; }
+        .draft[readonly] { pointer-events: none; resize: none; background: #ffffffe0; }
+        .send { display: block; margin-top: 0.65rem; width: 100%; min-height: 2.9rem; border: none; border-radius: 0.7rem; background: #ffcd38; color: #2a2418; font-weight: 780; }
+        .status { color: #795320; font-size: 0.85rem; margin: 0.5rem 0 0; line-height: 1.5; }
+        .status:empty { margin: 0; }
+        .suggestion-tools { display: flex; justify-content: flex-end; margin-top: 0.65rem; }
+        .suggestion-refresh { min-height: 2rem; padding: 0.1rem 0.35rem; border: none; background: transparent; color: #745117; font-size: 0.82rem; font-weight: 700; }
+        .suggestions { display: flex; gap: 0.48rem; flex-wrap: wrap; margin-top: 0.28rem; }
+        .suggestions button { background: #fff9e9; color: #634706; border-radius: 999px; border: 1px solid #dfcc96; padding: 0.4rem 0.66rem; font-size: 0.81rem; }        /* 顶部阅读进度：固定在 H5 外壳顶部，进度滑块以图片中心点对齐轨道位置。 */
+.sheet-observation .content-body{padding-bottom:24px}
+.credits{position:relative;z-index:3;background:#26292c;color:#d0d2d3;padding:17px 14px calc(20px + env(safe-area-inset-bottom));font-size:11px;text-align:left}
+.credits .credit-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.credits h2{font-size:14px;color:#f4f4f4;letter-spacing:.08em}
+.credits button{color:#e6ded0;font-size:12px;min-height:32px;padding:0 4px 0 12px;background:none;border:0}
+.credit-pan{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#7c8083 transparent}
+.credit-pan ul{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;list-style:none;min-width:282px;gap:0 4px;border-top:1px solid #45494e;padding-top:7px}
+.credit-pan li{white-space:nowrap;line-height:2.45}
+.credit-pan li span{display:none}
+.credit-pan.full ul{width:max-content;grid-template-columns:repeat(3,max-content);text-align:left;column-gap:30px}
+.credit-pan.full li span{display:inline}
+.credit-pan.full li b{display:none}
+.credit-pan li b{font-weight:400}
+.credit-pan.full{scroll-snap-type:x proximity}
+.credit-pan.full li{scroll-snap-align:start}
+@media(min-width:380px){.credits{font-size:12px;padding-inline:18px}}
+
+
+.credit-pan.full li{scroll-snap-stop:normal}.credit-pan.full ul{padding-bottom:5px}.credits button:focus-visible,.credit-pan:focus-visible{outline:1px solid #ffe199;outline-offset:-1px}
+
+.sheet-observation{background:linear-gradient(#ace0d8,#fff1bf 32%,#fffaf1 64%)}.sheet-observation .headline{padding-bottom:12px}.sheet-observation .intro{font-size:15px}
+.observation .stage{margin-inline:calc(-1 * var(--in));height:clamp(250px,34svh,350px);background:radial-gradient(ellipse at 55% 43%,#fff9e699,transparent 70%)}
+.preset-danmaku{background:#fffdf0c7;border-radius:40px;padding:.24rem .8rem;font-size:15px;box-shadow:0 4px 8px #633c0b09}
+.preset-danmaku.is-warm{background:#ffda76}.composer .draft{min-height:78px;border-radius:14px}.send{border-radius:30px}.suggestions button{font-size:13px}
+.credits{color:#e0e6e5}
+
+</style>
+</head>
+<body>
+    <button class="music-toggle is-muted" id="music-toggle" type="button" aria-label="开启背景音乐" aria-pressed="false" title="开启背景音乐">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+            <path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z"></path>
+            <path class="speaker-wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"></path>
+            <path class="speaker-off" d="m16 9 5 6m0-6-5 6"></path>
+        </svg>
+    </button>
+    <audio id="background-music" src="../audio/BGM.mp3" loop preload="none"></audio><div class="h5-container sheet-observation"><div class="bottom-gradient-bg" aria-hidden="true"></div><nav class="topbar"><a href="../index.html#menu" data-menu><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg> 点单</a><span>群体观察</span><b class="chapter-count">10 / 10</b></nav>    <div class="reading-progress">
+        <div
+            class="reading-progress-track"
+            id="reading-progress-track"
+            role="progressbar"
+            aria-label="页面阅读进度"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+        >
+            <div class="reading-progress-fill" id="reading-progress-fill"></div>
+            <img class="reading-progress-thumb" id="reading-progress-thumb" src="../image/track-observation.svg" alt="" draggable="false">
+        </div>
+    </div><main class="content-body"><header class="headline"><div>观察墙 · 本地互动</div><h1>你看见了什么？</h1></header><p class="intro">写下你见过的一幕。示例弹幕由页面预设，你的留言仅在本页显示，刷新后消失。</p><div class="observation">        <section class="stage" aria-label="弹幕展示区">
+            <div class="stage-bar">
+                <button class="stage-control" type="button" aria-label="暂停弹幕" title="暂停弹幕" aria-pressed="false"></button>
+            </div>
+            <div class="danmaku-layer" aria-hidden="true"></div>
+        </section>
+        <form class="composer" novalidate>
+            <label for="observation-draft" class="sr-only">你的观察</label>
+            <textarea id="observation-draft" class="draft" placeholder="看完这篇，你对校园配送有什么观察？" maxlength="60"></textarea>
+            <button class="send" type="submit">发送观察</button>
+            <p class="status" role="status"></p>
+        </form>
+        <div class="suggestion-tools">
+            <button class="suggestion-refresh" type="button" aria-controls="observation-suggestions"><span aria-hidden="true">↻ </span>换一批</button>
+        </div>
+        <div class="suggestions" id="observation-suggestions" role="group" aria-label="快捷短句">
+            <button type="button">骑手辛苦了</button>
+            <button type="button">慢一点，安全第一</button>
+            <button type="button">到楼下我来取</button>
+            <button type="button">希望计酬规则更清楚</button>
+            <button type="button">想了解校内外计酬差别</button>
+        </div></div><nav class="pager"><a href="after.html" data-step="-1"><small></small><strong></strong></a><a href="../index.html#menu" data-step="1"><small></small><strong></strong></a></nav></main><footer class="credits" aria-labelledby="credits-label">
+<div class="credit-top"><h2 id="credits-label">资料与制作说明</h2><button type="button" aria-controls="source-grid" aria-expanded="false">查看详目 ＋</button></div>
+<div class="credit-pan" tabindex="0" id="source-grid" role="region" aria-label="资料目录，可横向滚动">
+<ul>
+<li><b>全国总工会调查</b><span>全国总工会 · 第九次全国职工队伍状况调查（人民网，2023）</span></li>
+<li><b>劳动保障研究</b><span>国务院发展研究中心 · 加快建立健全灵活就业人员保障体系／刘昱辰 · 欧洲劳动力市场“灵活保障”模式再探究——以荷兰、法国和德国为例（欧洲研究，2020 年第 1 期）／欧盟委员会 · Flexicurity</span></li>
+<li><b>蓝领就业报告</b><span>中国新就业形态研究中心 · 2025中国蓝领群体就业研究报告</span></li>
+<li><b>《环球时报》社评</b><span>环球时报 · 灵活就业=间歇性失业吗？（2026.06.16）</span></li>
+<li><b>联合早报与财新</b><span>联合早报、财新 · 蓝领就业报告数据与样本报道（2026.06）</span></li>
+<li><b>经济与骑手调查</b><span>中国经济周刊 · 外卖骑手“社保”破局（2025.02）／北大国发院 · 腾讯网专访张丹丹（2026.03.05）／南方人物周刊 · 张丹丹专访（2025）</span></li>
+<li><b>美团年度报告</b><span>美团 · 2024 年度报告第 8 页、2024 年度业绩发布</span></li>
+<li><b>工人日报与新华网</b><span>工人日报 · 京东骑手社保报道（2026）、新华每日电讯 · 商家调查（2025）</span></li>
+<li><b>高校配送案例</b><span>华东师范大学转载报道（2020）／中北大学后勤管理部 · 食堂外卖配送服务商遴选公告（2025.10.24）</span></li>
+<li><b>校园实地采访</b><span>本项目 · 校园纪实视频、食堂职工 1 人、配送员 2 人、学生 2 人访谈及匿名骑手访谈</span></li>
+<li><b>统计口径说明</b><span>灵活就业人数 · 2023 年为不同来源的下限，2024 和 2025 年为估算，2026 年为预测／工时及兼职比例来自受访样本，收入滑杆为情境假设</span></li>
+<li><b>影像与插画</b><span>校园视频及原有图像由项目提供，新增插画由 AI 辅助生成，互动数据为模拟值</span></li>
+</ul>
+</div>
+</footer></div>
+<script>
+
+const page=9, files=["city","data","platform","film","story","route","ride","rider","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮与配送服务","校园餐饮数字化与劳动生态","换你来送这一单","跑完最后一单","订单没有记下的事","你看见了什么？"];
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+const params=new URLSearchParams(page<0?location.hash.split('?')[1]||'':location.search)
+const picks=[...new Set((params.get('list')||'').split('-').filter(x=>/^\d+$/.test(x)&&Number(x)<files.length).map(Number))]
+const url=(n,custom=false)=>(page<0?'html/':'')+files[n]+'.html'+(picks.length?'?list='+picks.join('-')+(custom?'&play=1':''):'')
+const menuUrl=n=>(page<0?'':'../')+'index.html#menu?at='+n+(picks.length?'&list='+picks.join('-'):'')
+const audio=$('audio'), sound=all('.music-toggle,.menu-sound')
+function updateMusic(){
+  for(const b of sound){
+    b.classList.toggle('is-muted',audio.paused)
+    b.setAttribute('aria-pressed',String(!audio.paused))
+    b.title=audio.paused?'开启背景音乐':'关闭背景音乐'
+    b.setAttribute('aria-label',b.title)
+  }
+}
+for(const b of sound)b.onclick=()=>{
+  if(!audio.paused)audio.pause()
+  else{ $('video')?.pause(); audio.play().catch(updateMusic) }
+}
+audio.onplay=audio.onpause=updateMusic
+$('video')?.addEventListener('play',()=>audio.pause())
+try{
+  const state=JSON.parse(sessionStorage.getItem('order-sound'))
+  if(state?.enabled){audio.currentTime=state.time||0;audio.play().catch(updateMusic)}
+}catch{}
+addEventListener('pagehide',()=>{
+  try{sessionStorage.setItem('order-sound',JSON.stringify({enabled:!audio.paused,time:audio.currentTime}))}catch{}
+  audio.pause()
+})
+if(page>=0){
+  const queue=params.has('play')&&picks.includes(page)?picks:files.map((_,i)=>i)
+  const at=queue.indexOf(page)
+  const home=menuUrl(page)
+  for(const a of all('[data-menu]'))a.href=home
+  for(const a of all('[data-go]'))a.href=url(Number(a.dataset.go),params.has('play')&&picks.includes(Number(a.dataset.go)))
+  for(const a of all('[data-step]')){
+    const n=queue[at+Number(a.dataset.step)]
+    a.href=n===undefined?home:url(n,params.has('play'))
+    a.querySelector('strong').textContent=n===undefined?'点单目录':titles[n]
+    a.querySelector('small').textContent=n===undefined?'回到':(Number(a.dataset.step)>0?'下一篇':'上一篇')
+  }
+  if(params.has('play'))$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
+}
+;
+
+;// 本页即将使用的素材提前解码。弱网和省流模式只请求当前所需的图片。
+const mediaQueue=(()=>{
+ const net=navigator.connection
+ const limited=!!(net?.saveData||/2g/.test(net?.effectiveType||''))
+ const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:900}):setTimeout(fn,100)
+ const images=new Map()
+ function decode(img){
+   if(!img)return Promise.resolve()
+   if(img.loading==='lazy')img.loading='eager'
+   if(img.decode)return img.decode().catch(()=>{})
+   if(img.complete)return Promise.resolve()
+   return new Promise(done=>{for(const name of ['load','error'])img.addEventListener(name,done,{once:true})})
+ }
+ function prep(src,urgent=false){
+   if(!src||(!urgent&&limited))return Promise.resolve()
+   const key=new URL(src,document.baseURI).href
+   if(!images.has(key)){
+     const image=new Image()
+     image.decoding='async'
+     image.fetchPriority=urgent?'high':'low'
+     image.src=key
+     const task=decode(image).then(()=>{if(!image.naturalWidth)images.delete(key)})
+     images.set(key,{image,task})
+   }
+   const item=images.get(key)
+   if(urgent)item.image.fetchPriority='high'
+   return item.task
+ }
+ function near(el,fn,margin=1){
+   if(!el)return
+   if(!('IntersectionObserver' in window)){idle(fn);return}
+   const io=new IntersectionObserver(rows=>{
+     if(rows.some(x=>x.isIntersecting)){io.disconnect();fn()}
+   },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
+   io.observe(el)
+ }
+ const first={city:'dri-d6eb8d12.webp',platform:'kiosk.webp',film:'15-ed551a72.webp',story:'10-79ca780a.webp',ride:'ready.webp',rider:'rest.webp'}
+ function hint(link){
+   if(limited||!link)return
+   const name=link.pathname.split('/').pop().split('.')[0]
+   if(first[name])idle(()=>prep((page<0?'':'../')+'image/'+first[name]))
+ }
+ if(page>=0){
+   const next=$('.pager a[data-step="1"]')
+   if(next&&!limited)near($('.pager'),()=>hint(next),.55)
+   all('.swap a:not([aria-current])').forEach(a=>a.addEventListener('pointerdown',()=>hint(a),{once:true}))
+ }else{
+   const menu=$('.opening-menu')
+   function warmMenu(){
+     if(!document.documentElement.classList.contains('opening-directory'))return
+     const start=picks.length?picks[0]:0
+     hint($('.dish[data-id="'+start+'"] a'))
+   }
+   if(menu){
+     menu.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')hint(e.target.closest('.dish a'))})
+     menu.addEventListener('pointerdown',e=>hint(e.target.closest('a')))
+     warmMenu()
+     const watch=new MutationObserver(()=>{if(document.documentElement.classList.contains('opening-directory')){warmMenu();watch.disconnect()}})
+     watch.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+   }
+ }
+ return {prep,decode,idle,near,limited}
+})()
+;
+
+document.documentElement.classList.add('js')
+const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n))
+const span=(n,a,b)=>clamp((n-a)/(b-a))
+const ease=n=>n*n*(3-2*n)
+const shift=(el,x=0,y=0,scale=1)=>{el.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')'}
+const track=$('.reading-progress-track'),fill=$('.reading-progress-fill'),thumb=$('.reading-progress-thumb')
+let lastY=0,raf=0,dy=0
+const timelines=[]
+function paint(){
+ raf=0
+ const vh=innerHeight,y=Math.max(0,scrollY),p=clamp(y/Math.max(1,document.documentElement.scrollHeight-vh))
+ if(y<46||y-lastY<-4){document.body.classList.remove('quiet');lastY=y}
+ else if(y>100&&y-lastY>6){document.body.classList.add('quiet');lastY=y}
+ else if(y<=100)lastY=y
+ const frames=timelines.map(t=>[t,t.el.getBoundingClientRect()])
+ thumb.style.transform='translateX('+p*track.clientWidth+'px)'
+ fill.style.transform='scaleX('+p+')'
+ if(dy!==Math.round(p*100)){dy=Math.round(p*100);track.setAttribute('aria-valuenow',dy)}
+ for(const [t,r] of frames)if(r.top<vh+100&&r.bottom>-100)t.update(r,vh)
+}
+function queuePaint(){if(!raf)raf=requestAnimationFrame(paint)}
+function follow(el,update){if(el)timelines.push({el,update});queuePaint()}
+function scrollScene(el,fn){
+ const pin=el.firstElementChild
+ follow(el,r=>{const p=clamp(-r.top/Math.max(1,r.height-pin.offsetHeight));fn(p,pin)})
+}
+const inView='IntersectionObserver' in window?new IntersectionObserver(items=>items.forEach(entry=>{
+ if(entry.isIntersecting){entry.target.classList.add('visible');if(!entry.target.matches('.chart-card-container,.xjy-illustration,.media-container-16-9'))inView.unobserve(entry.target)}
+ else if(!motion.matches)entry.target.classList.remove('visible')
+}),{rootMargin:'0px 0px -2% 0px'}):null
+all('.article>p,.article>h2,blockquote,.editorial-copy,.occupation-intro-copy p,.takeaway').forEach(n=>n.classList.add('appear'))
+all('.appear,.reveal-item').forEach(el=>inView?inView.observe(el):el.classList.add('visible'))
+addEventListener('scroll',queuePaint,{passive:true})
+addEventListener('resize',queuePaint)
+addEventListener('pageshow',queuePaint)
+addEventListener('load',queuePaint)
+document.addEventListener('focusin',()=>{document.body.classList.remove('quiet');lastY=scrollY})
+if('ResizeObserver'in window)new ResizeObserver(queuePaint).observe(document.body)
+motion.addEventListener?.('change',queuePaint)
+all('.cue').forEach(button=>button.addEventListener('click',()=>{
+ const wrapper=button.closest('.reel')||button.parentElement
+ const top=wrapper.getBoundingClientRect().top+scrollY
+ const pos=button.dataset.at?top+(wrapper.clientHeight-wrapper.firstElementChild.clientHeight)*Number(button.dataset.at):top+wrapper.clientHeight-14
+ scrollTo({top:pos,behavior:motion.matches?'instant':'smooth'})
+}))
+paint()
+
+;
+(() => {
+            const positive = [
+                '骑手辛苦了', '慢一点，安全第一', '到了我可以下楼取', '门牌号写清楚，少跑一趟', '下雨天多等几分钟也可以',
+                '原来等出餐也占配送时间', '食堂出餐的节奏也挺不容易', '午高峰几方都在忙', '给愿意多等一会儿的人点赞', '忙也要记得吃饭',
+                '看完会更愿意说声谢谢', '下次别让骑手在门口干等', '希望每单都能平安送到', '能留出一点休息时间就好', '等餐也该算进时间里',
+                '希望计酬规则更清楚', '雨天的时限可以更宽松', '希望遇到问题有地方申诉', '收入稳定一点确实很重要', '保险和休息都值得聊',
+                '这次也听到了食堂职工的声音', '校园配送还关系到学生怎么吃饭', '三边的视角放一起挺好', '原来下课前后差别这么大', '以后下单会多留意送达时间',
+                '订单结束之后，生活还在继续', '希望大家都能吃上一顿热饭', '想多看看骑手工作之外的生活', '这件事值得被更多人看见', '想把这篇发给经常点餐的朋友',
+                '取餐点标清楚会省不少事', '希望高峰期多一点缓冲', '遇到找不到路可以耐心说清楚', '楼号和入口我会写完整', '校园里慢一点大家都更安全',
+                '送到前把手机留在身边', '能及时取餐也是一种配合', '希望大家都少一些空等', '这条送餐路线很具体', '一顿午饭也连着很多人的工作',
+                '愿意给需要的人留一点时间', '骑手和食堂都值得被听见', '谢谢每次耐心联系我的骑手', '高温天也该有休息的地方', '校内能有补水点就好了',
+                '希望规则对实际情况更敏感', '从等餐开始理解这份工作', '愿意把时间留足再下单', '临时改地址得早点说', '电梯慢也需要算进时间',
+                '取餐柜旁边的指引可以再清楚些', '希望能慢慢改善校园取餐动线', '手机联系方便一点就能少耽误', '学生下课就能取餐确实方便', '谢谢食堂窗口忙的时候还在协调',
+                '把工作怎么做讲清楚很重要', '原来固定工资和按单计酬都有不同考量', '希望不同岗位都能得到合适的保障', '有清楚的要求，大家就更好配合', '夜里送餐也注意安全',
+                '喜欢从校园这个具体场景切进去', '一次送餐有好几个环节要配合', '愿意多问一句实际遇到了什么', '那几段访谈值得认真读完', '这一单背后有人在算时间',
+                '生活里的细节比数字更好理解', '希望报道里的讨论能继续下去', '把难处说出来也是有价值的', '每个人都能做一点小配合', '这份观察让我想起学校的午高峰',
+                '看送达时间也要看看食堂节奏', '少一些催促，多一点沟通', '学校有专门的配送服务挺方便', '希望餐品和送达都能有保障', '同一份工作也有不同做法',
+                '平安送达就好', '热天在外面跑确实辛苦', '希望临时加单也能有合适安排', '骑手也需要一段安稳的午休', '一餐饭送到手里前走了不少路',
+                '以后主动说清取餐地点', '忙不过来时大家多一点体谅', '希望计酬时能看见等待的成本', '希望学生和配送员都能方便一些', '送餐过程里的安全值得多谈',
+                '报道把普通一天写得很具体', '记住了「订单之外」这句话', '平时习以为常的事值得再看一眼', '让每一环的人都能说说自己的经验', '愿下一单也顺顺利利',
+            ];
+            const neutral = [
+                '校内和校外的工资怎么算', '不同校区也是这个模式吗', '午高峰通常是几点',
+                '配送范围包括宿舍吗', '想知道一天平均跑多少单', '碰上食堂出餐慢，时间怎么算',
+                '还想听听平台那边怎么说',
+            ];
+            const critical = [
+                '等餐也算骑手超时，这规则不合理',
+                '固定工资如果覆盖不了高峰工作量，我觉得不公平',
+                '采访样本还是少了些，现阶段很难推到其他学校',
+            ];
+            const stage = document.querySelector('.stage');
+            const layer = document.querySelector('.danmaku-layer');
+            const control = document.querySelector('.stage-control');
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+            const lanes = [0, 0, 0, 0];
+            const running = new Set();
+            const speed = 87;
+            const gaps = [680, 1250, 870, 1520, 960];
+            let queue = [];
+            let index = 0;
+            let timer = 0;
+            let visible = false;
+            let manualPause = reduced.matches;
+            let pauseAt = performance.now();
+            let pausedFor = 0;
+            let active = false;
+            let ready = false;
+            let nextAt = 0;
+            let openingItems = 2;
+
+            function shuffled(items) {
+                const result = [...items];
+                for (let end = result.length - 1; end > 0; end--) {
+                    const swap = Math.floor(Math.random() * (end + 1));
+                    [result[end], result[swap]] = [result[swap], result[end]];
+                }
+                return result;
+            }
+
+            function round() {
+                const supportive = shuffled(positive);
+                const questions = shuffled(neutral);
+                const objections = shuffled(critical);
+                const questionSlots = new Set([7, 16, 32, 46, 58, 74, 91]);
+                const criticalSlots = new Set([23, 51, 82]);
+                return Array.from({ length: 100 }, (_, slot) =>
+                    criticalSlots.has(slot) ? objections.pop() : questionSlots.has(slot) ? questions.pop() : supportive.pop()
+                );
+            }
+
+            function playTime() {
+                return (active ? performance.now() : pauseAt) - pausedFor;
+            }
+
+            function move(element, velocity) {
+                const distance = layer.clientWidth + element.offsetWidth + 4;
+                return element.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-' + distance + 'px)' }],
+                    { duration: distance / velocity * 1000, easing: 'linear', fill: 'forwards' });
+            }
+
+            function launch() {
+                if (!active) return;
+                const now = playTime();
+                const ready = Math.max(nextAt, Math.min(...lanes));
+                if (ready > now) {
+                    timer = setTimeout(launch, ready - now);
+                    return;
+                }
+                const lane = lanes.indexOf(Math.min(...lanes));
+                if (index === queue.length) {
+                    queue = round();
+                    index = 0;
+                }
+                const item = document.createElement('span');
+                item.className = 'danmaku preset-danmaku';
+                item.style.top = (2.55 + 1.82 * lane) + 'rem';
+                if (index % 4 === 2) item.classList.add('is-warm');
+                item.textContent = queue[index++];
+                layer.append(item);
+                const advance = openingItems ? layer.clientWidth * (openingItems === 2 ? 0.48 : 0.26) : 0;
+                if (openingItems) openingItems -= 1;
+                lanes[lane] = now + Math.max(400, (item.offsetWidth + 27 - advance) / speed * 1000);
+                nextAt = openingItems ? now : now + gaps[(index - 1) % gaps.length];
+                const animation = move(item, speed);
+                if (advance) animation.currentTime = advance / speed * 1000;
+                running.add(animation);
+                animation.onfinish = () => {
+                    running.delete(animation);
+                    item.remove();
+                };
+                launch();
+            }
+
+            function syncPlayback() {
+                const shouldPlay = ready && visible && !manualPause && !document.hidden;
+                const action = manualPause ? '播放弹幕' : '暂停弹幕';
+                control.setAttribute('aria-label', action);
+                control.title = action;
+                control.setAttribute('aria-pressed', String(manualPause));
+                if (active === shouldPlay) return;
+                active = shouldPlay;
+                if (active) {
+                    pausedFor += performance.now() - pauseAt;
+                    running.forEach(animation => animation.play());
+                    launch();
+                } else {
+                    pauseAt = performance.now();
+                    clearTimeout(timer);
+                    running.forEach(animation => animation.pause());
+                }
+            }
+
+            control.addEventListener('click', () => {
+                manualPause = !manualPause;
+                syncPlayback();
+            });
+            document.addEventListener('visibilitychange', syncPlayback);
+            reduced.addEventListener('change', () => {
+                manualPause = reduced.matches;
+                syncPlayback();
+            });
+            new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                syncPlayback();
+            }, { threshold: 0.15 }).observe(stage);
+
+            const scQueue = [];
+            let scPlaying = false;
+            function showSc() {
+                if (scPlaying || !scQueue.length) return;
+                scPlaying = true;
+                const item = document.createElement('div');
+                item.className = 'danmaku sc-danmaku';
+                const avatar = document.createElement('span');
+                avatar.className = 'sc-avatar';
+                avatar.textContent = '我';
+                const copy = document.createElement('p');
+                copy.className = 'sc-copy';
+                copy.textContent = scQueue.shift();
+                item.append(avatar, copy);
+                layer.append(item);
+                function finish() {
+                    item.remove();
+                    scPlaying = false;
+                    showSc();
+                }
+                if (reduced.matches) {
+                    item.classList.add('is-static');
+                    setTimeout(finish, 4000);
+                } else {
+                    move(item, 70).onfinish = finish;
+                }
+            }
+
+            const form = document.querySelector('.composer');
+            const draft = document.querySelector('.draft');
+            const send = document.querySelector('.send');
+            const status = document.querySelector('.status');
+            const sent = new Set();
+            let statusTimer;
+
+            function showStatus(message, duration = 0) {
+                clearTimeout(statusTimer);
+                status.textContent = message;
+                if (duration) statusTimer = setTimeout(() => { status.textContent = ''; }, duration);
+            }
+            const abusive = ['傻逼', '煞笔', '傻屄', '操你妈', '草你妈', '死全家', '去死吧', '我弄死你', '大家去骂他', '把他地址扒出来', '曝光他手机号', '发他的宿舍号'];
+            const spam = ['加我微信', '进群返利', '扫码领红包', '代刷单', '兼职刷单'];
+            const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\p{White_Space}\p{Punctuation}\p{Symbol}\p{Cf}]/gu, '');
+
+            function check(text, key) {
+                if (!key) return '请先写下一条观察。';
+                if ([...text].length > 60) return '请把观察控制在 60 字以内。';
+                if (abusive.some(word => key.includes(word)) || /(想|要|准备|一起)(堵|打|威胁)(他|她|骑手)|都该滚|强奸|约炮/.test(key)) return '请改一下攻击、威胁或骚扰性的表达。';
+                if (/(?:1[3-9]\d{9}|\d{17}[0-9x])/.test(key) || /(?:地址|宿舍号|门牌号)是.{0,16}\d{2,}/.test(key)) return '请去掉手机号码、证件号码或具体住址。';
+                if (spam.some(word => key.includes(word)) || /(?:https?:\/\/|www\.|[\w-]+\.(?:com|cn|net|org)\b)/i.test(text)) return '请去掉引流、广告或外部链接。';
+                if (/(.)\1{7,}/u.test(key) || sent.has(key)) return '请换一条观察，避免重复刷屏。';
+                return '';
+            }
+
+            const suggestionButtons = [...document.querySelectorAll('.suggestions button')];
+            const suggestionKey = 'observation-shortcuts';
+            let previousSuggestions = [];
+            try {
+                previousSuggestions = (sessionStorage.getItem(suggestionKey) || '').split('\n');
+            } catch {
+                // Random suggestions still work when browser storage is unavailable.
+            }
+
+            function refreshSuggestions() {
+                const available = items => shuffled(items.filter(text => !previousSuggestions.includes(text)));
+                const supportive = available(positive.filter(text => text.length <= 15)).slice(0, 4);
+                const question = available(neutral)[0];
+                const suggestions = shuffled([...supportive, question]);
+                suggestionButtons.forEach((button, index) => { button.textContent = suggestions[index]; });
+                previousSuggestions = suggestions;
+                try {
+                    sessionStorage.setItem(suggestionKey, suggestions.join('\n'));
+                } catch {
+                    // Keep the previous set in memory while this page is open.
+                }
+            }
+
+            refreshSuggestions();
+            document.querySelector('.suggestion-refresh').addEventListener('click', refreshSuggestions);
+            window.addEventListener('pageshow', event => {
+                if (event.persisted) refreshSuggestions();
+            });
+            suggestionButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    draft.value = button.textContent;
+                    showStatus(draft.readOnly ? '已填入草稿，点击「留下你的观察」可编辑。' : '已填入草稿。', 2200);
+                    if (!draft.readOnly) draft.focus();
+                });
+            });
+            form.addEventListener('submit', event => {
+                event.preventDefault();
+                if (draft.readOnly) {
+                    draft.readOnly = false;
+                    draft.removeAttribute('tabindex');
+                    draft.setAttribute('aria-invalid', 'false');
+                    send.textContent = '发送观察';
+                    showStatus('');
+                    draft.focus();
+                    return;
+                }
+                const text = draft.value.trim();
+                const key = normalize(text);
+                const error = check(text, key);
+                if (error) {
+                    draft.setAttribute('aria-invalid', 'true');
+                    showStatus(error);
+                    draft.focus();
+                    return;
+                }
+                sent.add(key);
+                draft.value = '';
+                draft.setAttribute('aria-invalid', 'false');
+                showStatus('已在本页显示', 1500);
+                scQueue.push(text);
+                const bounds = stage.getBoundingClientRect();
+                if (bounds.bottom > innerHeight || bounds.top < 0) {
+                    stage.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' });
+                }
+                showSc();
+            });
+
+ready=true;syncPlayback();
+})();
+
+;
+const creditToggle=document.querySelector('.credit-top button')
+creditToggle.onclick=()=>{
+  const pan=document.getElementById('source-grid')
+  const full=pan.classList.toggle('full')
+  pan.scrollLeft=0
+  creditToggle.setAttribute('aria-expanded',String(full))
+  creditToggle.textContent=full?'左右滑动查看　收起 −':'查看详目 ＋'
+}
+</script>
+</body></html>
