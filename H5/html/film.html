@@ -253,19 +253,45 @@ html{overscroll-behavior-y:none}
 .testimony{flex:1;min-width:0}
 .testimony h2{font-size:clamp(17px,4.55vw,21px)}
 .testimony p{line-height:1.8}
-.ticket-play{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:58px;position:relative;margin-top:clamp(11px,2.2svh,20px);text-align:left;color:var(--ink);padding:5px 0;line-height:1.35;border-radius:2px}
+.ticket-play{width:100%;display:flex;align-items:center;justify-content:space-between;gap:clamp(9px,2.4vw,12px);min-height:58px;position:relative;margin-top:clamp(11px,2.2svh,20px);text-align:left;color:var(--ink);padding:5px 0;line-height:1.35;border-radius:2px}
 .ticket-play:active .code,.ticket-play[aria-expanded="true"] .code{color:#8b4b1f}
 .right .ticket-play{flex-direction:row-reverse}
-.code{display:flex;width:45%;flex-shrink:0;align-items:stretch;flex-direction:column;gap:5px;line-height:1}
+.code{display:flex;width:41%;flex-shrink:0;align-items:stretch;flex-direction:column;gap:5px;line-height:1}
 .code svg{display:block;width:100%;height:clamp(27px,7.7vw,36px);fill:currentColor}
 .code small{display:flex;align-items:center;justify-content:space-between;letter-spacing:.055em;font:600 clamp(11px,3.1vw,13px)/1 'Courier New',monospace}
-.watch{display:flex;align-items:center;gap:.42em;font-size:clamp(13px,3.55vw,16px);font-weight:700;color:#155152;white-space:nowrap}
-.watch .pointer{width:1.55em;height:auto;stroke:#a95b2a;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:translateX(-1px)}
-.watch .watch-mark{width:1.27em;flex:none;fill:#9a471e}
-.watch .word{display:block}
-.watch .sub{display:block;letter-spacing:.07em;font-size:.83em;font-weight:500;color:#665535;margin-top:3px}
-.right .watch{flex-direction:row-reverse}
-.right .watch .pointer{transform:scaleX(-1)}
+/* 两侧视频条码共用同一组手绘箭头和点播标记。文字保持静止，箭头朝对应条码移动。 */
+.watch{
+ --toward:1;--cue:#b03312;--distance:clamp(6px,1.75vw,8px);
+ flex:1;min-width:0;display:flex;align-items:center;gap:clamp(4px,1.4vw,7px);
+ text-align:center;font-size:clamp(15px,5.05vw,22px);line-height:1.25;
+ font-weight:800;color:#064c50;white-space:nowrap
+}
+.watch .pointer{
+ flex:none;display:block;width:clamp(21px,7.5vw,36px);height:auto;stroke:var(--cue);fill:none;
+ stroke-width:3.15;stroke-linecap:round;stroke-linejoin:round;overflow:visible;
+ transform:scaleX(var(--toward))
+}
+.right .watch{--toward:-1;flex-direction:row-reverse}
+.watch-label{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:clamp(3px,1vw,5px)}
+.watch .word{display:block;letter-spacing:.015em}
+.watch-action{display:inline-flex;align-items:center;justify-content:center;gap:.22em;position:relative;isolation:isolate;
+ font-size:clamp(15px,4.75vw,21px);font-weight:900;line-height:1.26;letter-spacing:.04em;color:var(--cue)}
+.watch-action:before{
+ content:"";position:absolute;z-index:-1;inset:48% -.32em -.08em;background:#ffdb6b;
+ clip-path:polygon(0 26%,15% 16%,31% 17%,65% 5%,98% 0,96% 23%,100% 32%,98% 83%,69% 81%,34% 98%,11% 92%,1% 100%,3% 59%)
+}
+.watch .watch-mark{display:block;width:1.16em;height:1.16em;flex:none;fill:currentColor}
+.ticket-play[aria-expanded="false"] .pointer{animation:point-to-code 1.55s ease-in-out infinite}
+@keyframes point-to-code{
+ 0%,65%,100%{transform:scaleX(var(--toward)) translateX(0)}
+ 21%{transform:scaleX(var(--toward)) translateX(calc(-1 * var(--distance)))}
+ 38%{transform:scaleX(var(--toward)) translateX(-1px)}
+ 51%{transform:scaleX(var(--toward)) translateX(calc(-.72 * var(--distance)))}
+}
+.ticket-play[aria-expanded=true] .watch{--cue:#0c5754}
+.ticket-play[aria-expanded=true] .watch-action:before{background:#bfe4cc}
+.ticket-play[aria-expanded=true] .pointer{opacity:.62}
+.ticket-play:active .watch-label{transform:translateY(1px)}
 .ticket-play:focus-visible,.paper-hint:focus-visible,.press-keys button:focus-visible{outline:3px solid #a1471f;outline-offset:3px}
 .imprint{margin-top:clamp(16px,4.2svh,44px);font-size:clamp(12px,3.25vw,14px);color:#766340}
 .imprint span{color:#a04c2c;border:1px solid #b5754e;padding:.03em .5em;transform:rotate(-4deg);font-family:serif;letter-spacing:.12em}
@@ -292,7 +318,7 @@ html{overscroll-behavior-y:none}
 .picture-notice{position:absolute;inset:0 0 23%;display:grid;place-items:center;color:#fff2cb;font-size:14px;pointer-events:none;text-align:center;line-height:1.6;padding:.5em 1em;text-shadow:0 1px 5px #000}
 @media(max-width:355px){
  .voice{gap:5%}.voice .portrait{flex-basis:25%}.fieldnote .portrait{flex-basis:22%}
- .watch{gap:.32em;font-size:12.5px}.watch .pointer{width:1.08em}.ticket h2{letter-spacing:-.03em}
+ .ticket h2{letter-spacing:-.03em}
  .ticket{padding-inline:11%}
  .press-name{gap:.28em}
 }
@@ -360,7 +386,7 @@ html{overscroll-behavior-y:none}
 .cinema:fullscreen .movie-tools{gap:10px;min-height:48px;background:#0a2528;font-size:14px}
 .cinema:fullscreen button{width:46px;min-height:48px}
 @media(hover:hover) and (pointer:fine){
- .ticket-play:hover .word{text-decoration:underline;text-underline-offset:3px}
+ .ticket-play:hover .watch-action:before{background:#ffca39}
  .paper-hint:hover span{text-decoration:underline;text-underline-offset:4px}
  .press-keys button:not([aria-disabled="true"]):hover{color:#ab3c18}
 }
@@ -369,7 +395,6 @@ html{overscroll-behavior-y:none}
 .ticket-play .code:after{position:absolute;content:"";left:-2px;right:-2px;top:-2px;height:74%;pointer-events:none;opacity:0;background:linear-gradient(0deg,transparent 0 90%,#ffc4585e 92%,#bb662c 100%);transform-origin:top}
 .ticket-play[aria-expanded=true] .code:after{animation:read-code .66s ease-out 1}
 @keyframes read-code{0%{opacity:.05;transform:translateY(-6%)}35%{opacity:.85}100%{opacity:0;transform:translateY(100%)}}
-.ticket-play[aria-expanded=true] .watch-mark{color:#0c5754;fill:currentColor}
 .press-keys button[aria-disabled=true]{cursor:default}
 @media(max-height:480px){
  .cinema:not([hidden]){margin:8px auto 0;width:min(100%,calc((var(--bay) - 79px)*1.7777778));min-width:185px}
@@ -383,7 +408,7 @@ html{overscroll-behavior-y:none}
 }
 @media(max-width:360px){
  .movie-tools{gap:5px;font-size:11px}.movie-tools button{width:32px}
- .watch .word{font-size:12px}
+ .watch-label{gap:3px}
 }
 @supports not (clip-path:url(#bent-slip)){
  .paper-clip{margin-inline:5%}.ribbon .ticket{padding-inline:8%}
@@ -413,7 +438,9 @@ html{overscroll-behavior-y:none}
  .opening-ticket .tear-guide{display:block;grid-column:1/-1;grid-row:5;margin-top:4px;padding-top:0}
  .paper-hint{min-height:32px;font-size:13px;gap:6px;flex-direction:row}
  .paper-hint svg{width:22px;height:21px}
- .opening-ticket .ticket-play .watch{font-size:13px}
+ .opening-ticket .ticket-play .watch{font-size:17px}
+ .opening-ticket .watch-action{font-size:16px}
+ .opening-ticket .watch-label{gap:3px;line-height:1.3}
  .press-name{display:none}
 }
 @media(max-height:344px) and (min-width:420px){
@@ -423,7 +450,7 @@ html{overscroll-behavior-y:none}
  .opening-ticket .ticket-play .code{gap:2px}
  .opening-ticket .ticket-play .code small{font-size:11px}
  .opening-ticket .tear-guide{margin-top:3px}
- .opening-ticket .ticket-play .watch .sub{margin-top:1px}
+ .opening-ticket .ticket-play{margin-top:2px}
  .press-case{filter:none}
 }
 @media(min-width:380px) and (min-height:741px){
@@ -560,9 +587,10 @@ html.drawer-lock{overflow:hidden;overscroll-behavior:none}
             <div class="clip-anchor"><button type="button" class="ticket-play" data-file="WM001" data-original="../../H5/video/WM001.mp4" data-web="../video/WM001-web.mp4" data-stop="109.666667" data-name="片头 · 校园食堂" aria-label="播放片头 · 校园食堂，时长 01:50" aria-controls="slip-cinema" aria-expanded="false">
               <span class="code" aria-hidden="true"><svg viewBox="0 0 90 19" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v19h-2zM3 0h1v19h-1zM6 0h1v19h-1zM11 0h3v19h-3zM15 0h1v19h-1zM19 0h2v19h-2zM22 0h1v19h-1zM24 0h3v19h-3zM28 0h2v19h-2zM33 0h1v19h-1zM36 0h3v19h-3zM40 0h2v19h-2zM44 0h1v19h-1zM47 0h3v19h-3zM51 0h2v19h-2zM55 0h1v19h-1zM58 0h3v19h-3zM63 0h2v19h-2zM66 0h1v19h-1zM70 0h1v19h-1zM72 0h2v19h-2zM77 0h2v19h-2zM82 0h3v19h-3zM86 0h1v19h-1zM88 0h2v19h-2z"/></svg><small><span>WM001</span><span>01:50</span></small></span>
               <span class="watch" aria-hidden="true">
-                <svg class="pointer" viewBox="0 0 30 20"><path d="M27 4Q22 14 4 10M10 4Q5 8 2 10Q7 13 11 16"/></svg>
-                <span><span class="word">走进食堂</span><span class="sub">轻点条码看现场</span></span>
-                <svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg>
+                <svg class="pointer" viewBox="0 0 38 28"><path d="M35 4C30 14 20 18 4 15M14 6Q9 11 3 15Q8 20 15 24"/></svg>
+                <span class="watch-label"><span class="word">走进食堂</span>
+                  <span class="watch-action"><svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg><span class="sub">点击播放</span></span>
+                </span>
               </span>
             </button></div>
             <div class="tear-guide">
@@ -581,9 +609,10 @@ html.drawer-lock{overflow:hidden;overscroll-behavior:none}
             <button type="button" class="ticket-play" data-file="WM002" data-original="../../H5/video/WM002.mp4" data-web="../video/WM002-web.mp4" data-stop="16.2" data-name="配送员 B · 计酬" aria-label="播放配送员 B · 计酬，时长 00:16" aria-controls="slip-cinema" aria-expanded="false">
               <span class="code" aria-hidden="true"><svg viewBox="0 0 90 19" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v19h-2zM3 0h1v19h-1zM6 0h1v19h-1zM11 0h3v19h-3zM15 0h1v19h-1zM19 0h2v19h-2zM22 0h1v19h-1zM24 0h3v19h-3zM28 0h2v19h-2zM33 0h1v19h-1zM36 0h3v19h-3zM40 0h2v19h-2zM44 0h1v19h-1zM47 0h3v19h-3zM51 0h2v19h-2zM55 0h2v19h-2zM59 0h3v19h-3zM64 0h1v19h-1zM66 0h2v19h-2zM69 0h1v19h-1zM73 0h1v19h-1zM77 0h2v19h-2zM82 0h3v19h-3zM86 0h1v19h-1zM88 0h2v19h-2z"/></svg><small><span>WM002</span><span>00:16</span></small></span>
               <span class="watch" aria-hidden="true">
-                <svg class="pointer" viewBox="0 0 30 20"><path d="M27 4Q22 14 4 10M10 4Q5 8 2 10Q7 13 11 16"/></svg>
-                <span><span class="word">听他算这笔账</span><span class="sub">轻点条码</span></span>
-                <svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg>
+                <svg class="pointer" viewBox="0 0 38 28"><path d="M35 4C30 14 20 18 4 15M14 6Q9 11 3 15Q8 20 15 24"/></svg>
+                <span class="watch-label"><span class="word">听他算这笔账</span>
+                  <span class="watch-action"><svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg><span class="sub">点击播放</span></span>
+                </span>
               </span>
             </button>
             <aside id="person-1" class="fieldnote voice reverse" aria-label="配送员 A 采访文字摘录">
@@ -600,9 +629,10 @@ html.drawer-lock{overflow:hidden;overscroll-behavior:none}
             <button type="button" class="ticket-play" data-file="WM003" data-original="../../H5/video/WM003.mp4" data-web="../video/WM003-web.mp4" data-stop="49.066667" data-name="食堂职工 · 午餐高峰" aria-label="播放食堂职工 · 午餐高峰，时长 00:49" aria-controls="slip-cinema" aria-expanded="false">
               <span class="code" aria-hidden="true"><svg viewBox="0 0 90 19" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v19h-2zM3 0h1v19h-1zM6 0h1v19h-1zM11 0h3v19h-3zM15 0h1v19h-1zM19 0h2v19h-2zM22 0h1v19h-1zM24 0h3v19h-3zM28 0h2v19h-2zM33 0h1v19h-1zM36 0h3v19h-3zM40 0h2v19h-2zM44 0h1v19h-1zM47 0h3v19h-3zM51 0h2v19h-2zM55 0h2v19h-2zM59 0h1v19h-1zM61 0h3v19h-3zM66 0h1v19h-1zM70 0h2v19h-2zM73 0h3v19h-3zM77 0h2v19h-2zM82 0h3v19h-3zM86 0h1v19h-1zM88 0h2v19h-2z"/></svg><small><span>WM003</span><span>00:49</span></small></span>
               <span class="watch" aria-hidden="true">
-                <svg class="pointer" viewBox="0 0 30 20"><path d="M27 4Q22 14 4 10M10 4Q5 8 2 10Q7 13 11 16"/></svg>
-                <span><span class="word">听食堂职工说</span><span class="sub">轻点条码</span></span>
-                <svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg>
+                <svg class="pointer" viewBox="0 0 38 28"><path d="M35 4C30 14 20 18 4 15M14 6Q9 11 3 15Q8 20 15 24"/></svg>
+                <span class="watch-label"><span class="word">听食堂职工说</span>
+                  <span class="watch-action"><svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg><span class="sub">点击播放</span></span>
+                </span>
               </span>
             </button>
           </section>
@@ -615,9 +645,10 @@ html.drawer-lock{overflow:hidden;overscroll-behavior:none}
             <button type="button" class="ticket-play" data-file="WM004" data-original="../../H5/video/WM004.mp4" data-web="../video/WM004-web.mp4" data-stop="38.133333" data-name="学生 A · 点餐" aria-label="播放学生 A · 点餐，时长 00:38" aria-controls="slip-cinema" aria-expanded="false">
               <span class="code" aria-hidden="true"><svg viewBox="0 0 90 19" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v19h-2zM3 0h1v19h-1zM6 0h1v19h-1zM11 0h3v19h-3zM15 0h1v19h-1zM19 0h2v19h-2zM22 0h1v19h-1zM24 0h3v19h-3zM28 0h2v19h-2zM33 0h1v19h-1zM36 0h3v19h-3zM40 0h2v19h-2zM44 0h1v19h-1zM47 0h3v19h-3zM51 0h2v19h-2zM55 0h2v19h-2zM59 0h1v19h-1zM62 0h3v19h-3zM66 0h2v19h-2zM69 0h1v19h-1zM73 0h3v19h-3zM77 0h2v19h-2zM82 0h3v19h-3zM86 0h1v19h-1zM88 0h2v19h-2z"/></svg><small><span>WM004</span><span>00:38</span></small></span>
               <span class="watch" aria-hidden="true">
-                <svg class="pointer" viewBox="0 0 30 20"><path d="M27 4Q22 14 4 10M10 4Q5 8 2 10Q7 13 11 16"/></svg>
-                <span><span class="word">看他怎么选</span><span class="sub">轻点条码</span></span>
-                <svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg>
+                <svg class="pointer" viewBox="0 0 38 28"><path d="M35 4C30 14 20 18 4 15M14 6Q9 11 3 15Q8 20 15 24"/></svg>
+                <span class="watch-label"><span class="word">看他怎么选</span>
+                  <span class="watch-action"><svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg><span class="sub">点击播放</span></span>
+                </span>
               </span>
             </button>
           </section>
@@ -630,9 +661,10 @@ html.drawer-lock{overflow:hidden;overscroll-behavior:none}
             <button type="button" class="ticket-play" data-file="WM005" data-original="../../H5/video/WM005.mp4" data-web="../video/WM005-web.mp4" data-stop="25.1" data-name="学生 B · 餐品来源" aria-label="播放学生 B · 餐品来源，时长 00:25" aria-controls="slip-cinema" aria-expanded="false">
               <span class="code" aria-hidden="true"><svg viewBox="0 0 90 19" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v19h-2zM3 0h1v19h-1zM6 0h1v19h-1zM11 0h3v19h-3zM15 0h1v19h-1zM19 0h2v19h-2zM22 0h1v19h-1zM24 0h3v19h-3zM28 0h2v19h-2zM33 0h1v19h-1zM36 0h3v19h-3zM40 0h2v19h-2zM44 0h1v19h-1zM47 0h3v19h-3zM51 0h2v19h-2zM55 0h2v19h-2zM58 0h3v19h-3zM63 0h1v19h-1zM66 0h3v19h-3zM70 0h1v19h-1zM72 0h2v19h-2zM77 0h2v19h-2zM82 0h3v19h-3zM86 0h1v19h-1zM88 0h2v19h-2z"/></svg><small><span>WM005</span><span>00:25</span></small></span>
               <span class="watch" aria-hidden="true">
-                <svg class="pointer" viewBox="0 0 30 20"><path d="M27 4Q22 14 4 10M10 4Q5 8 2 10Q7 13 11 16"/></svg>
-                <span><span class="word">听她说说理由</span><span class="sub">轻点条码</span></span>
-                <svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg>
+                <svg class="pointer" viewBox="0 0 38 28"><path d="M35 4C30 14 20 18 4 15M14 6Q9 11 3 15Q8 20 15 24"/></svg>
+                <span class="watch-label"><span class="word">听她说说理由</span>
+                  <span class="watch-action"><svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg><span class="sub">点击播放</span></span>
+                </span>
               </span>
             </button>
           </section>
@@ -644,9 +676,10 @@ html.drawer-lock{overflow:hidden;overscroll-behavior:none}
             <div class="clip-anchor"><button type="button" class="ticket-play" data-file="WM006" data-original="../../H5/video/WM006.mp4" data-web="../video/WM006-web.mp4" data-stop="20" data-name="片尾 · 校园送餐" aria-label="播放片尾 · 校园送餐，时长 00:20" aria-controls="slip-cinema" aria-expanded="false">
               <span class="code" aria-hidden="true"><svg viewBox="0 0 90 19" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v19h-2zM3 0h1v19h-1zM6 0h1v19h-1zM11 0h3v19h-3zM15 0h1v19h-1zM19 0h2v19h-2zM22 0h1v19h-1zM24 0h3v19h-3zM28 0h2v19h-2zM33 0h1v19h-1zM36 0h3v19h-3zM40 0h2v19h-2zM44 0h1v19h-1zM47 0h3v19h-3zM51 0h2v19h-2zM55 0h2v19h-2zM59 0h3v19h-3zM63 0h1v19h-1zM66 0h3v19h-3zM72 0h2v19h-2zM75 0h1v19h-1zM77 0h2v19h-2zM82 0h3v19h-3zM86 0h1v19h-1zM88 0h2v19h-2z"/></svg><small><span>WM006</span><span>00:20</span></small></span>
               <span class="watch" aria-hidden="true">
-                <svg class="pointer" viewBox="0 0 30 20"><path d="M27 4Q22 14 4 10M10 4Q5 8 2 10Q7 13 11 16"/></svg>
-                <span><span class="word">看报道结尾</span><span class="sub">轻点条码</span></span>
-                <svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg>
+                <svg class="pointer" viewBox="0 0 38 28"><path d="M35 4C30 14 20 18 4 15M14 6Q9 11 3 15Q8 20 15 24"/></svg>
+                <span class="watch-label"><span class="word">看报道结尾</span>
+                  <span class="watch-action"><svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg><span class="sub">点击播放</span></span>
+                </span>
               </span>
             </button></div>
             <div class="imprint" aria-label="校园采访结束"><span>订单之外</span><i></i>校园采访 · 完</div>
