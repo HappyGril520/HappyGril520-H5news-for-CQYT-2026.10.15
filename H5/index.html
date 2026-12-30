@@ -3,8 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preload" href="image/14-bcfe06dd.webp" as="image" fetchpriority="high">
+<link rel="preload" href="image/ink/home-v1.svg" as="image" fetchpriority="high">
+<link rel="preload" href="image/ink/home-ink.webp" as="image" fetchpriority="high">
 <title>新就业形态下的外卖骑手观察 · 订单之外</title>
+<style>
+/* 跨文档翻篇，只在从页首或页尾进入时启用。 */
+@view-transition{navigation:auto}
+html[data-turn="next"]{--turn-in:100%;--turn-out:-100%}
+html[data-turn="prev"]{--turn-in:-100%;--turn-out:100%}
+@keyframes turn-in{from{transform:translateY(var(--turn-in))}}
+@keyframes turn-out{to{transform:translateY(var(--turn-out))}}
+html[data-turn]::view-transition-group(root){animation-duration:.39s}
+html[data-turn]::view-transition-old(root),html[data-turn]::view-transition-new(root){mix-blend-mode:normal;animation:.39s cubic-bezier(.3,.02,.23,1) both}
+html[data-turn]::view-transition-old(root){animation-name:turn-out}
+html[data-turn]::view-transition-new(root){animation-name:turn-in}
+@keyframes turn-arrive{from{transform:translateY(var(--turn-in));opacity:.7}}
+html[data-turn].turn-local{animation:turn-arrive .29s cubic-bezier(.18,.71,.28,1) both}
+</style>
+<script>
+;(()=>{
+  const root=document.documentElement,key='order:page-turn'
+  let arrival
+  try{
+    const mark=JSON.parse(sessionStorage.getItem(key))
+    if(mark&&mark.to===location.href&&Date.now()-mark.at<9000){
+      sessionStorage.removeItem(key)
+      if(performance.getEntriesByType('navigation')[0]?.type==='navigate'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)arrival=mark
+    }
+  }catch{}
+  function clear(){
+    root.classList.remove('turn-local')
+    delete root.dataset.turn
+  }
+  function enterLocal(){
+    root.dataset.turn=arrival.dir
+    root.classList.add('turn-local')
+    setTimeout(clear,340)
+  }
+  if(arrival){
+    // 从页尾点下一篇时新页由下进入，从页首拉回时由上进入。
+    if(!('onpagereveal' in window))enterLocal()
+    else addEventListener('pagereveal',event=>{
+      if(!event.viewTransition){enterLocal();return}
+      root.dataset.turn=arrival.dir
+      event.viewTransition.finished.then(clear,clear)
+    },{once:true})
+  }
+  addEventListener('pageswap',event=>{
+    if(!root.classList.contains('turning')||matchMedia('(prefers-reduced-motion: reduce)').matches)event.viewTransition?.skipTransition()
+  })
+  addEventListener('pagehide',clear)
+})()
+</script>
 <style>
         :root {
             --text-scale: 1.125;
@@ -305,7 +355,7 @@
             overflow: hidden;
             touch-action: none;
             background-color: #fff;
-            background-image: linear-gradient(to bottom, transparent 75%, #ffe89a 100%), url('image/14-bcfe06dd.webp');
+            background-image: linear-gradient(to bottom, transparent 75%, #ffe89a 100%), url('image/ink/home-v1.svg');
             translate: 0 0;
             transition: translate 540ms cubic-bezier(.22,.78,.22,1);
         }
@@ -356,17 +406,17 @@
 .shop{padding:5px 14px 4px 5px;box-shadow:0 2px 9px #2221;position:relative;z-index:1}
 .shop button{width:40px;height:42px;display:grid;place-items:center;flex-shrink:0}
 .shop svg{width:21px;height:21px;pointer-events:none}
-.shop strong{font-size:20px;letter-spacing:1px;margin-right:auto;background:linear-gradient(transparent 64%,var(--yellow) 0 93%,transparent 0);line-height:1.3;white-space:nowrap}
-.shop .readAll{font-size:13px;background:#f1f1f1;font-weight:600;padding:7px 11px;border-radius:22px;gap:5px;margin-left:5px}
+.shop strong{font-size:calc(20px * var(--menu-scale));letter-spacing:1px;margin-right:auto;background:linear-gradient(transparent 64%,var(--yellow) 0 93%,transparent 0);line-height:1.3;white-space:nowrap}
+.shop .readAll{font-size:calc(13px * var(--menu-scale));background:#f1f1f1;font-weight:600;padding:7px 11px;border-radius:22px;gap:5px;margin-left:5px}
 .readAll span{font-size:10px}
 .menu-sound svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .menu-sound .speaker-body{fill:currentColor;stroke:none}
 .menu-sound:not(.is-muted) .speaker-off,.menu-sound.is-muted .speaker-wave{display:none}
 #searchbox{padding:9px 16px 0;gap:14px}
-#searchbox input{background:#f7f7f7;color:#191919;border:1px solid #ccc;border-radius:24px;padding:8px 14px;font-size:16px;flex:1;min-width:0}
+#searchbox input{background:#f7f7f7;color:#191919;border:1px solid #ccc;border-radius:24px;padding:8px 14px;font-size:calc(16px * var(--menu-scale));flex:1;min-width:0}
 .tabs{height:48px;flex:none;gap:28px;padding:0 17px;color:#686868;font-size:16px}
-.tabs>*{line-height:44px!important}
-.tabs b{font-size:18px;color:#1c1c1c;position:relative}
+.tabs>b{line-height:44px}
+.tabs b{font-size:calc(18px * var(--menu-scale));color:#1c1c1c;position:relative}
 .tabs b:after{content:"";position:absolute;bottom:1px;left:18%;right:18%;height:4px;border-radius:9px;background:var(--red)}
 .shelf{flex:1;min-height:0;display:grid;grid-template-columns:22% 1fr;overflow:hidden}
 .shelf aside,.feed{overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
@@ -375,9 +425,9 @@
 .shelf aside button{width:100%;min-height:clamp(64px,10svh,82px);color:#666b72;font-size:clamp(13px,3.6vw,15px);position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;white-space:nowrap}
 .shelf aside button[aria-current]{background:white;color:#1b1b1b;font-weight:750}
 .shelf aside button[aria-current]:before{position:absolute;content:"";left:0;top:32%;height:36%;width:4px;background:var(--red);border-radius:0 4px 4px 0}
-.shelf aside em{background:var(--red);color:#fff;font:500 10px/16px system-ui;padding:0 6px;border-radius:7px 7px 7px 1px}
+.shelf aside em{background:var(--red);color:#fff;font:500 calc(10px * var(--menu-scale))/1.6 system-ui;padding:0 6px;border-radius:7px 7px 7px 1px}
 .feed{padding:0 14px 20px 11px;position:relative;min-width:0}
-.category h2{font-size:15px;padding:14px 0 12px;display:flex;align-items:center;gap:10px}
+.category h2{font-size:calc(15px * var(--menu-scale));padding:14px 0 12px;display:flex;align-items:center;gap:10px}
 .category h2:after{content:"";height:1px;background:#eee;flex:auto}
 .feed:not(.filtered) .category:last-of-type{min-height:calc(100% - 64px)}
 .opening-directory.arriving .category:first-child .dish{animation:lift .32s .22s ease-out backwards}
@@ -392,45 +442,150 @@
 .thumb img{object-fit:cover;width:100%;height:100%;display:block}
 .t1{background:linear-gradient(135deg,#fff5ce,#ffdf66)}
 .t1 img,.t6 img{object-fit:contain;object-position:center bottom}
-.t4{background:#e3effb}
 
-.t3 i{position:absolute;inset:0;margin:auto;width:33px;height:33px;display:grid;place-items:center;padding-left:2px;background:#1118;color:white;border:1px solid white;border-radius:50%;font:13px Arial}
+
+.t3 i{position:absolute;inset:auto auto 6px 6px;margin:auto;width:24px;height:24px;display:grid;place-items:center;padding-left:2px;background:#1118;color:white;border:1px solid white;border-radius:50%;font:13px Arial}
 .copy{display:flex;min-width:0;flex-direction:column;align-self:stretch;gap:5px}
-.copy strong{font-size:clamp(16px,4.35vw,19px);line-height:1.33;letter-spacing:-.35px;text-wrap:pretty}
-.copy>span{font-size:13px;color:#696b70;line-height:1.5;text-wrap:pretty}
-.copy small{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:auto;font-size:11px;color:#656668;padding:4px 30px 1px 0;min-height:28px}
+.copy strong{font-size:calc(clamp(16px,4.35vw,19px) * var(--menu-scale));line-height:1.33;letter-spacing:-.35px;text-wrap:pretty}
+.copy>span{font-size:calc(13px * var(--menu-scale));color:#696b70;line-height:1.5;text-wrap:pretty}
+.copy small{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:auto;font-size:calc(11px * var(--menu-scale));color:#656668;padding:4px 30px 1px 0;min-height:28px}
 .copy small b{border-radius:4px;background:#fff3dc;color:#954700;font-weight:500;padding:2px 4px}
 .dish .add{position:absolute;right:-7px;bottom:-8px;width:42px;height:42px;display:grid;place-items:center}
 .add:after{content:"+";font:500 23px/23px Arial;color:white;background:var(--red);width:24px;height:24px;border-radius:50%;transition:transform .18s}
 .add:active:after{transform:scale(.86)}
 .add[aria-pressed="true"]:after{content:"✓";font-size:15px;line-height:24px;color:#242424;background:var(--yellow)}
-.hint{justify-content:center;background:linear-gradient(95deg,#ffeded,#fff7e8);color:#864338;font-size:12px;height:30px;gap:4px}
-.hint strong{color:var(--red);font-size:16px}
+.hint{justify-content:center;background:linear-gradient(95deg,#ffeded,#fff7e8);color:#864338;font-size:calc(12px * var(--menu-scale));height:30px;gap:4px}
+.hint strong{color:var(--red);font-size:calc(16px * var(--menu-scale))}
 .basket{box-shadow:0 -6px 20px #20212412;z-index:2;padding-bottom:env(safe-area-inset-bottom)}
 .bar{padding:7px 14px 8px 10px;justify-content:space-between;gap:6px}
 .bar .chosen{text-align:left;gap:9px}
 .cart{display:block;position:relative;width:53px;height:54px;flex:none}
 .cart img{width:100%;height:100%;object-fit:contain}
 .cart b{position:absolute;top:-3px;right:-5px;padding:0 5px;border-radius:16px;background:#ed3c1e;color:white;font:700 12px/18px Arial}
-.chosen strong{font-size:17px}
-.chosen small{font-size:12px;display:block;color:#696969;margin-top:2px}
-.bar .start{background:linear-gradient(110deg,#ffea59,#ffda16);padding:0 23px;line-height:44px;border-radius:28px;font-weight:750;font-size:16px}
-.empty{text-align:center;font-size:14px;line-height:2;padding-top:20%;color:#666}
+.chosen strong{font-size:calc(17px * var(--menu-scale))}
+.chosen small{font-size:calc(12px * var(--menu-scale));display:block;color:#696969;margin-top:2px}
+.bar .start{background:linear-gradient(110deg,#ffea59,#ffda16);padding:0 23px;line-height:44px;border-radius:28px;font-weight:750;font-size:calc(16px * var(--menu-scale))}
+.empty{text-align:center;font-size:calc(14px * var(--menu-scale));line-height:2;padding-top:20%;color:#666}
 dialog{margin:auto auto 0;width:min(100%,480px);max-width:100%;max-height:82dvh;overflow:auto;padding:24px 22px calc(26px + env(safe-area-inset-bottom));border:none;border-radius:22px 22px 0 0;color:inherit}
 dialog[open]{animation:lift .23s ease-out}
 dialog::backdrop{background:#1118}
-dialog h2{font-size:20px;margin-bottom:16px}
-dialog p{margin:12px 0;line-height:1.8;color:#444}
+dialog h2{font-size:calc(20px * var(--menu-scale));margin-bottom:16px}
 dialog .close{position:absolute;top:10px;right:10px;width:44px;height:44px;font-size:25px}
-dialog>a,dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
+dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
 #lines div{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}
-#lines button{font-size:13px;color:#9e1515;padding:8px}
+#lines button{font-size:calc(13px * var(--menu-scale));color:#9e1515;padding:8px}
 @keyframes lift{from{transform:translateY(12px);opacity:0}}
-@media(max-width:365px){.feed{padding-inline:9px}.dish a{gap:8px;grid-template-columns:33% 1fr}.copy small{font-size:10px;gap:3px}.copy>span{font-size:12px}.shop strong{font-size:18px}.shop button{width:36px}.bar .start{padding-inline:16px}.chosen small{font-size:11px}.cart{width:44px}.shelf aside button{font-size:13px}}
+@media(max-width:365px){.feed{padding-inline:9px}.dish a{gap:8px;grid-template-columns:33% 1fr}.copy small{font-size:calc(10px * var(--menu-scale));gap:3px}.copy>span{font-size:calc(12px * var(--menu-scale))}.shop strong{font-size:calc(18px * var(--menu-scale))}.shop button{width:36px}.bar .start{padding-inline:16px}.chosen small{font-size:calc(11px * var(--menu-scale))}.cart{width:44px}}
 @media(max-height:510px){.hint{display:none}.bar{padding-block:2px}.cart{height:41px}.tabs{height:39px}.shop{padding-block:0}.bar .start{line-height:37px}.shelf aside button{min-height:51px}.opening-mode .header-section{background-position:center 69%;background-size:78% auto}.main-title{margin-top:5vh;font-size:40px;margin-bottom:4px}.opening-mode .opening-next{bottom:1vh;background:#ffec98;border-radius:15px}}
 @media(prefers-reduced-motion:reduce){*{animation-delay:0s!important}}
-.shelf{grid-template-columns:max(22%,78px) 1fr}.shelf aside button{font-size:clamp(13px,3.4vw,15px)}.copy small{line-height:1.45}.category h2{font-size:16px}.copy strong{text-wrap:balance}.t2 img{object-position:40% 50%}@media(max-width:360px){.copy strong{font-size:15px}.shelf aside button{font-size:13px}}
+.copy small{line-height:1.45}.category h2{font-size:calc(16px * var(--menu-scale))}.copy strong{text-wrap:balance}.t2 img{object-position:40% 50%}@media(max-width:360px){.copy strong{font-size:calc(15px * var(--menu-scale))}}
+/* 目录字号不影响开篇、引导及正文。 */
+.opening-menu{--menu-scale:1}
+.opening-menu[data-menu-size=medium]{--menu-scale:1.15}
+.opening-menu[data-menu-size=large]{--menu-scale:1.3}
+.menu,#order{font-size:calc(15px * var(--menu-scale))}
+.menu-size{display:flex;align-items:center;gap:2px;margin-left:auto}
+.menu-size>span{margin-right:7px;color:#666;font-size:calc(13px * var(--menu-scale))}
+.menu-size button{position:relative;isolation:isolate;display:grid;place-items:center;width:40px;height:42px;border-radius:18px;color:#494946;line-height:1;font-size:14px}
+.menu-size button[data-size=medium]{font-size:16px}
+.menu-size button[data-size=large]{font-size:18px}
+.menu-size button::before{content:"";position:absolute;inset:6px 1px;z-index:-1;border-radius:18px;transition:background-color .16s}
+.menu-size button[aria-pressed=true]{font-weight:700;color:#23211b}
+.menu-size button[aria-pressed=true]::before{background:var(--yellow)}
+#lines button{flex:none}
+.bar .start,.shop .readAll,.chosen span{white-space:nowrap}
+.shelf{--rail-type:calc(clamp(13px,3.4vw,15px) * var(--menu-scale));grid-template-columns:max(22%,78px,calc(var(--rail-type) * 5 + 12px)) 1fr}
+.shelf aside button{font-size:var(--rail-type)}
+.opening-menu:not([data-menu-size=small]) .shelf aside button{padding-left:4px}
+@media(max-width:375px){
+  .opening-menu[data-menu-size=medium] .dish a{grid-template-columns:30% 1fr}
+  .opening-menu[data-menu-size=large] .dish a{grid-template-columns:26% 1fr;gap:8px}
+}
+@media(max-width:345px){
+  .opening-menu[data-menu-size=large] .shop{padding-right:8px}
+  .opening-menu[data-menu-size=large] .shop .readAll{padding-inline:8px}
+  .opening-menu[data-menu-size=large] .bar .start{padding-inline:12px}
+}
+@media(max-height:510px){.menu-size button{height:38px}.menu-size button:before{inset-block:4px}}
 
+.opening-mode .header-section{background-image:linear-gradient(to bottom,transparent 67%,#fff1c7 83%,#ffe89a),url('image/ink/home-v1.svg');background-repeat:no-repeat;background-size:100% 100%,100% min(49svh,421px);background-position:0 0,center bottom 16.4svh}
+@media(max-height:570px){.opening-mode .header-section{background-size:100% 100%,auto 47svh;background-position:0 0,center bottom 16svh}}
+
+</style>
+<style id="cover-drawings">/* 开篇原画：舞台与文字位置分离，允许原图等比缩放。 */
+.opening-mode .header-section{isolation:isolate;background:#fff6df linear-gradient(#fff8e9,#fff1d7 66%,#ffe5a3)}
+.opening-mode .header-section::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:50%;transform:translateX(-50%);bottom:max(calc(9.5vh + 78px),17.5svh);width:clamp(100%,58svh,108%);aspect-ratio:6/5;background:center/100% 100% no-repeat url('image/ink/home-v1.svg');mask-image:linear-gradient(transparent,#000 14%,#000 84%,transparent 99%)}
+.opening-mode .header-section:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;opacity:.34;background-image:url('image/ink/wash.webp');background-repeat:repeat;background-size:200px}
+.main-title{position:relative;margin-top:clamp(44px,15.4svh,156px);margin-bottom:clamp(9px,2vh,20px);line-height:1}
+.main-title span{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.main-title img{width:min(75%,36svh);height:auto;display:block;margin:auto}
+.header-section .sub-title{color:#324b50;letter-spacing:.09em;font-weight:600;font-size:clamp(14px,4.15vw,19px)}
+.header-section .sub-title:after{background:#d88c25;transform:translateX(-50%) rotate(-2deg);border-radius:95% 50% 95% 12%}
+@media (min-height:691px) and (max-aspect-ratio: 9/19){.main-title{margin-top:17.4svh}}
+@media (max-height:690px),(min-width:430px) and (max-height:755px){.main-title{margin-top:9svh}.opening-mode .header-section::before{bottom:calc(9.5vh + 72px);width:100%;height:min(83vw,52svh);background-size:cover;background-position:center 55%}}
+@media (max-height:540px){.main-title{margin-top:2svh;margin-bottom:5px}.main-title img{width:31svh}.opening-mode .header-section::before{height:56svh;bottom:14svh;background-size:100% auto;background-position:center 62%}.header-section .sub-title{font-size:13px}}
+@media (min-height:1030px){.opening-mode .header-section::before{bottom:18svh;width:109%}.main-title{margin-top:21svh}}
+</style>
+<style>
+/* 首页转场完成后，分步指认原有控件。引导不代替读者点单。 */
+#menuGuide{position:fixed;inset:0;margin:auto;max-width:480px;width:100%;height:100%;height:100dvh;max-height:none;overflow:hidden;isolation:isolate;border:0;border-radius:0;background:transparent;padding:0;color:#10363c;animation:none;overscroll-behavior:none;touch-action:pinch-zoom}
+#menuGuide::backdrop{background:transparent}
+#menuGuide button{border:0;cursor:pointer;line-height:1.15;font-family:inherit;font-size:15px;font-weight:700;min-height:40px;border-radius:24px;touch-action:manipulation}
+#menuGuide button:focus-visible{outline:3px solid #007775;outline-offset:3px}
+#menuGuide button:active{scale:.96}
+.guide-window{position:absolute;box-shadow:0 0 0 150vmax rgba(255,254,249,.84);border-radius:11px;pointer-events:none;outline:2px solid #c5422c;outline-offset:1px;transition:top .23s,left .23s,width .23s,height .23s,border-radius .22s}
+.guide-example .add{opacity:.13}
+#menuGuide[data-step="1"] .guide-window,#menuGuide[data-step="4"] .guide-window{border-radius:36px}
+.guide-pen{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#c5422c;stroke-linecap:round;stroke-linejoin:round;stroke-width:3}
+.guide-pen path:first-child{stroke-dasharray:420;stroke-dashoffset:0}
+.guide-skip{position:absolute;right:14px;top:calc(7px + env(safe-area-inset-top));padding:0 18px;background:#103940;color:#fff;box-shadow:0 3px 10px #0b333e25}
+#menuGuide[data-step="1"] .guide-skip{top:calc(62px + env(safe-area-inset-top))}
+.guide-note{position:absolute;padding:19px 19px 15px;border-radius:15px 20px 15px 19px;background:#fffaf0;box-shadow:0 4px 24px #623c1117,0 1px 0 #9760381a;border:1px solid #edd4a3}
+.guide-progress{float:right;margin-left:6px;color:#935223;line-height:1.85;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+#guideTitle{display:inline;background:linear-gradient(transparent 65%,#ffe17a 65% 96%,transparent 96%);font-weight:800;letter-spacing:.01em;font-size:19px;line-height:1.32;margin:0}
+#guideText{line-height:1.62;margin:10px 0 14px;font-size:16px;color:#284954;text-wrap:pretty}
+.guide-actions{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.guide-back{padding:0 10px;background:transparent;color:#16454c}
+.guide-back:disabled{opacity:.45;cursor:default!important}
+.guide-next{padding:0 23px;background:#ffce39;color:#1c3239;box-shadow:0 2px 0 #dda126}
+.guide-next:not(.guide-last):after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-1px) rotate(45deg);margin-left:7px}
+#menuGuide[data-step="2"] .guide-note{padding-inline:14px}
+/* 第七步讲解正文手势，目录本身没有需要圈选的控件。 */
+#menuGuide[data-step="7"]{background:rgba(255,254,249,.84)}
+#menuGuide[data-step="7"] :is(.guide-window,.guide-pen){display:none}
+#menuGuide[data-step="7"] .guide-note{inset:calc(52px + env(safe-area-inset-top)) 0 calc(10px + env(safe-area-inset-bottom));margin:auto;width:min(340px,calc(100% - 30px));height:fit-content}
+.turn-hint{display:flex;align-items:center;gap:14px;padding:8px 0;line-height:1.5}
+.turn-hint+.turn-hint{border-top:1px dashed #ddc695;padding-top:14px;margin-top:6px}
+.turn-hint>span{text-wrap:balance}
+.turn-hint b{display:block;color:#10363c;font-size:1.04em;margin-bottom:3px}
+.turn-hint svg{width:46px;flex:none}
+.turn-touch{fill:#c5422c;stroke:#fffaf0;stroke-width:1.75;animation:turn-touch 2.5s ease-in-out infinite}
+.turn-page{animation:turn-reveal 2.5s ease-in-out infinite}
+@keyframes turn-touch{0%,100%{opacity:0}14%{opacity:1}18%{transform:translateY(0)}59%,77%{transform:translateY(var(--dy));opacity:1}86%{transform:translateY(var(--dy));opacity:0}}
+@keyframes turn-reveal{0%,18%,100%{transform:translateY(-21px)}59%,77%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#menuGuide .turn-hint *{animation:none!important}}
+@media(max-height:420px){
+ #menuGuide[data-step="7"] .guide-note{width:min(388px,calc(100% - 26px));inset-block:calc(46px + env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom))}
+ #menuGuide[data-step="7"] #guideText{margin-block:4px 6px}
+ .turn-hint{padding:3px 0;gap:10px;line-height:1.4}
+ .turn-hint+.turn-hint{padding-top:5px;margin-top:2px}
+ .turn-hint b{margin:0}
+ .turn-hint svg{width:34px}
+}
+@media(max-width:360px),(max-height:560px){
+ .guide-note{padding:13px 14px 12px}
+ #guideTitle{font-size:17px}
+ #guideText{font-size:15px;line-height:1.47;margin:8px 0 11px}
+ .guide-back{padding:0 5px}.guide-next{padding:0 16px}
+ #menuGuide[data-step="2"] .guide-note{padding-inline:11px}
+}
+@media(prefers-reduced-motion:reduce){#menuGuide,#menuGuide *,.opening-menu,.opening-menu *{transition:none!important}}
+@media(max-height:425px){
+ .guide-note{padding-block:9px}
+ #guideText{margin:6px 0 8px;font-size:14px}
+ #menuGuide button{min-height:36px}
+ #menuGuide[data-step="1"] .guide-skip{top:calc(52px + env(safe-area-inset-top))}
+}
 </style>
 </head>
 <body>
@@ -438,7 +593,7 @@ dialog>a,dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
         <div class="startup-loader-content">
             <div class="startup-loader-ride">
                 <div class="startup-loader-road" aria-hidden="true"></div>
-                <img class="startup-loader-image" src="image/progbar-6a2599b8.webp" alt="" fetchpriority="high">
+                <img class="startup-loader-image" src="image/ink/home-go.webp" alt="" fetchpriority="high">
             </div>
             <p class="startup-loader-status" role="status">骑手正在出发</p>
             <div class="startup-loader-spinner" aria-hidden="true"></div>
@@ -454,8 +609,9 @@ dialog>a,dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
             root.classList.add('is-preloading')
             const hero=new Image()
             hero.fetchPriority='high'
-            hero.src='image/14-bcfe06dd.webp'
-            const critical=[hero,art]
+            hero.src='image/ink/home-v1.svg'
+            const inkTitle=new Image();inkTitle.src='image/ink/home-ink.webp'
+            const critical=[hero,art,inkTitle]
             const key='order:intro:'+location.pathname
             const version=critical.map(img=>img.src).join('|')
             let previous=false,ended=false
@@ -507,7 +663,7 @@ dialog>a,dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
         <div class="opening-viewport">
             <div class="opening-deck">
                 <header class="header-section">
-            <h1 class="main-title" style="--mt: 18vh;">订单之外</h1>
+            <h1 class="main-title" style="--mt: 18vh;"><span>订单之外</span><img src="image/ink/home-ink.webp" alt="" aria-hidden="true" fetchpriority="high" onerror="this.hidden=true;this.previousElementSibling.style.cssText='position:static;clip-path:none;width:auto;height:auto'"></h1>
             <div class="sub-title">新就业形态下的外卖骑手观察</div>
                     <button class="opening-next" type="button">进入点单目录</button>
                 </header>
@@ -527,63 +683,112 @@ dialog>a,dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
     <a class="readAll" href="html/city.html">从头读 <span>▶</span></a>
   </header>
   <div id="searchbox" hidden><input type="search" placeholder="搜索标题、人物或内容形式" aria-label="搜索报道"><button type="button">取消</button></div>
-  <nav class="tabs"><b>点单</b><a href="html/observation.html">观察墙</a><button id="about">关于报道</button></nav>
+  <nav class="tabs" aria-label="目录设置">
+    <b>点单</b>
+    <div class="menu-size" role="group" aria-label="目录字号">
+      <span>字号</span>
+      <button type="button" data-size="small" aria-pressed="true">小</button>
+      <button type="button" data-size="medium" aria-pressed="false">中</button>
+      <button type="button" data-size="large" aria-pressed="false">大</button>
+    </div>
+  </nav>
   <div class="shelf">
     <aside aria-label="专题分类"><button type="button" data-group="0">新就业形态</button>
 <button type="button" data-group="1"><em>视频</em>新经济形态</button>
 <button type="button" data-group="2"><em>互动</em>配送模拟</button>
-<button type="button" data-group="3">骑手专访</button>
-<button type="button" data-group="4">群体观察</button></aside>
+
+<button type="button" data-group="3">群体观察</button></aside>
     <div class="feed" tabindex="0" aria-label="报道目录">
       <section class="category"><h2>新就业形态</h2>
-<article class="dish" data-id="0"><a href="html/city.html"><span class="thumb t0"><img decoding="async" fetchpriority="low" src="image/menu-0.svg" alt="" ></span><span class="copy"><strong>谁在接单</strong><span>一趟车、一份外卖、一个包裹。看看屏幕另一端的劳动者。</span><small><b>职业图谱</b>3 种职业</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，谁在接单"></button></article>
-<article class="dish" data-id="1"><a href="html/data.html"><span class="thumb t1"><img decoding="async" fetchpriority="low" src="image/menu-1.svg" alt="" ></span><span class="copy"><strong>一笔订单 连接起怎样的劳动</strong><span>从三种职业看平台如何改变人们的工作方式。</span><small><b>宏观社会观察</b>数据与报道</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，一笔订单 连接起怎样的劳动"></button></article></section>
+<article class="dish" data-id="0"><a href="html/city.html"><span class="thumb t0"><img decoding="async" fetchpriority="low" src="image/ink/dish-0.webp" alt="" ></span><span class="copy"><strong>谁在接单</strong><span>一趟车、一份外卖、一个包裹。看看屏幕另一端的劳动者。</span><small><b>职业图谱</b>3 种职业</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，谁在接单"></button></article>
+<article class="dish" data-id="1"><a href="html/data.html"><span class="thumb t1"><img decoding="async" fetchpriority="low" src="image/ink/dish-1.webp" alt="" ></span><span class="copy"><strong>一笔订单 连接起怎样的劳动</strong><span>从三种职业看平台如何改变人们的工作方式。</span><small><b>宏观社会观察</b>数据与报道</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，一笔订单 连接起怎样的劳动"></button></article></section>
 <section class="category"><h2>新经济形态</h2>
-<article class="dish" data-id="2"><a href="html/platform.html"><span class="thumb t2"><img decoding="async" fetchpriority="low" src="image/menu-2.svg" alt="" ></span><span class="copy"><strong>平台经济与供需关系</strong><span>从线上下单到线下交付，谁把需求变成一份工作？</span><small><b>平台运行机制</b>行业数据</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，平台经济与供需关系"></button></article>
-<article class="dish" data-id="3"><a href="html/film.html"><span class="thumb t3"><img decoding="async" fetchpriority="low" src="image/menu-3.svg" alt="" ><i>▶</i></span><span class="copy"><strong>当配送服务进入校园</strong><span>走进食堂，看线上订单如何改变窗口的出餐节奏。</span><small><b>纪实视频</b>05:30</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，当配送服务进入校园"></button></article>
-<article class="dish" data-id="4"><a href="html/story.html"><span class="thumb t4"><img decoding="async" fetchpriority="low" src="image/menu-4.svg" alt="" loading="lazy"></span><span class="copy"><strong>校园餐饮与配送服务</strong><span>下课前后，食堂职工、配送员和学生的时间怎样衔接？</span><small><b>采访小票</b>5 人受访</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，校园餐饮与配送服务"></button></article>
+<article class="dish" data-id="2"><a href="html/platform.html"><span class="thumb t2"><img decoding="async" fetchpriority="low" src="image/ink/dish-2.webp" alt="" ></span><span class="copy"><strong>平台经济与供需关系</strong><span>从线上下单到线下交付，谁把需求变成一份工作？</span><small><b>平台运行机制</b>行业数据</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，平台经济与供需关系"></button></article>
+<article class="dish" data-id="3" data-alias="校园餐饮与配送服务 采访小票 纪实视频 校园送 线上订单 校内配送 外卖到寝 堂食 出餐 学生 食堂职工 配送员"><a href="html/film.html"><span class="thumb t3"><img decoding="async" fetchpriority="low" src="image/ink/dish-3.webp" alt="" ><i>▶</i></span><span class="copy"><strong>当配送服务进入校园</strong><span>下课前后，食堂职工、配送员和学生各在忙什么？</span><small><b>采访小票</b>6 段视频</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，当配送服务进入校园"></button></article>
 
-<article class="dish" data-id="5"><a href="html/route.html"><span class="thumb t6"><img decoding="async" fetchpriority="low" src="image/menu-6.svg" alt="" loading="lazy"></span><span class="copy"><strong>校园餐饮数字化与劳动生态</strong><span>学生省下的排队时间，变成了谁的工作？</span><small><b>分工对照</b>校园观察</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，校园餐饮数字化与劳动生态"></button></article></section>
+<article class="dish" data-id="4"><a href="html/route.html"><span class="thumb t6"><img decoding="async" fetchpriority="low" src="image/ink/dish-5.webp" alt="" loading="lazy"></span><span class="copy"><strong>校园餐饮数字化与劳动生态</strong><span>学生省下的排队时间，变成了谁的工作？</span><small><b>分工对照</b>校园观察</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，校园餐饮数字化与劳动生态"></button></article></section>
 <section class="category"><h2>配送模拟</h2>
-<article class="dish" data-id="6"><a href="html/ride.html"><span class="thumb t7"><img decoding="async" fetchpriority="low" src="image/menu-7.svg" alt="" loading="lazy"></span><span class="copy"><strong>换你来送这一单</strong><span>核对餐号、装箱、选路，把午餐送到宿舍楼下。</span><small><b>配送模拟</b>10 步</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，换你来送这一单"></button></article></section>
-<section class="category"><h2>骑手专访</h2>
-<article class="dish" data-id="7"><a href="html/rider.html"><span class="thumb t8"><img decoding="async" fetchpriority="low" src="image/menu-8.svg" alt="" loading="lazy"></span><span class="copy"><strong>跑完最后一单</strong><span>他有时在路边坐一会儿，有时直接回家。</span><small><b>骑手访谈</b>匿名记录</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，跑完最后一单"></button></article></section>
+<article class="dish" data-id="5"><a href="html/ride.html"><span class="thumb t7"><img decoding="async" fetchpriority="low" src="image/ink/dish-6.webp" alt="" loading="lazy"></span><span class="copy"><strong>换你来送这一单</strong><span>核对餐号、装箱、选路，把午餐送到宿舍楼下。</span><small><b>配送模拟</b>10 步</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，换你来送这一单"></button></article></section>
 <section class="category"><h2>灵活就业观察</h2>
-<article class="dish" data-id="8"><a href="html/after.html"><span class="thumb t9"><img decoding="async" fetchpriority="low" src="image/menu-9.svg" alt="" loading="lazy"></span><span class="copy"><strong>订单没有记下的事</strong><span>等单、送单和休息，骑手的时间怎么分？</span><small><b>群体观察</b>调查与手记</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，订单没有记下的事"></button></article>
-<article class="dish" data-id="9"><a href="html/observation.html"><span class="thumb t10"><img decoding="async" fetchpriority="low" src="image/menu-10.svg" alt="" loading="lazy"></span><span class="copy"><strong>你看见了什么？</strong><span>说说你在校门口、档口或宿舍楼下见过的一幕。</span><small><b>弹幕</b>本页可见</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，你看见了什么？"></button></article></section>
+<article class="dish" data-id="6"><a href="html/after.html"><span class="thumb t9"><img decoding="async" fetchpriority="low" src="image/ink/dish-8.webp" alt="" loading="lazy"></span><span class="copy"><strong>订单没有记下的事</strong><span>两笔订单之间的时间，骑手能自己安排吗？</span><small><b>群体观察</b>调查与互动</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，订单没有记下的事"></button></article>
+<article class="dish" data-id="7"><a href="html/observation.html"><span class="thumb t10"><img decoding="async" fetchpriority="low" src="image/ink/dish-9.webp" alt="" loading="lazy"></span><span class="copy"><strong>你看见了什么？</strong><span>说说你在校门口、档口或宿舍楼下见过的一幕。</span><small><b>弹幕</b>本页可见</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，你看见了什么？"></button></article></section>
       <p hidden class="empty">没有找到相关内容<br>试试“食堂”或“骑手”</p>
     </div>
   </div>
   <div class="basket">
     <div class="hint">点标题直接看，点 <strong>＋</strong> 加入我的读单</div>
     <div class="bar">
-      <button class="chosen" aria-label="查看我的读单"><span class="cart"><img src="image/reading-bag.svg" alt=""><b hidden>0</b></span><span><strong aria-live="polite">全部 10 篇</strong><small>按报道顺序阅读</small></span></button>
+      <button class="chosen" aria-label="查看我的读单"><span class="cart"><img src="image/ink/home-bag.webp" alt=""><b hidden>0</b></span><span><strong aria-live="polite">全部 8 篇</strong><small>按报道顺序阅读</small></span></button>
       <a class="start" href="html/city.html">开始阅读</a>
     </div>
   </div>
 </div>
-<dialog id="info" aria-label="关于报道">
-<button class="close" aria-label="关闭">×</button>
-<h2>关于《订单之外》</h2>
-<p>下课铃还没响，食堂的外卖单已经多了起来。一顿午饭，牵动着学生、窗口职工和配送员各自的时间表。</p>
-<p>从城市里的三类职业，到校园食堂的一份外卖，我们想知道，平台如何改变人们的工作？送完最后一单，骑手又怎样安排自己的生活？</p>
-<p>采访以匿名方式呈现，插画与配送模拟用于说明工作过程。观察墙为本地互动，预设弹幕仅作示例。</p>
-
-</dialog>
 <dialog id="order" aria-label="我的读单">
 <button class="close" aria-label="关闭">×</button>
 <h2>我的读单</h2><div id="lines"></div>
 <button id="clear">清空读单</button>
 </dialog>
 </section></div></div></div>
+<template id="guideTurns">
+  <span class="turn-hint">
+    <svg viewBox="0 0 46 64" aria-hidden="true">
+      <rect x="2" y="1" width="42" height="62" rx="7" fill="#fffefa" stroke="#16454c" stroke-width="2"/>
+      <path d="M4 36H42V56Q42 61 37 61H9Q4 61 4 56Z" fill="#ffe497"/>
+      <path d="M10 12H36M10 19H36M10 26H27" fill="none" stroke="#a6beb9" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M11 43H35M18 50l5 4 5-4" fill="none" stroke="#16454c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="turn-touch" style="--dy:-27px" cx="28" cy="47" r="5.6"/>
+    </svg>
+    <span><b>下一篇</b>从页尾提示处上滑，或直接点这条提示。</span>
+  </span>
+  <span class="turn-hint">
+    <svg viewBox="0 0 46 64" aria-hidden="true">
+      <rect x="2" y="1" width="42" height="62" rx="7" fill="#fffefa" stroke="#16454c" stroke-width="2"/>
+      <path d="M4 27V8Q4 3 9 3H37Q42 3 42 8V27Z" fill="#303637"/>
+      <path d="M18 13l5-4 5 4M11 20H35" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="turn-page">
+        <path d="M4 27H42V52H4Z" fill="#fffefa"/>
+        <path d="M4 27H42" stroke="#ffcf38" stroke-width="2.4"/>
+        <path d="M10 35H36M10 42H36M10 49H27" fill="none" stroke="#a6beb9" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+      <circle class="turn-touch" style="--dy:22px" cx="28" cy="23" r="5.6"/>
+    </svg>
+    <span><b>上一篇</b>回到页首后再下拉，看到「松开」提示时放手。</span>
+  </span>
+</template>
+<dialog id="menuGuide" aria-labelledby="guideTitle" aria-describedby="guideText">
+  <div class="guide-window" aria-hidden="true"></div>
+  <svg class="guide-pen" aria-hidden="true"><path/><path/></svg>
+  <button class="guide-skip" type="button">跳过</button>
+  <div class="guide-note">
+    <div class="guide-copy" aria-live="polite" aria-atomic="true">
+      <span class="guide-progress"></span>
+      <h2 id="guideTitle"></h2>
+      <p id="guideText"></p>
+    </div>
+    <div class="guide-actions">
+      <button type="button" class="guide-back">上一步</button>
+      <button type="button" class="guide-next" autofocus>下一步</button>
+    </div>
+  </div>
+</dialog>
+
 <script>
-const page=-1, files=["city","data","platform","film","story","route","ride","rider","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮与配送服务","校园餐饮数字化与劳动生态","换你来送这一单","跑完最后一单","订单没有记下的事","你看见了什么？"];
+const page=-1, files=["city","data","platform","film","route","ride","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮数字化与劳动生态","换你来送这一单","订单没有记下的事","你看见了什么？"];
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const params=new URLSearchParams(page<0?location.hash.split('?')[1]||'':location.search)
-const picks=[...new Set((params.get('list')||'').split('-').filter(x=>/^\d+$/.test(x)&&Number(x)<files.length).map(Number))]
-const url=(n,custom=false)=>(page<0?'html/':'')+files[n]+'.html'+(picks.length?'?list='+picks.join('-')+(custom?'&play=1':''):'')
-const menuUrl=n=>(page<0?'':'../')+'index.html#menu?at='+n+(picks.length?'&list='+picks.join('-'):'')
+// 链接沿用旧编号。原采访小票（4）并入校园报道（3），已撤下的 7 不进读单。
+const storyIds=[0,1,2,3,5,6,8,9]
+function toPage(value){
+  if(!/^\d+$/.test(value))return -1
+  const id=Number(value)
+  return storyIds.indexOf(id===4?3:id)
+}
+const picks=[...new Set((params.get('list')||'').split('-').map(toPage).filter(x=>x>=0))]
+const playList=params.has('play')&&picks.includes(page)
+const listKey=()=>picks.map(i=>storyIds[i]).join('-')
+const url=(n,custom=false)=>(page<0?'html/':'')+files[n]+'.html'+(picks.length?'?list='+listKey()+(custom?'&play=1':''):'')
+const menuUrl=n=>(page<0?'':'../')+'index.html#menu?at='+(storyIds[n]??0)+(picks.length?'&list='+listKey():'')
 const audio=$('audio'), sound=all('.music-toggle,.menu-sound')
 function updateMusic(){
   for(const b of sound){
@@ -608,18 +813,18 @@ addEventListener('pagehide',()=>{
   audio.pause()
 })
 if(page>=0){
-  const queue=params.has('play')&&picks.includes(page)?picks:files.map((_,i)=>i)
+  const queue=playList?picks:files.map((_,i)=>i)
   const at=queue.indexOf(page)
   const home=menuUrl(page)
   for(const a of all('[data-menu]'))a.href=home
-  for(const a of all('[data-go]'))a.href=url(Number(a.dataset.go),params.has('play')&&picks.includes(Number(a.dataset.go)))
+  for(const a of all('[data-go]'))a.href=url(Number(a.dataset.go),playList&&picks.includes(Number(a.dataset.go)))
   for(const a of all('[data-step]')){
     const n=queue[at+Number(a.dataset.step)]
-    a.href=n===undefined?home:url(n,params.has('play'))
+    a.href=n===undefined?home:url(n,playList)
     a.querySelector('strong').textContent=n===undefined?'点单目录':titles[n]
     a.querySelector('small').textContent=n===undefined?'回到':(Number(a.dataset.step)>0?'下一篇':'上一篇')
   }
-  if(params.has('play'))$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
+  if(playList)$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
   if('IntersectionObserver' in window){
     const observer=new IntersectionObserver(entries=>{
       for(const el of entries)if(el.isIntersecting){
@@ -650,6 +855,7 @@ if(page>=0){
                 directory.inert = false;
                 root.classList.add('opening-directory','arriving');setMenuHash(true);
                 back.focus({ preventScroll: true });
+                startGuide(true);
             }
             function openCover() {
                 lastReturn = performance.now();
@@ -680,10 +886,211 @@ if(page>=0){
                 mouseY = undefined;
             });const feed=$('.feed'),cats=all('.category'),rail=all('aside button'),dishes=all('.dish')
 const box=$('#searchbox'),input=box.querySelector('input'),find=$('#find')
-let at=Number(params.get('at'))||0
+let at=params.get('at')==='7'?files.indexOf('after'):Math.max(0,toPage(params.get('at')))
+// 首次打开目录：保持原读单和滚动位置，演示过程中不触发按钮。
+const guide=$('#menuGuide'),spot=$('.guide-window'),note=$('.guide-note')
+const backStep=$('.guide-back'),nextStep=$('.guide-next'),skip=$('.guide-skip')
+const guideKey='order:menu-guide:v2:'+new URL('index.html',location.href).pathname
+const lessons=[
+  ['从第一篇读起','点右上角的「从头读」，按报道顺序阅读全部篇目。'],
+  ['按专题找','点左边的专题名，右边就会显示对应的篇目。'],
+  ['直接读一篇','点插图或标题，就能打开这篇报道。'],
+  ['加入读单','点红色加号，按点选顺序加入读单。再点一次即可移出。'],
+  ['往下还有更多','在右侧列表上下滑动，查看更多篇目。'],
+  ['开始阅读','点左下角查看读单，点右边的黄色按钮读所选篇目。没选时，从第一篇开始。'],
+  ['正文怎么翻篇',$('#guideTurns').content]
+]
+// 一次浏览只教学一次。已完成状态跟随标签页，未完成进度只跟随当前历史记录。
+let step=0,savedTop=0,savedSide=0,example=null,guideTimer=0,guideFrame=0
+const entry=history.state?.orderMenuGuide
+const navType=performance.getEntriesByType('navigation')[0]?.type
+const resuming=Number.isInteger(entry?.step)&&entry.step>=0&&entry.step<lessons.length
+const fromArticle=files.some(name=>document.referrer.split(/[?#]/)[0]===new URL('html/'+name+'.html',location.href).href)
+// 本地文件常没有 referrer。正文返回时 URL 自带 at，刷新未完引导时则有当前步骤。
+let seen=entry==='done'||navType==='back_forward'||(!resuming&&(params.has('at')||fromArticle))
+try{seen=seen||sessionStorage.getItem(guideKey)==='done'}catch{}
+function saveGuide(value){
+  try{history.replaceState({...history.state,orderMenuGuide:value},'')}catch{}
+}
+function rememberVisit(){
+  seen=true
+  saveGuide('done')
+  try{sessionStorage.setItem(guideKey,'done')}catch{}
+}
+if(seen&&entry!=='done')rememberVisit()
+function startGuide(afterCover){
+  if(seen||guide.open||guideTimer||guideFrame)return
+  savedTop=resuming?entry.top:feed.scrollTop
+  savedSide=resuming?entry.side:rail[0].parentElement.scrollTop
+  example=dishes.find((_,i)=>!picks.includes(i))||dishes[0]
+  const initial=resuming?entry.step:0
+  // 转场中刷新也能识别首次进入，避免把刚写入的 at 当成正文回跳。
+  if(!resuming)saveGuide({step:initial,top:savedTop,side:savedSide})
+  directory.inert=true
+  function open(){
+    guideTimer=guideFrame=0
+    if(!root.classList.contains('opening-directory'))return
+    directory.inert=false
+    if(seen||guide.open)return
+    guide.showModal()
+    goStep(initial)
+  }
+  if(afterCover&&!motion.matches)guideTimer=setTimeout(open,620)
+  else guideFrame=requestAnimationFrame(open)
+}
+function releaseGuide(){
+  clearTimeout(guideTimer)
+  cancelAnimationFrame(guideFrame)
+  guideTimer=guideFrame=0
+  directory.inert=!root.classList.contains('opening-directory')
+  if(guide.open)guide.close()
+  if(!example)return
+  example.classList.remove('guide-example')
+  example=null
+  feed.scrollTop=savedTop
+  rail[0].parentElement.scrollTop=savedSide
+  syncRail()
+}
+function finishGuide(){
+  if(!guide.open)return
+  rememberVisit()
+  releaseGuide()
+}
+// 刷新保留历史中的步骤。浏览器后退、前进从缓存恢复时，不再补弹或留下交互锁。
+window.addEventListener('pagehide',()=>{
+  if(example)releaseGuide()
+})
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){
+    if(!seen&&root.classList.contains('opening-directory'))rememberVisit()
+    if(example||guide.open)releaseGuide()
+  }else if(resuming&&guide.open){
+    requestAnimationFrame(placeGuide)
+  }
+})
+function goStep(to){
+  step=to
+  saveGuide({step,top:savedTop,side:savedSide})
+  guide.dataset.step=step+1
+  example.classList.toggle('guide-example',step===2)
+  $('.guide-progress').textContent=(step+1)+' / '+lessons.length
+  $('#guideTitle').textContent=lessons[step][0]
+  const text=step===3&&example.querySelector('.add').getAttribute('aria-pressed')==='true'
+    ?'已选的篇目会打上勾。点勾移出读单，再点加号就能加回来。':lessons[step][1]
+  $('#guideText').replaceChildren(typeof text==='string'?text:text.cloneNode(true))
+  backStep.disabled=step===0
+  const last=step===lessons.length-1
+  nextStep.textContent=last?'确定':'下一步'
+  nextStep.classList.toggle('guide-last',last)
+  placeGuide()
+  if(!motion.matches&&note.animate){
+    note.animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'})
+    if(last)return
+    $('.guide-pen path').animate([{strokeDashoffset:420},{strokeDashoffset:0}],{delay:130,duration:430,fill:'backwards',easing:'ease-out'})
+    $('.guide-pen path+path').animate([{opacity:0},{opacity:1}],{delay:330,duration:120,fill:'backwards'})
+  }
+}
+function placeGuide(){
+  if(!guide.open)return
+  if(step===lessons.length-1){
+    note.removeAttribute('style')
+    return
+  }
+  const box=guide.getBoundingClientRect(),W=box.width,H=box.height
+  const limit=(x,a,b)=>Math.min(Math.max(x,a),b)
+  function rect(el){
+    const r=el.getBoundingClientRect()
+    return {x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height}
+  }
+  const side=rail[0].parentElement
+  const f=rect(feed),left=rect(side),add=example.querySelector('.add')
+  side.scrollTop=0
+  if(step===2||step===3){
+    // 字号较大或横屏时，滚动到可见的插图 / 加号处。
+    const target=step===2?example:add
+    feed.scrollTop+=rect(target).y-f.y-(step===2?10:Math.min(100,f.h*.32))
+  }else feed.scrollTop=step===4?0:savedTop
+  const card=rect(example)
+  const button=rect(add)
+  let r
+  if(step===0){
+    r=rect($('.readAll'))
+    r.x-=3;r.y-=3;r.w+=6;r.h+=6
+  }else if(step===1){
+    r={x:left.x+5,y:left.y+4,w:left.w-9,h:Math.min(left.h,rail.at(-1).getBoundingClientRect().bottom-box.top-left.y)-8}
+  }else if(step===2){
+    r={x:card.x-4,y:Math.max(card.y-4,f.y+4),w:card.w+8,h:Math.min(card.h+8,f.h-14)}
+  }else if(step===3){
+    r={x:button.x+1,y:button.y+1,w:button.w-2,h:button.h-2}
+  }else if(step===4){
+    r={x:f.x+5,y:f.y+5,w:f.w-11,h:f.h-10}
+  }else{
+    const bar=rect($('.bar'))
+    r={x:6,y:bar.y+2,w:W-12,h:bar.h-6}
+  }
+  const px=v=>Math.round(v)+'px'
+  const sideStep=step===1
+  const offset=sideStep?r.x+r.w+(W<361?26:36):0
+  const width=sideStep?W-offset-10:Math.min(W-32,322)
+  note.style.width=px(width)
+  const height=note.offsetHeight
+  const nx=sideStep?offset:(W-width)/2
+  const skipRect=rect(skip)
+  const low=skipRect.y+skipRect.h+9
+  if(step===4){
+    const room=Math.min(r.h,H-height-r.y-58)
+    const rowBottom=d=>{const rr=rect(d);return rr.y+rr.h+7-r.y}
+    r.h=[rowBottom(dishes[1]),rowBottom(dishes[0])].find(h=>h<=room)??room
+  }
+  if(step===2&&r.y+r.h+height+42>H&&r.y<height+low+35){
+    r.h=Math.max(32,H-height-r.y-44)
+  }
+  let ny=sideStep?r.y+r.h*.48-height*.5:r.y+r.h+Math.min(104,H*.115)
+  if(step===0)ny=Math.max(ny,low+6)
+  if(step===5||(ny+height>H-9&&r.y>height+low+35)){
+    ny=r.y-Math.min(100,H*.1)-height
+  }
+  ny=limit(ny,low,H-height-10)
+  if(!sideStep&&step!==5&&r.y+r.h>=ny&&ny+height>=r.y){
+    // 在很矮的视口中给标注留出位置。
+    if(step===3){
+      feed.scrollTop+=button.y-f.y-5
+      r.y=rect(add).y+1
+    }else if(step===2||step===4)r.h=Math.max(32,ny-r.y-28)
+  }
+  Object.assign(spot.style,{left:px(r.x),top:px(r.y),width:px(r.w),height:px(r.h)})
+  Object.assign(note.style,{left:px(nx),top:px(ny)})
+  // 曲线始终指向本步真实控件，箭尖沿最后一段曲线的切线落笔。
+  let sx,sy,tx,ty,cx,cy,ex,ey
+  if(sideStep){
+    sx=nx+Math.min(55,width*.4);sy=ny-6
+    tx=r.x+r.w+8;ty=limit(sy-18,r.y+10,r.y+r.h-12)
+    cx=sx-10;cy=sy-29;ex=tx+20;ey=ty-22
+    if(sy<low+22){sy=ny+height+6;ty=limit(sy,r.y+9,r.y+r.h-9);cy=sy+15;ey=ty+14}
+  }else{
+    const sign=ny>=r.y+r.h?1:-1
+    tx=r.x+r.w*(step===2?.32:step===4?.66:.5)
+    ty=sign===1?r.y+r.h+8:r.y-8
+    sx=nx+width*(step===0?.45:step===3?.63:step===2?.66:step===4?.35:.32)
+    sy=sign===1?ny-5:ny+height+5
+    cx=sx+(tx-sx)*.08;cy=sy+(ty-sy)*.69
+    ex=tx-(tx-sx)*.06;ey=ty+(sy-ty)*.43
+    if(step===0){tx=r.x-8;ty=r.y+r.h*.55;ex=tx-50;ey=ty+4}
+  }
+  const angle=Math.atan2(ty-ey,tx-ex)
+  const end=a=>[tx-11*Math.cos(angle+a),ty-11*Math.sin(angle+a)].join(' ')
+  $('.guide-pen path').setAttribute('d','M'+sx+' '+sy+' C'+[cx,cy,ex,ey,tx,ty].join(' '))
+  $('.guide-pen path+path').setAttribute('d','M'+end(.61)+' L'+tx+' '+ty+' '+end(-.59))
+}
+backStep.onclick=()=>{if(step>0)goStep(step-1)}
+nextStep.onclick=()=>step===lessons.length-1?finishGuide():goStep(step+1)
+skip.onclick=finishGuide
+guide.oncancel=e=>{e.preventDefault();finishGuide()}
+window.addEventListener('resize',placeGuide)
+if(window.visualViewport)visualViewport.addEventListener('resize',placeGuide)
 function setMenuHash(open){
   const value=open?menuUrl(at).replace('index.html',''):''
-  try{history.replaceState(null,'',location.href.split('#')[0]+value)}catch{}
+  try{history.replaceState(history.state,'',location.href.split('#')[0]+value)}catch{}
 }
 function showGroup(i){
   rail.forEach((b,j)=>{if(i===j)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})
@@ -702,7 +1109,6 @@ function updateBasket(){
     btn.setAttribute('aria-label',(on?'移出读单，':'加入读单，')+titles[i])
     dish.querySelector('a').href=url(i)
   })
-  $('.tabs a').href=url(files.indexOf("observation"))
   $('.cart b').hidden=!picks.length
   $('.cart b').textContent=picks.length
   $('.chosen strong').textContent=picks.length?'已选 '+picks.length+' 篇':'全部 '+files.length+' 篇'
@@ -745,17 +1151,17 @@ function renderOrder(){
 }
 $('.chosen').onclick=()=>{renderOrder();$('#order').showModal()}
 $('#clear').onclick=()=>{picks.length=0;updateBasket();$('#order').close()}
-$('#about').onclick=()=>$('#info').showModal()
-all('dialog').forEach(d=>{
+{
+  const d=$('#order')
   d.querySelector('.close').onclick=()=>d.close()
   d.onclick=e=>{if(e.target===d&&e.clientY<d.getBoundingClientRect().top)d.close()}
-})
+}
 function filter(){
   const key=input.value.trim().toLowerCase()
   feed.classList.toggle('filtered',!!key)
   cats.forEach((c,i)=>{
     const items=[...c.querySelectorAll('.dish')]
-    items.forEach(d=>d.hidden=!(rail[i].textContent+c.querySelector('h2').textContent+d.textContent).toLowerCase().includes(key))
+    items.forEach(d=>d.hidden=!(rail[i].textContent+c.querySelector('h2').textContent+d.textContent+' '+(d.dataset.alias||'')).toLowerCase().includes(key))
     c.hidden=items.every(d=>d.hidden)
     rail[i].hidden=c.hidden
   })
@@ -777,6 +1183,25 @@ rail.forEach((b,i)=>b.onclick=()=>{
   feed.scrollTo({top:cats[i].offsetTop,behavior:motion.matches?'instant':'smooth'})
   showGroup(i)
 })
+// 改字号时让视野内的第一条报道停留在原来的位置。
+const sizeButtons=all('.menu-size button')
+const sizeKey='order:menu-size'
+function setMenuSize(size){
+  directory.dataset.menuSize=size
+  sizeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===size)))
+}
+let initialSize='small'
+try{initialSize=localStorage.getItem(sizeKey)}catch{}
+setMenuSize(sizeButtons.some(b=>b.dataset.size===initialSize)?initialSize:'small')
+for(const b of sizeButtons)b.onclick=()=>{
+  if(directory.dataset.menuSize===b.dataset.size)return
+  const first=dishes.find(d=>!d.hidden&&d.offsetTop+d.offsetHeight>feed.scrollTop)
+  const before=first?first.offsetTop-feed.scrollTop:0
+  setMenuSize(b.dataset.size)
+  if(first)feed.scrollTop=Math.max(0,first.offsetTop-before)
+  syncRail()
+  try{localStorage.setItem(sizeKey,b.dataset.size)}catch{}
+}
 if(root.classList.contains('opening-directory')){
   cover.inert=true;directory.inert=false;cover.classList.add('cover-revealed')
   const d=dishes[at]||dishes[0]
@@ -785,6 +1210,7 @@ if(root.classList.contains('opening-directory')){
   requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')))
 }
 syncRail()
+if(!directory.inert)startGuide(false)
 updateBasket()
 
 })();
@@ -825,7 +1251,7 @@ const mediaQueue=(()=>{
    },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
    io.observe(el)
  }
- const first={city:'dri-d6eb8d12.webp',platform:'kiosk.webp',film:'15-ed551a72.webp',story:'10-79ca780a.webp',ride:'ready.webp',rider:'rest.webp'}
+ const first={city:'ink/ct-first.webp',data:'ink/ct-gold.webp',platform:'ink/pl-desk.webp',film:'ink/pl-story-bg.webp',ride:'ink/rd-01-campus.webp',route:'ink/cx-road.webp',after:'ink/ev-bridge.webp',observation:'ink/ev-reed.webp'}
  function hint(link){
    if(limited||!link)return
    const name=link.pathname.split('/').pop().split('.')[0]

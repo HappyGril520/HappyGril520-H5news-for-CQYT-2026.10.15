@@ -4,6 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>当配送服务进入校园 · 订单之外</title>
+<link rel="preload" as="image" href="../image/ink/campus-press.webp" fetchpriority="high">
+<style>
+/* 跨文档翻篇，只在从页首或页尾进入时启用。 */
+@view-transition{navigation:auto}
+html[data-turn="next"]{--turn-in:100%;--turn-out:-100%}
+html[data-turn="prev"]{--turn-in:-100%;--turn-out:100%}
+@keyframes turn-in{from{transform:translateY(var(--turn-in))}}
+@keyframes turn-out{to{transform:translateY(var(--turn-out))}}
+html[data-turn]::view-transition-group(root){animation-duration:.39s}
+html[data-turn]::view-transition-old(root),html[data-turn]::view-transition-new(root){mix-blend-mode:normal;animation:.39s cubic-bezier(.3,.02,.23,1) both}
+html[data-turn]::view-transition-old(root){animation-name:turn-out}
+html[data-turn]::view-transition-new(root){animation-name:turn-in}
+@keyframes turn-arrive{from{transform:translateY(var(--turn-in));opacity:.7}}
+html[data-turn].turn-local{animation:turn-arrive .29s cubic-bezier(.18,.71,.28,1) both}
+</style>
+<script>
+;(()=>{
+  const root=document.documentElement,key='order:page-turn'
+  let arrival
+  try{
+    const mark=JSON.parse(sessionStorage.getItem(key))
+    if(mark&&mark.to===location.href&&Date.now()-mark.at<9000){
+      sessionStorage.removeItem(key)
+      if(performance.getEntriesByType('navigation')[0]?.type==='navigate'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)arrival=mark
+    }
+  }catch{}
+  function clear(){
+    root.classList.remove('turn-local')
+    delete root.dataset.turn
+  }
+  function enterLocal(){
+    root.dataset.turn=arrival.dir
+    root.classList.add('turn-local')
+    setTimeout(clear,340)
+  }
+  if(arrival){
+    // 从页尾点下一篇时新页由下进入，从页首拉回时由上进入。
+    if(!('onpagereveal' in window))enterLocal()
+    else addEventListener('pagereveal',event=>{
+      if(!event.viewTransition){enterLocal();return}
+      root.dataset.turn=arrival.dir
+      event.viewTransition.finished.then(clear,clear)
+    },{once:true})
+  }
+  addEventListener('pageswap',event=>{
+    if(!root.classList.contains('turning')||matchMedia('(prefers-reduced-motion: reduce)').matches)event.viewTransition?.skipTransition()
+  })
+  addEventListener('pagehide',clear)
+})()
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--paper:#fffaf0;--ink:#132f3c;--sea:#006e70;--amber:#ffcb35;--gold:#895310;--text-scale:1;--text-primary:#122d39;--text-secondary:#344956;--text-muted:#516069;--accent-yellow:#ffcb35;--accent-orange:#f09b26;--in:clamp(20px,6.8vw,34px);--vh:100vh;--safe:env(safe-area-inset-top,0px)}
@@ -15,8 +65,8 @@ button,a,textarea{font:inherit;color:inherit}button,a{cursor:pointer;touch-actio
 .bottom-gradient-bg{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:-1;height:25vh;width:min(100%,480px);background:linear-gradient(to bottom,rgba(255,205,56,0),rgba(255,205,56,.45));pointer-events:none}
 .topbar,.music-toggle,.reading-progress{position:fixed;z-index:60}
 .topbar{top:calc(14px + var(--safe));left:50%;width:min(calc(100% - 30px),450px);display:flex;align-items:center;gap:6px;transform:translateX(-50%);pointer-events:none;font-size:12px;transition:transform .36s}
-.topbar a,.topbar span,.music-toggle,.chapter-count{display:flex;align-items:center;justify-content:center;line-height:1;height:36px;color:#143642;background:#fffdf0e8;box-shadow:0 1px 8px #11364a12;backdrop-filter:blur(12px);border-radius:30px;white-space:nowrap}
-.topbar a{gap:5px;padding:0 12px;font-weight:700;pointer-events:auto}.topbar svg{width:15px}.topbar span{font-weight:700;background:none;box-shadow:none;backdrop-filter:none;padding:0 4px;color:var(--nav-ink,#173c46)}
+.topbar span,.music-toggle,.chapter-count{display:flex;align-items:center;justify-content:center;line-height:1;height:36px;color:#143642;background:#fffdf0e8;box-shadow:0 1px 8px #11364a12;backdrop-filter:blur(12px);border-radius:30px;white-space:nowrap}
+.topbar span{font-weight:700;background:none;box-shadow:none;backdrop-filter:none;padding:0 4px;color:var(--nav-ink,#173c46)}
 .chapter-count{font:600 11px/1 Arial;margin-left:auto;margin-right:44px;padding-inline:10px;letter-spacing:.3px}
 .music-toggle{top:calc(14px + var(--safe));left:calc(50% + min(50vw,240px) - 51px);z-index:70;width:36px;transition:transform .36s}
 .music-toggle svg{width:18px;fill:currentColor}.speaker-wave,.speaker-off{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}.is-muted .speaker-wave,.music-toggle:not(.is-muted) .speaker-off{display:none}
@@ -35,46 +85,421 @@ blockquote{position:relative;font-size:clamp(19px,5.35vw,24px);font-weight:650;l
 blockquote:before{position:absolute;content:"“";left:-6px;top:-24px;color:#edb72866;line-height:1;font:900 84px/1 Georgia;z-index:-1}
 cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inherit;font-weight:500}cite:before{content:"——　"}
 .reveal-item,.appear{transition:opacity .7s,transform .8s cubic-bezier(.17,.8,.23,1)}.js .reveal-item:not(.visible),.js .appear:not(.visible){opacity:0;transform:translateY(20px)}
-.pager{position:relative;display:grid;grid-template-columns:1fr 1.55fr;gap:6px;margin:42px calc(-1 * var(--in)) 0;padding:20px var(--in) calc(26px + env(safe-area-inset-bottom));color:var(--ink);background:linear-gradient(175deg,transparent 0 9%,#fbd65c 9.4% 100%)}
-.pager a{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:18px 0 6px;line-height:1.45;gap:4px;font-size:13px}
-.pager small{opacity:.8;font-size:12px;font-weight:600}.pager a:first-child small:before{content:"←　"}.pager a+a{position:relative;padding-right:43px;align-items:end;text-align:right;font-size:16px}.pager a+a:after{content:"→";font-size:22px;width:35px;height:35px;position:absolute;right:0;display:grid;place-items:center;background:var(--ink);color:#fff;border-radius:50%}
-.pager strong{text-wrap:balance}
+/* 只有提示本身可翻篇，保留两侧空白供正常滑动。 */
+html{overscroll-behavior-y:none}
+.pager{position:relative;display:flex;justify-content:center;align-items:center;margin:42px calc(-1 * var(--in)) 0;padding:27px var(--in) calc(23px + env(safe-area-inset-bottom));color:var(--ink);background:linear-gradient(175deg,transparent 0 9%,#fbd65c 9.4% 100%)}
+.pager a[data-step="1"]{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:52px;padding:5px 12px 8px;border-radius:10px;line-height:1.4;font-size:clamp(15px,4.1vw,18px);font-weight:650;letter-spacing:.035em;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-x pinch-zoom}
+.pager a:active{opacity:.68}
+.pager a[data-step="1"]>svg,.pull-note svg{display:block;width:1.35em;max-width:30px;height:auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.pager svg{animation:page-nudge 1.5s ease-in-out infinite}
+@keyframes page-nudge{50%{transform:translateY(5px)}}
+.pager .turn-armed svg{animation:none;transform:translateY(5px)}
+.pager .turn-armed{opacity:.78}
+.sheet-story .pager a[data-step="1"]{min-height:0;padding-block:1px 5px;gap:1px;font-size:clamp(14px,4vw,17px);line-height:1.25}
+.sheet-story .pager a[data-step="1"]>svg{width:1.18em}
+@media(max-height:510px){.sheet-story .pager a[data-step="1"]{font-size:14px;gap:0}.sheet-story .pager a[data-step="1"]>svg{width:1em}}
+/* 深色衬底在正文后面，未下拉时不占空间。 */
+.pull-bed{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100%,480px);height:var(--lift,0px);overflow:hidden;pointer-events:none;display:grid;place-items:center;background:#27292c;color:white;line-height:1.3;z-index:0}
+.pull-note{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex:none;opacity:var(--reveal,0);font-size:clamp(18px,5.3vw,24px);text-align:center;padding:4px 8px}
+.pull-note b{font-weight:750;letter-spacing:.05em}
+.pull-note small{font-size:clamp(13px,3.7vw,16px);font-weight:500;color:#e1e4e5}
+.pull-note svg{width:1.15em;transition:transform .18s ease}
+.pull-bed.ready svg{transform:scaleY(-1)}
+@media(max-height:660px) and (min-width:410px){.pull-note{font-size:18px;gap:3px}.pull-note small{font-size:13px}}
+.pull-bed:not(.ready) small{display:none}
+.pulling .h5-container{transform:translate3d(0,var(--lift),0)}
+.pulling .music-toggle{translate:0 var(--lift)}
+/* 临时位移使 fixed 元素改以整篇为参照，在原视口内对齐。 */
+.pulling .bottom-gradient-bg,.turn-exit .bottom-gradient-bg{bottom:auto;top:75vh}
+.pulling{overflow-y:hidden}
+.pull-cancel .h5-container{transition:transform .25s cubic-bezier(.2,.76,.32,1)}
+.pull-cancel .music-toggle{transition:translate .25s cubic-bezier(.2,.76,.32,1)}
+.pull-cancel .pull-bed{transition:height .25s cubic-bezier(.2,.76,.32,1)}
+.pull-cancel .pull-note{transition:opacity .15s}
+.turning body{pointer-events:none}
+.turn-exit .h5-container :is(.reading-progress,.topbar,.drawer-open,.bottom-gradient-bg){margin-top:var(--turn-base)}
+@media(prefers-reduced-motion:reduce){.pager svg{animation:none}.pull-note svg{transition:none}}
 .takeaway{padding:25px var(--in) 30px;margin:38px calc(-1 * var(--in));color:#fffaf1;background:#10555d;position:relative}.takeaway h2{margin-top:8px;color:#ffdd76}.takeaway p{margin:0}
 .note,figcaption{font-size:13px;line-height:1.75}
 .cue{display:block;position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));width:42px;height:42px;left:calc(50% - 21px);border-radius:50%;z-index:4;border:1px solid #fff9;background:#16374773;animation:bob 2.1s ease infinite}
 .cue:after{content:'';display:block;width:11px;height:11px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 auto 4px}
 @keyframes bob{50%{transform:translateY(6px)}}
-.swap{display:flex;gap:12px;position:relative;z-index:2;justify-content:flex-start;margin:0 0 26px}
-.swap a{display:grid;place-items:center;min-height:42px;padding:0 20px;border:1px solid currentColor;border-radius:32px;font-size:15px;font-weight:700}.swap a[aria-current]{background:var(--amber);color:#172f3c;border-color:transparent}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:360px){.topbar{gap:3px}.topbar span{font-size:11px}.chapter-count{padding-inline:7px}.pager a+a{font-size:14px}}
+@media(max-width:360px){.topbar{gap:3px}.topbar span{font-size:11px}.chapter-count{padding-inline:7px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .appear,.js .reveal-item{opacity:1!important;transform:none!important}}
 
 
-.sheet-film{color:#f9f7e8}.sheet-film .screen p:first-of-type{text-wrap:balance}.headline h1 span{display:block}.sheet-story .campus-photo img{transform-origin:bottom}.campus-photo figcaption{position:relative}.credits h2{margin:0;font-size:14px}.sheet-observation .content-body{padding-bottom:0!important}.sheet-after .endpic{width:100%;height:clamp(260px,46svh,440px)}.sheet-after .endpic img{display:block;width:100%;height:100%;object-fit:cover;object-position:80% 50%}.sheet-after .article>p:nth-child(2){text-wrap:balance}
+/* 校园小票  ·  纸张、滚轴和屏幕各有自己的运动范围 */
+.sheet-film{
+ --nav-ink:#f8eed3;--ink:#1d3437;--title:#143a3e;
+ --desk:#16494b;--band:calc(60px + var(--safe));--frame-height:100vh;
+ --front:min(33.33334vw,160px);--base:env(safe-area-inset-bottom,0px);
+ --gate:calc(var(--base) + var(--front)*.779);
+ --bay:calc(var(--frame-height) - var(--band) - var(--gate));--ticket-font:clamp(15px,4.15vw,18px);
+ --end-space:clamp(22px,calc(var(--bay)*.024 + 10px),29px);
+ background:var(--desk);color:var(--ink);
+}
+@supports(height:100dvh){.sheet-film{--frame-height:100dvh}}
+.sheet-film>.bottom-gradient-bg{display:none}
+.paper-body{position:relative;overflow-anchor:none;isolation:isolate}
+.press-stage{
+ position:sticky;top:0;height:var(--frame-height);width:100%;overflow:clip;
+ color:#172f35;background:radial-gradient(ellipse at 45% 26%,#56857b55,transparent 63%),
+ linear-gradient(110deg,#17474b 2%,#205256 55%,#163d41);
+}
+.press-stage:before,.ribbon:before{position:absolute;content:"";inset:0;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.49' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23999' d='M0 0h160v160H0z' filter='url(%23g)' opacity='.9'/%3E%3C/svg%3E");
+}
+.press-stage:before{opacity:.32;mix-blend-mode:soft-light}
+.sheet-film .topbar span{color:#fff1cb}
+.sheet-film .reading-progress-track{background:#fffcdf48}
+.printer{position:absolute;inset:auto 0 var(--base);height:var(--front);user-select:none;-webkit-user-select:none}
+.press-case{position:absolute;inset:0;filter:drop-shadow(0 -6px 7px #091f2078)}
+/* 沿用原机壳画稿。纸口朝上，面板、饭碗、按键仍正向。 */
+.machine-art{position:absolute;inset:0;width:100%;height:100%;display:block;transform:scaleY(-1)}
+.machine-face{position:absolute;inset:22.5% 0 auto;height:100%;pointer-events:none;
+ background:url('../image/ink/campus-press.webp') center/100% 100% no-repeat;
+ clip-path:inset(7% 2.5% 32%);
+ mask-image:linear-gradient(transparent 7%,#000 14%,#000 60%,transparent 68%)}
+.enamel{position:absolute;top:32%;height:59%;left:19%;width:58%;color:#163f3a;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.press-name{font-size:clamp(10px,2.9vw,13px);display:flex;align-items:center;line-height:1.2;gap:.42em;font-weight:700;white-space:nowrap;width:100%;color:#36432c}
+.press-name .meter{margin-left:auto;letter-spacing:.05em;font-size:1em;font-weight:850;font-family:'Courier New',monospace}
+#press-title{font-size:min(5.85vw,28px);line-height:1.3;font-weight:900;margin:.21em 0 0;letter-spacing:.035em;white-space:nowrap;text-shadow:0 .6px #fdf4cc88;color:#133f37}
+.press-keys{position:absolute;left:80.3%;top:69.5%;z-index:4;transform:translateY(-50%);width:10.25%;display:flex;justify-content:space-between}
+.press-keys button{width:50%;height:42px;display:grid;place-items:center;position:relative;color:#123e3c;transition:transform .15s;line-height:1}
+.press-keys button:first-child:before,.press-keys button:last-child:after{content:"";position:absolute;top:0;bottom:0;width:60%}
+.press-keys button:first-child:before{right:100%}.press-keys button:last-child:after{left:100%}
+.press-keys button:active{transform:translateY(1.6px)}
+.press-keys svg{display:block;width:min(3.5vw,16px);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.press-keys button[aria-disabled=true] svg{opacity:.4}
+.led{position:absolute;left:91.8%;width:2.2%;aspect-ratio:1;top:66.6%;border-radius:50%;pointer-events:none;opacity:.32;background:#80ff9c;box-shadow:0 0 7px 3px #a8ff7c;mix-blend-mode:screen}
+.printing .led{animation:print-signal .34s steps(3,end) infinite}
+@keyframes print-signal{0%,100%{opacity:.6}50%{opacity:1}}
+.platen{position:absolute;top:15.1%;height:7.9%;left:3.35%;right:3.35%;border-radius:4px;opacity:.54;background:repeating-linear-gradient(#244b4600 0 3px,#90c9bb50 3.3px 4px,#050e1780 4px 6px);background-position-y:var(--roll,0px)}
+/* 纸边的曲率与出纸口对齐。文字、头像和视频保留原比例。 */
+.paper-stencil{position:absolute;overflow:hidden;pointer-events:none}
+.paper-bay{position:absolute;inset:var(--band) 0 var(--gate);touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:grab;isolation:isolate}
+.paper-bay.dragged{cursor:grabbing}
+.paper-clip{position:absolute;inset:0;overflow:hidden;overflow:clip}
+/* 整张纸只有一个移动层，纸边、纹理和所有采访用同一套坐标。 */
+.paper-stock{position:absolute;inset:0 0 auto;will-change:transform}
+.paper-stock:before{content:"";position:absolute;inset:0;clip-path:url(#bent-slip);transform:translate(2px,3px);background:#041f2375;pointer-events:none}
+/* 向上送纸。先出机的顶边带圆弧齿，纸张与它的阴影共用同一个切口。 */
+.ribbon,.paper-stock:before{
+ --leading-edge:linear-gradient(#000 0 0) left bottom/100% calc(100% - 9px) no-repeat,radial-gradient(circle at 50% 0,transparent 4.5px,#000 4.9px) left top/13px 10px repeat-x;
+ -webkit-mask:var(--leading-edge);mask:var(--leading-edge)
+}
+.ribbon{
+ display:flex;flex-direction:column;position:relative;clip-path:url(#bent-slip);
+ color:var(--ink);background:linear-gradient(177deg,#fff3cf5c,#fff9e800 21%,#d6b17a21 40%,#fff5d414 67%,#fff9e8 82%),#fff9e8;
+ isolation:isolate;padding-bottom:calc(var(--end-space) + var(--underlap,3px))
+}
+.ribbon:before{opacity:.17;mix-blend-mode:multiply;z-index:-1}
+.paper-light,.inking{position:absolute;bottom:0;left:3.4%;right:3.4%;pointer-events:none}
+.paper-light{height:25px;background:linear-gradient(to top,#1c1c1b9c,#8e673d38 6px,#9d784310 14px,transparent)}
+.inking{left:7.8%;right:7.8%;height:18px;opacity:0;transition:opacity .14s;
+ background:linear-gradient(to top,#fff2d09c,transparent),repeating-linear-gradient(transparent 0 2px,#fcf1d488 2px 3px);
+ mask-image:linear-gradient(transparent,#000 75%);border-bottom:1px solid #85633766}
+.printing:not(.is-end) .inking{opacity:.85}
+.paper-hint{transition:opacity .18s ease-out}
+.initial-print .paper-hint{opacity:0;visibility:hidden;pointer-events:none;transition:none}
+.initial-print .paper-hint :is(svg,path){animation-play-state:paused}
+.feed-length{height:var(--travel,0)}
+.ticket{position:relative;flex:none;padding:clamp(25px,7.3vw,36px) 11.6% clamp(21px,6.5vw,32px);width:100%;font-size:var(--ticket-font);line-height:1.7}
+.ticket:after{content:"";height:1px;position:absolute;bottom:0;left:8.6%;right:8.6%;background:repeating-linear-gradient(90deg,#837a68a8 0 5px,transparent 5px 10px)}
+.closing-ticket:after{display:none}
+.ticket h2,.ticket h3,.ticket p,.ticket figure{margin:0}
+.ticket p{font-size:inherit;line-height:1.86;text-wrap:pretty;letter-spacing:.01em;word-break:normal;overflow-wrap:anywhere;color:#213235}
+.print-meta,.imprint{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.07em;white-space:nowrap;font-size:clamp(12px,3.4vw,15px);color:#85602a}
+.print-meta>i,.imprint>i{flex:1;height:1px;background:#aa906c73}
+.print-meta>span:first-child{color:#815427}
+.print-meta>span:last-child{font-weight:500;letter-spacing:.035em}
+.ticket h2{color:#133e41;line-height:1.43;font-size:clamp(19px,5.3vw,24px);font-weight:800;text-wrap:balance;margin-bottom:.46em;letter-spacing:-.018em}
+.opening-ticket,.closing-ticket{display:flex;flex-direction:column}
+.opening-ticket{min-height:var(--bay);justify-content:space-evenly}
+/* 条码和播放器共用一处排版位置，展开时不改变各行之间的间隔数量。 */
+.clip-anchor{display:flex;flex-direction:column;flex:none}
+:is(.opening-ticket,.closing-ticket) h2{margin:.61em auto .42em;text-align:center;font-size:clamp(23px,6.25vw,29px);letter-spacing:.01em;font-family:'Songti SC','STSong','SimSun',serif;font-weight:900}
+.opening-ticket .panorama-day{margin-bottom:clamp(10px,2svh,20px)}
+.ink-illustration{width:100%;position:relative;overflow:hidden;isolation:isolate;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 11%,#000 94%,transparent);
+ mask-image:linear-gradient(to bottom,transparent 0,#000 11%,#000 94%,transparent)}
+.ink-illustration img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+.panorama-day{height:clamp(102px,min(43.5vw,22svh),206px)}
+.panorama-day img{object-position:center bottom}
+.panorama-dusk{height:clamp(96px,min(36vw,20svh),163px);margin-top:12px!important}
+.panorama-dusk img{object-position:68% 90%}
+.tear-guide{margin-top:clamp(9px,1.9svh,20px);padding-top:clamp(8px,1.5svh,15px);border-top:1px dashed #b49668}
+.paper-hint{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;margin:auto;text-align:center;font-size:clamp(15px,4.2vw,17px);font-weight:700;line-height:1.5;letter-spacing:.04em;color:#115355;min-height:53px;width:100%;touch-action:manipulation}
+.paper-hint svg{display:block;width:32px;height:28px;stroke:#af4711;stroke-width:2.85;fill:none;stroke-linecap:round;stroke-linejoin:round;overflow:visible;animation:lift-slip 1.5s ease-in-out infinite}
+.paper-hint path{animation:arrow-ink 1.5s ease-in-out infinite}
+.paper-hint path+path{animation-delay:.22s}
+@keyframes lift-slip{0%,100%{transform:translateY(2px)}55%{transform:translateY(-5px)}}
+@keyframes arrow-ink{0%,100%{opacity:.58}32%{opacity:1}75%{opacity:.58}}
+.paper-hint:active{color:#9b451e}
+.voice{display:flex;align-items:center;gap:5.6%;margin-top:19px}
+.voice.reverse{flex-direction:row-reverse}
+.voice .portrait{flex:0 0 29%;text-align:center}
+.portrait .ink-face{position:relative;display:block;padding-top:100%;border-radius:50%;isolation:isolate;box-shadow:0 0 0 2px #c3984c90,inset 0 0 0 3px #fff5d8;overflow:hidden;background:radial-gradient(ellipse at 30% 15%,#f7d79e 10%,#efd398 28%,#cdaa6b 100%)}
+.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.portrait figcaption{margin-top:7px;color:#154444;font-size:clamp(13px,3.65vw,16px);font-weight:800;line-height:1.4}
+#person-2 img,#person-1 img{transform:scaleX(-1)}
+.fieldnote .portrait{flex-basis:22%;position:relative}
+.fieldnote .portrait figcaption{font-size:clamp(12px,3.45vw,15px)}
+.fieldnote{margin-top:17px;padding-top:17px;border-top:1px solid #9e835538}
+.fieldnote h3{font-size:.89em;color:#85512d;letter-spacing:.06em;margin-bottom:.33em;font-weight:750}
+.fieldnote h3 em{font-style:normal}
+.fieldnote p{font-size:.95em;line-height:1.82}
+.testimony{flex:1;min-width:0}
+.testimony h2{font-size:clamp(17px,4.55vw,21px)}
+.testimony p{line-height:1.8}
+.ticket-play{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:58px;position:relative;margin-top:clamp(11px,2.2svh,20px);text-align:left;color:var(--ink);padding:5px 0;line-height:1.35;border-radius:2px}
+.ticket-play:active .code,.ticket-play[aria-expanded="true"] .code{color:#8b4b1f}
+.right .ticket-play{flex-direction:row-reverse}
+.code{display:flex;width:45%;flex-shrink:0;align-items:stretch;flex-direction:column;gap:5px;line-height:1}
+.code svg{display:block;width:100%;height:clamp(27px,7.7vw,36px);fill:currentColor}
+.code small{display:flex;align-items:center;justify-content:space-between;letter-spacing:.055em;font:600 clamp(11px,3.1vw,13px)/1 'Courier New',monospace}
+.watch{display:flex;align-items:center;gap:.42em;font-size:clamp(13px,3.55vw,16px);font-weight:700;color:#155152;white-space:nowrap}
+.watch .pointer{width:1.55em;height:auto;stroke:#a95b2a;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:translateX(-1px)}
+.watch .watch-mark{width:1.27em;flex:none;fill:#9a471e}
+.watch .word{display:block}
+.watch .sub{display:block;letter-spacing:.07em;font-size:.83em;font-weight:500;color:#665535;margin-top:3px}
+.right .watch{flex-direction:row-reverse}
+.right .watch .pointer{transform:scaleX(-1)}
+.ticket-play:focus-visible,.paper-hint:focus-visible,.press-keys button:focus-visible{outline:3px solid #a1471f;outline-offset:3px}
+.imprint{margin-top:clamp(16px,4.2svh,44px);font-size:clamp(12px,3.25vw,14px);color:#766340}
+.imprint span{color:#a04c2c;border:1px solid #b5754e;padding:.03em .5em;transform:rotate(-4deg);font-family:serif;letter-spacing:.12em}
+.closing-ticket{min-height:calc(var(--bay) - var(--end-space));justify-content:space-around;padding-bottom:clamp(12px,2svh,19px)}
+.next-note{margin-top:clamp(13px,2.4svh,25px);font-size:clamp(15px,4.15vw,18px);font-weight:800;text-align:center;letter-spacing:.025em;color:#115355;line-height:1.55;opacity:0;transform:translateY(4px);pointer-events:none}
+.next-note small:not(:empty){display:block;margin-top:3px;color:#865025;font-weight:600;font-size:clamp(12px,3.2vw,14px);letter-spacing:.01em;text-wrap:balance}
+.is-end .next-note{opacity:1;transform:none;transition:opacity .2s,transform .2s}
+.is-end .press-name{display:flex}
+.is-end .press-caption{color:#712707;font-size:clamp(13px,3.8vw,18px);font-weight:900;letter-spacing:.02em}
+.sheet-film .pager{position:absolute;inset:23% 0 0;display:block;z-index:2;background:none;margin:0;padding:0;pointer-events:none;visibility:hidden}
+.sheet-film .is-end .pager{pointer-events:auto;visibility:visible}
+.sheet-film .printer .pager a[data-step="1"]{position:absolute;inset:0;display:block;min-height:0;padding:0;border:0;border-radius:0;background:transparent;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sheet-film .printer .pager a:focus-visible{outline:2px dashed #154743;outline-offset:-6px}
+.press-case:has(.pager a:active) .enamel{transform:translateY(1px)}
+.cinema{margin:12px 0 0;position:relative;cursor:default;flex:none}
+.cinema.transitioning{overflow:hidden;overflow:clip}
+.movie-paper{position:relative;aspect-ratio:16/9;background:#1f3537;overflow:hidden;isolation:isolate}
+.movie-paper video{width:100%;height:100%;display:block;object-fit:contain;background:#101c1f;touch-action:manipulation;user-select:auto}
+.cinema.transitioning:after{content:"";position:absolute;inset:auto 0 0;height:5px;pointer-events:none;background:linear-gradient(transparent,#fff4c6ab)}
+.movie-rail{display:flex;align-items:center;justify-content:space-between;gap:.6em;font-size:clamp(12px,3.36vw,14px);font-weight:650;line-height:1.5;color:#1c4948}
+.movie-rail button{min-height:42px;color:#8d4823;font-weight:700;white-space:nowrap}
+.movie-rail svg{width:12px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.3;fill:none}
+.movie-rail .clip-topic{flex:1}
+.picture-notice{position:absolute;inset:0 0 23%;display:grid;place-items:center;color:#fff2cb;font-size:14px;pointer-events:none;text-align:center;line-height:1.6;padding:.5em 1em;text-shadow:0 1px 5px #000}
+@media(max-width:355px){
+ .voice{gap:5%}.voice .portrait{flex-basis:25%}.fieldnote .portrait{flex-basis:22%}
+ .watch{gap:.32em;font-size:12.5px}.watch .pointer{width:1.08em}.ticket h2{letter-spacing:-.03em}
+ .ticket{padding-inline:11%}
+ .press-name{gap:.28em}
+}
+@media(max-height:720px){
+ .sheet-film{--band:calc(55px + var(--safe))}
+ .panorama-day{height:clamp(93px,18svh,131px)}.panorama-dusk{height:clamp(85px,17svh,120px)}
+ .ticket{padding-block:20px 16px}
+ .ticket-play{margin-top:9px}
+ .opening-ticket h2{margin-block:.35em .25em}
+ .opening-ticket .panorama-day{margin-bottom:9px}
+ .tear-guide{margin-top:9px;padding-top:7px}
+}
+@media(max-height:600px){
+ .sheet-film{--front:min(29vw,116px);--ticket-font:15px}
+ .panorama-day{height:clamp(70px,16svh,92px)}
+ .opening-ticket .print-meta{font-size:12px}
+ .opening-ticket h2{font-size:21px}
+ .opening-ticket p{line-height:1.65}
+ .opening-ticket .ticket-play{min-height:50px;margin-top:7px}
+ .ticket{padding-block:17px 14px}
+ .closing-ticket h2{font-size:21px;margin-block:.31em}
+ .closing-ticket p{line-height:1.65}
+ .closing-ticket .panorama-dusk{height:clamp(66px,14svh,83px);margin-top:6px!important}
+ .closing-ticket .imprint,.closing-ticket .next-note{margin-top:10px}
+ .closing-ticket .ticket-play{margin-top:6px;min-height:50px}
+}
+@media(max-height:480px){
+ .sheet-film{--band:calc(52px + var(--safe));--front:86px}
+ .press-name{display:none}
+ .panorama-day{height:88px}
+ .press-case{overflow:hidden}
+ .opening-ticket .tear-guide{padding-top:4px}
+ .ticket{padding-block:17px 11px}
+ #press-title{font-size:min(5.4vw,22px)}
+}
+@media(prefers-reduced-motion:reduce){.inking,.led,.cinema .movie-paper:after{display:none}}
+@media print{
+ .press-stage{height:auto;overflow:visible}.printer{position:relative}.paper-bay,.paper-clip,.paper-stock,.ribbon{position:relative;inset:auto;transform:none!important;clip-path:none;overflow:visible;height:auto;mask:none}
+ .ribbon{display:block}.feed-length,.paper-hint,.led,.platen,.music-toggle,.drawer-open,.pager,.paper-light,.press-keys{display:none}
+}
 
-.quiet .topbar:focus-within{transform:translateX(-50%)}.quiet .music-toggle:focus-visible{transform:none}
+/* 播放键和进度条在画面之外，避免挡住实拍字幕。 */
+.movie-tools{display:flex;align-items:center;gap:6px;min-height:40px;background:#143a3d;color:#fff7e2;padding:0 2px;font:600 12px/1 'Courier New',monospace;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.movie-tools button{display:grid;place-items:center;width:37px;min-height:40px;flex:none}
+.movie-tools button:active{color:#f9ca51;transform:scale(.93)}
+.movie-tools svg{fill:currentColor;width:18px;height:18px}
+.movie-tools .movie-toggle{color:#ffcf56}
+.movie-tools .movie-full svg{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}
+.movie-tools .to-pause,.movie-tools .to-small,.cinema.is-playing .to-play,.cinema.is-full .to-full{display:none}
+.cinema.is-playing .to-pause,.cinema.is-full .to-small{display:block}
+.movie-seek{display:block;flex:1;min-width:35px;width:100%;height:36px;background:transparent;appearance:none;-webkit-appearance:none;touch-action:none;cursor:pointer;accent-color:#ffd168}
+.movie-seek:focus-visible{outline:2px solid #eab04f;outline-offset:-3px}
+.movie-seek::-webkit-slider-runnable-track{background:linear-gradient(to right,#fed06e 0 var(--played,0%),#fff6e56e var(--played,0%) 100%);height:4px;border-radius:5px}
+.movie-seek::-webkit-slider-thumb{-webkit-appearance:none;background:#ffda7f;border-radius:50%;width:12px;height:12px;margin-top:-4px}
+.movie-seek::-moz-range-track{background:#fff6e578;height:4px;border-radius:5px}
+.movie-seek::-moz-range-progress{background:#ffd16d;height:4px;border-radius:5px}
+.movie-seek::-moz-range-thumb{background:#ffda7f;border:0;border-radius:50%;width:12px;height:12px}
+.cinema:not([hidden]){margin-inline:-3%}
+.movie-rail{padding-inline:3%;gap:.37em}
+.picture-notice{background:#0f2b2b75;inset:0}
+.movie-paper video{cursor:pointer}
+.cinema:fullscreen{background:#071414;display:flex;flex-direction:column;justify-content:center;margin:0;height:100%;width:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);color:white}
+.cinema:fullscreen .movie-paper{flex:1;min-height:0;aspect-ratio:auto;animation:none}
+.cinema:fullscreen .movie-paper:after,.cinema:fullscreen .movie-rail{display:none}
+.cinema:fullscreen .movie-tools{gap:10px;min-height:48px;background:#0a2528;font-size:14px}
+.cinema:fullscreen button{width:46px;min-height:48px}
+@media(hover:hover) and (pointer:fine){
+ .ticket-play:hover .word{text-decoration:underline;text-underline-offset:3px}
+ .paper-hint:hover span{text-decoration:underline;text-underline-offset:4px}
+ .press-keys button:not([aria-disabled="true"]):hover{color:#ab3c18}
+}
+.ticket-play .word,.ticket-play .sub,.ticket h2,.print-meta{line-break:strict}
+.ticket-play .code{position:relative}
+.ticket-play .code:after{position:absolute;content:"";left:-2px;right:-2px;top:-2px;height:74%;pointer-events:none;opacity:0;background:linear-gradient(0deg,transparent 0 90%,#ffc4585e 92%,#bb662c 100%);transform-origin:top}
+.ticket-play[aria-expanded=true] .code:after{animation:read-code .66s ease-out 1}
+@keyframes read-code{0%{opacity:.05;transform:translateY(-6%)}35%{opacity:.85}100%{opacity:0;transform:translateY(100%)}}
+.ticket-play[aria-expanded=true] .watch-mark{color:#0c5754;fill:currentColor}
+.press-keys button[aria-disabled=true]{cursor:default}
+@media(max-height:480px){
+ .cinema:not([hidden]){margin:8px auto 0;width:min(100%,calc((var(--bay) - 79px)*1.7777778));min-width:185px}
+ .movie-tools{min-height:32px;gap:3px;font-size:11px}
+ .movie-tools button{width:27px;min-height:32px}
+ .movie-tools svg,.movie-tools .movie-full svg{width:15px;height:15px}
+ .movie-seek{height:30px;min-width:28px}
+ .movie-rail{font-size:12px;padding-inline:0}
+ .movie-rail .clip-topic{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .movie-rail button{min-height:33px}
+}
+@media(max-width:360px){
+ .movie-tools{gap:5px;font-size:11px}.movie-tools button{width:32px}
+ .watch .word{font-size:12px}
+}
+@supports not (clip-path:url(#bent-slip)){
+ .paper-clip{margin-inline:5%}.ribbon .ticket{padding-inline:8%}
+}
 
-
-.sheet-film{--paper:#112d35;--ink:#fff6df;--nav-ink:#fff6df;--gold:#ffcb53;--title:#fffaf0;background:radial-gradient(ellipse at top right,#245459,#112d35 60%)}
-.sheet-film .bottom-gradient-bg{opacity:.1}.screen{padding:0 var(--in) 26px;min-height:var(--vh)}.video-container-16-9{aspect-ratio:16/9;display:block;position:relative;margin:0 calc(-1 * var(--in)) 32px;background:#030d10}
-video{width:100%;height:100%;display:block;object-fit:contain}
-.video-heading{font-size:14px;letter-spacing:.06em;margin:0 0 15px;font-weight:500}.video-heading:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff7748;margin-right:8px}
-.screen p:first-of-type{font-size:21px;font-weight:700;line-height:1.6;color:#ffd76d}
-.inline{display:block;margin-top:-25px;color:#ffe795;font-size:14px;text-align:right}.sheet-film .pager{--ink:#123646}
-
-
-.swap{background:#fff9e4cc;padding:4px;border-radius:28px;width:max-content;margin-inline:auto;gap:3px}
-.swap a{color:#164955;border:0;padding:0 24px}
-.swap a[aria-current]{box-shadow:0 3px 8px #964e141a}
-.change-page{position:fixed;inset:0;margin:auto;width:min(480px,100%);background:#fff5d9;z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:19px;color:#164854;animation:fade-in .13s both}
-.change-page i{height:6px;border-radius:8px;width:130px;background:#ebdfbe;overflow:hidden}
-.change-page i:before{display:block;content:'';height:100%;background:#f9ae12;transform-origin:left;animation:page-wait .5s cubic-bezier(.24,.64,.43,1) both}
-@keyframes fade-in{from{opacity:0}}@keyframes page-wait{from{transform:scaleX(.01)}}
+/* 窄横屏把片头图和文字排在同一行，给底部出纸口留位。 */
+.press-name{font-size:clamp(10.5px,3.0vw,14px)}
+.press-keys button:first-child:before,.press-keys button:last-child:after{width:85%}
+.ticket-play[aria-expanded=true] .watch-mark{transform:rotate(-90deg)}
+.press-stage .ink-illustration img{max-width:none}
+@media(max-height:480px) and (min-width:420px){
+ .sheet-film{--front:clamp(74px,28svh,100px);--band:calc(50px + var(--safe))}
+ .is-end #press-title{font-size:min(5vw,20px);margin-top:.07em}
+ .is-end .press-caption{font-size:14px}
+ .opening-ticket{
+   display:grid;grid-template-columns:38% 1fr;grid-template-rows:auto auto auto auto;align-items:center;
+   column-gap:12px;row-gap:0;padding:13px 11% 9px
+ }
+ .opening-ticket h2{font-size:17px;margin:0;text-align:left;line-height:1.42;grid-column:2;grid-row:1}
+ .opening-ticket .print-meta{display:none}
+ .opening-ticket .clip-anchor{display:contents}
+ .opening-ticket .panorama-day{height:clamp(70px,23svh,105px);margin:0;grid-row:1/3;grid-column:1;align-self:center}
+ .opening-ticket p{grid-row:2;grid-column:2;font-size:13.5px;line-height:1.44}
+ .opening-ticket .ticket-play{margin:4px 0 0;min-height:45px;grid-column:1/-1;grid-row:3;padding-block:3px}
+ .opening-ticket .ticket-play .code svg{height:22px}
+ .opening-ticket .cinema{grid-column:1/-1;grid-row:4;justify-self:center}
+ .opening-ticket .tear-guide{display:block;grid-column:1/-1;grid-row:5;margin-top:4px;padding-top:0}
+ .paper-hint{min-height:32px;font-size:13px;gap:6px;flex-direction:row}
+ .paper-hint svg{width:22px;height:21px}
+ .opening-ticket .ticket-play .watch{font-size:13px}
+ .press-name{display:none}
+}
+@media(max-height:344px) and (min-width:420px){
+ .opening-ticket{padding-block:8px 4px}
+ .opening-ticket p{font-size:13px}
+ .opening-ticket .ticket-play{min-height:38px;padding:0}
+ .opening-ticket .ticket-play .code{gap:2px}
+ .opening-ticket .ticket-play .code small{font-size:11px}
+ .opening-ticket .tear-guide{margin-top:3px}
+ .opening-ticket .ticket-play .watch .sub{margin-top:1px}
+ .press-case{filter:none}
+}
+@media(min-width:380px) and (min-height:741px){
+ .opening-ticket .panorama-day{height:clamp(163px,min(48vw,24svh),232px)}
+ .opening-ticket .paper-hint{padding:3px 0 1px}
+}
+@media(min-width:361px) and (max-width:460px){
+ .testimony h2{font-size:min(4.5vw,20px)}
+}
+@media(min-width:380px) and (max-height:740px){
+ .opening-ticket p{font-size:16px}
+}
+@media(orientation:landscape) and (max-height:301px){
+ .sheet-film{--front:74px}
+ .opening-ticket .panorama-day{height:60px}
+ .opening-ticket .tear-guide{margin:3px 0 0;padding:0}
+ .cinema:not([hidden]){min-width:155px}
+ .movie-rail .clip-topic{font-size:11px}
+ .movie-rail{gap:1px}
+ .movie-rail button{font-size:11px}
+}
+/* 播完一段留在原先的段落，原片淡出白场上也有清楚的重播入口。 */
+.movie-paper .clip-retry{display:flex;position:absolute;left:50%;bottom:10%;transform:translateX(-50%);align-items:center;justify-content:center;gap:7px;min-width:114px;min-height:36px;padding:6px 14px;font-size:14px;font-weight:700;color:#fff7db;background:#123b3eec;box-shadow:0 0 0 1px #fff4cb87;border-radius:30px;white-space:nowrap}
+.movie-paper .clip-retry svg{display:block;fill:none;stroke:#ffd263;width:18px;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.cinema.finished .movie-paper:before{content:"";position:absolute;inset:0;pointer-events:none;background:#1c3e44a3}
+.cinema.finished .clip-retry{top:50%;bottom:auto;transform:translate(-50%,-50%)}
+.cinema:not(.finished) .picture-notice{padding-bottom:12%}
+.cinema:not(.finished) .clip-retry{bottom:6%;min-height:32px;font-size:13px}
+@media(max-height:480px){
+ .cinema:not(.finished) .picture-notice{font-size:12px;padding-bottom:18%}
+ .cinema:not(.finished) .clip-retry{padding:3px 8px;bottom:5%}
+}
 
 </style>
+<style>
+/* 阅读目录随时可用，正文原有的专题名与计数仍跟随滚动收起。 */
+.drawer-open{position:fixed;z-index:64;top:calc(14px + var(--safe));left:calc(50% - min(50%,240px) + 15px);display:flex;align-items:center;gap:5px;height:36px;padding:0 12px;font-size:13px;font-weight:750;line-height:1;border-radius:24px;background:#fffbee;color:#123a42;box-shadow:0 2px 10px #0f354727,inset 0 0 0 1px #d9bb793d}
+.drawer-open:before{content:"";position:absolute;inset:-4px 0}
+.drawer-open svg{width:15px;stroke-width:2.3}
+.drawer-open:active,.drawer-close:active{scale:.95}
+.topbar{padding-left:76px}
+body.docked .drawer-open{top:calc(var(--safe) + clamp(48px,7.25svh,70px) + 7px)}
+html.drawer-lock{overflow:hidden;overscroll-behavior:none}
+#chapterDrawer{--edge:max(13px,env(safe-area-inset-bottom));position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;overscroll-behavior:none;padding:0;border:0;color:#143540;background:none}
+#chapterDrawer::backdrop{background:transparent}
+.drawer-width{position:relative;margin:0 auto;max-width:480px;height:100%;overflow:hidden;background:rgba(255,254,246,.79);animation:drawer-light .23s ease-out}
+.drawer-panel{width:clamp(148px,37%,178px);height:100%;display:flex;flex-direction:column;position:relative;padding-top:var(--safe);background:#fffcf3;box-shadow:3px 0 18px #052b321a;animation:drawer-in .29s cubic-bezier(.19,.86,.22,1)}
+.drawer-panel svg{width:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+.drawer-tools,.drawer-links{flex:none;padding:7px 12px;background:#fff3cf}
+.drawer-tools{border-bottom:1px solid #ecdba5}
+.drawer-links{border-top:1px solid #ecdba5;padding-bottom:var(--edge);padding-top:3px}
+.drawer-tools>a,.drawer-links>a,.drawer-close{display:flex;align-items:center;justify-content:center;gap:7px;min-height:39px;border-radius:22px;font-weight:700;font-size:14px}
+.drawer-tools>a{justify-content:flex-start;padding-left:12px}
+.drawer-tools a[aria-disabled]{color:#877e6b;cursor:default;font-weight:500}
+.drawer-links .drawer-cover{margin-top:3px;background:#ffce39;border:1px solid #e4b12a;min-height:42px}
+.drawer-close{position:absolute;bottom:var(--edge);left:calc(100% + 10px);width:43px;height:43px;background:#123a42;color:#fff;box-shadow:0 3px 8px #0d434531}
+.drawer-close svg{width:23px}
+.drawer-list{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e6c784 transparent;padding-bottom:8px}
+.drawer-list section+section{border-top:1px dashed #dfd7bc;margin-top:7px}
+.drawer-list h2{display:flex;align-items:center;gap:6px;margin:0;padding:12px 6px 4px 11px;font-size:15px;color:#795012;line-height:1.5}
+.drawer-list h2:before{content:"";height:3px;width:12px;border-radius:4px;background:#e9af20}
+.drawer-list a{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:41px;padding:9px 11px 9px 18px;line-height:1.55;font-size:14px;text-wrap:pretty}
+.drawer-list a[aria-current]{font-weight:750;color:#015559;background:#e2f1e9;box-shadow:inset 4px 0 #08706c;padding-right:7px}
+.drawer-list a[aria-current]:after{content:"当前";flex:none;writing-mode:vertical-rl;letter-spacing:1px;font-size:11px;line-height:17px;background:#08655f;color:#fff;border-radius:5px;padding:4px 0 3px}
+.drawer-panel a[href]:active{background:#ffea9e}
+.drawer-panel a:focus-visible{outline-offset:-3px}
+@keyframes drawer-in{from{transform:translateX(calc(-100% - 58px))}}
+@keyframes drawer-light{from{background-color:transparent}}
+@media(max-height:640px){.drawer-tools{padding-block:2px}.drawer-list a{min-height:36px;padding-block:7px}.drawer-list h2{padding-top:8px}.drawer-links{--edge:max(8px,env(safe-area-inset-bottom))}}
+@media(max-height:440px){.drawer-tools>a,.drawer-links>a{min-height:34px}.drawer-tools,.drawer-links{padding-block:2px}.drawer-close{bottom:7px}}
+@media(max-width:360px){.topbar{padding-left:71px}.drawer-open{padding-inline:10px}}
+</style>
+<noscript><style>.press-stage{height:auto;overflow:visible}.paper-bay,.paper-clip,.paper-stock,.ribbon,.printer{position:relative;inset:auto;overflow:visible;clip-path:none;mask:none}.ribbon{display:block}.paper-hint,.press-keys,.paper-light,.ticket-play,.next-note{display:none}</style></noscript>
 </head>
 <body>
+<div class="pull-bed" aria-hidden="true"><div class="pull-note"><svg viewBox="0 0 24 13"><path d="M2 11 12 2 22 11"/></svg><b>继续下拉，返回上一篇</b><small></small></div></div>
     <button class="music-toggle is-muted" id="music-toggle" type="button" aria-label="开启背景音乐" aria-pressed="false" title="开启背景音乐">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
             <path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z"></path>
@@ -82,7 +507,7 @@ video{width:100%;height:100%;display:block;object-fit:contain}
             <path class="speaker-off" d="m16 9 5 6m0-6-5 6"></path>
         </svg>
     </button>
-    <audio id="background-music" src="../audio/BGM.mp3" loop preload="none"></audio><div class="h5-container sheet-film"><div class="bottom-gradient-bg" aria-hidden="true"></div><nav class="topbar"><a href="../index.html#menu" data-menu><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg> 点单</a><span>新经济形态</span><b class="chapter-count">04 / 10</b></nav>    <div class="reading-progress">
+    <audio id="background-music" src="../audio/BGM.mp3" loop preload="none"></audio><div class="h5-container sheet-film"><div class="bottom-gradient-bg" aria-hidden="true"></div><button type="button" class="drawer-open" aria-haspopup="dialog" aria-controls="chapterDrawer" aria-label="打开阅读目录" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>目录</button><nav class="topbar"><span>新经济形态</span><b class="chapter-count">04 / 08</b></nav>    <div class="reading-progress">
         <div
             class="reading-progress-track"
             id="reading-progress-track"
@@ -93,26 +518,203 @@ video{width:100%;height:100%;display:block;object-fit:contain}
             aria-valuenow="0"
         >
             <div class="reading-progress-fill" id="reading-progress-fill"></div>
-            <img class="reading-progress-thumb" id="reading-progress-thumb" src="../image/track-film.svg" alt="" draggable="false">
+            <img class="reading-progress-thumb" id="reading-progress-thumb" src="../image/ink/mark-film.webp" alt="" draggable="false">
         </div>
-    </div><main class="content-body"><section class="screen bleed"><header class="headline"><div>微观社会观察</div><h1>当配送服务进入校园</h1></header><nav class="swap" aria-label="校园报道版本"><a aria-current="page" href="film.html" data-go="3">看视频</a><a href="story.html" data-go="4">读文字</a></nav>            <h3 class="video-heading reveal-item">校园观察｜校园餐饮与配送服务</h3>
-            <div class="video-container-16-9 reveal-item">
-                <video poster="../image/15-ed551a72.webp" controls playsinline preload="none">
-                    <source src="../video/video_01.mp4" type="video/mp4">
-                    您的浏览器不支持视频播放。
-                </video>
-            </div>                <p class="editorial-copy">校园是观察平台服务进入具体生活场景的一个切口</p>
-                <p class="editorial-copy">传统堂食与线上点餐并存，食堂需要安排备餐与出餐，配送人员需要完成取餐与交付，学生则根据自己的需求选择就餐方式。</p>
-                <p class="editorial-copy">当校园出现专属配送队伍，变化便不再局限于点餐入口，也延伸到了订单如何流转、工作如何安排，以及不同群体如何适应这一服务模式。</p></section><a class="inline" data-go="4" href="story.html#talk-0">校园观察｜听听他们怎么看 →</a><nav class="pager"><a href="platform.html" data-step="-1"><small></small><strong></strong></a><a href="story.html" data-step="1"><small></small><strong></strong></a></nav></main><div hidden class="change-page" role="status"><i></i><strong></strong></div></div>
+    </div>
+<main class="paper-body" aria-labelledby="press-title">
+  <div class="press-stage">
+    <header class="printer">
+      <div class="press-case">
+        <img class="machine-art" src="../image/ink/campus-press.webp" alt="" fetchpriority="high" width="1440" height="480" draggable="false">
+        <div class="machine-face" aria-hidden="true"></div>
+        <div class="enamel">
+          <div class="press-name"><span class="press-caption">微观社会观察 · 校园采访</span><output class="meter" aria-live="off">01 / 06</output></div>
+          <h1 id="press-title">当配送服务进入校园</h1>
+        </div>
+        <nav class="pager" aria-label="继续阅读" inert>
+          <a href="route.html" data-step="1" draggable="false" tabindex="-1" aria-disabled="true"><span class="sr-only">点击进入下一篇</span><strong class="sr-only"></strong></a>
+        </nav>
+        <div class="press-keys" aria-label="小票走纸">
+          <button type="button" class="wind" aria-label="上一段" title="上一段"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 13 6-6 6 6"/></svg></button>
+          <button type="button" class="feed" aria-label="下一段" title="下一段"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg></button>
+        </div>
+        <i class="led" aria-hidden="true"></i>
+        <div class="platen" aria-hidden="true"></div>
+      </div>
+    </header>
+    <svg class="paper-stencil" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id="bent-slip" clipPathUnits="userSpaceOnUse">
+          <path d="M0 0H480V10000H0Z"/>
+        </clipPath>
+      </defs>
+    </svg>
+    <div class="paper-bay">
+      <div class="paper-clip">
+        <div class="paper-stock"><div class="ribbon">
+          <section class="ticket opening-ticket" data-part="1" aria-labelledby="lead-caption">
+            <div class="print-meta"><span>01　校园现场</span><i></i><span>片头</span></div>
+            <h2 id="lead-caption">窗口前，谁在等餐？</h2>
+            <figure class="panorama-day ink-illustration"><img src="../image/ink/pl-story-bg.webp" width="864" height="1380" alt="树荫下的校园食堂，黄色遮阳篷下是取餐窗口。" fetchpriority="high" draggable="false"></figure>
+            <p>午饭时间，在窗口等餐的除了端着餐盘的学生，还有要把饭送往宿舍的配送员。</p>
+            <div class="clip-anchor"><button type="button" class="ticket-play" data-file="WM001" data-original="../../H5/video/WM001.mp4" data-web="../video/WM001-web.mp4" data-stop="109.666667" data-name="片头 · 校园食堂" aria-label="播放片头 · 校园食堂，时长 01:50" aria-controls="slip-cinema" aria-expanded="false">
+              <span class="code" aria-hidden="true"><svg viewBox="0 0 90 19" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v19h-2zM3 0h1v19h-1zM6 0h1v19h-1zM11 0h3v19h-3zM15 0h1v19h-1zM19 0h2v19h-2zM22 0h1v19h-1zM24 0h3v19h-3zM28 0h2v19h-2zM33 0h1v19h-1zM36 0h3v19h-3zM40 0h2v19h-2zM44 0h1v19h-1zM47 0h3v19h-3zM51 0h2v19h-2zM55 0h1v19h-1zM58 0h3v19h-3zM63 0h2v19h-2zM66 0h1v19h-1zM70 0h1v19h-1zM72 0h2v19h-2zM77 0h2v19h-2zM82 0h3v19h-3zM86 0h1v19h-1zM88 0h2v19h-2z"/></svg><small><span>WM001</span><span>01:50</span></small></span>
+              <span class="watch" aria-hidden="true">
+                <svg class="pointer" viewBox="0 0 30 20"><path d="M27 4Q22 14 4 10M10 4Q5 8 2 10Q7 13 11 16"/></svg>
+                <span><span class="word">走进食堂</span><span class="sub">轻点条码看现场</span></span>
+                <svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg>
+              </span>
+            </button></div>
+            <div class="tear-guide">
+              <button class="paper-hint" type="button" aria-label="上划，抽出小票，或点击前往下一段">
+                <svg aria-hidden="true" viewBox="0 0 34 30"><path d="M6 25Q12 20 17 16L28 25"/><path d="M6 16Q12 11 17 7L28 16"/></svg>
+                <span>上划，抽出小票</span>
+              </button>
+            </div>
+          </section>
+          <section class="ticket interview" data-part="2" aria-label="校内外配送员的讲述">
+            <div class="print-meta"><span>02　配送员</span><i></i><span>计酬方式</span></div>
+            <div class="voice" id="person-2">
+              <figure class="portrait"><span class="ink-face"><img src="../image/ink/pl-voice-2.webp" width="420" height="420" alt="" decoding="async" draggable="false"></span><figcaption>配送员 B</figcaption></figure>
+              <div class="testimony"><h2>多送一单，怎么算钱？</h2><p>在校外送餐时，他按单量拿钱，挣得多些。在学校，他拿固定工资，多送一单也没有提成。</p></div>
+            </div>
+            <button type="button" class="ticket-play" data-file="WM002" data-original="../../H5/video/WM002.mp4" data-web="../video/WM002-web.mp4" data-stop="16.2" data-name="配送员 B · 计酬" aria-label="播放配送员 B · 计酬，时长 00:16" aria-controls="slip-cinema" aria-expanded="false">
+              <span class="code" aria-hidden="true"><svg viewBox="0 0 90 19" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v19h-2zM3 0h1v19h-1zM6 0h1v19h-1zM11 0h3v19h-3zM15 0h1v19h-1zM19 0h2v19h-2zM22 0h1v19h-1zM24 0h3v19h-3zM28 0h2v19h-2zM33 0h1v19h-1zM36 0h3v19h-3zM40 0h2v19h-2zM44 0h1v19h-1zM47 0h3v19h-3zM51 0h2v19h-2zM55 0h2v19h-2zM59 0h3v19h-3zM64 0h1v19h-1zM66 0h2v19h-2zM69 0h1v19h-1zM73 0h1v19h-1zM77 0h2v19h-2zM82 0h3v19h-3zM86 0h1v19h-1zM88 0h2v19h-2z"/></svg><small><span>WM002</span><span>00:16</span></small></span>
+              <span class="watch" aria-hidden="true">
+                <svg class="pointer" viewBox="0 0 30 20"><path d="M27 4Q22 14 4 10M10 4Q5 8 2 10Q7 13 11 16"/></svg>
+                <span><span class="word">听他算这笔账</span><span class="sub">轻点条码</span></span>
+                <svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg>
+              </span>
+            </button>
+            <aside id="person-1" class="fieldnote voice reverse" aria-label="配送员 A 采访文字摘录">
+              <figure class="portrait"><span class="ink-face"><img src="../image/ink/pl-voice-1.webp" width="420" height="420" alt="" decoding="async" draggable="false"></span><figcaption>配送员 A</figcaption></figure>
+              <div class="testimony"><h3>采访手记 <em>·</em> 文字摘录</h3><p>“如果他们出餐比较慢，我们比他们还着急。就要去催促。是我的话，可能也会要去帮下忙，打包之类的。”</p></div>
+            </aside>
+          </section>
+          <section class="ticket interview right" data-part="3" id="person-0" aria-label="食堂职工的讲述">
+            <div class="print-meta"><span>03　食堂窗口</span><i></i><span>午餐高峰</span></div>
+            <div class="voice reverse">
+              <figure class="portrait"><span class="ink-face"><img src="../image/ink/pl-voice-0.webp" width="420" height="420" alt="" decoding="async" draggable="false"></span><figcaption>食堂职工</figcaption></figure>
+              <div class="testimony"><h2>下课前，外卖单先到了</h2><p>“放学好忙嘛。”开通配送后，档口的生意好了。学生还没下课时，外卖单多些。等人都到了窗口，打包就有点顾不过来了。</p></div>
+            </div>
+            <button type="button" class="ticket-play" data-file="WM003" data-original="../../H5/video/WM003.mp4" data-web="../video/WM003-web.mp4" data-stop="49.066667" data-name="食堂职工 · 午餐高峰" aria-label="播放食堂职工 · 午餐高峰，时长 00:49" aria-controls="slip-cinema" aria-expanded="false">
+              <span class="code" aria-hidden="true"><svg viewBox="0 0 90 19" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v19h-2zM3 0h1v19h-1zM6 0h1v19h-1zM11 0h3v19h-3zM15 0h1v19h-1zM19 0h2v19h-2zM22 0h1v19h-1zM24 0h3v19h-3zM28 0h2v19h-2zM33 0h1v19h-1zM36 0h3v19h-3zM40 0h2v19h-2zM44 0h1v19h-1zM47 0h3v19h-3zM51 0h2v19h-2zM55 0h2v19h-2zM59 0h1v19h-1zM61 0h3v19h-3zM66 0h1v19h-1zM70 0h2v19h-2zM73 0h3v19h-3zM77 0h2v19h-2zM82 0h3v19h-3zM86 0h1v19h-1zM88 0h2v19h-2z"/></svg><small><span>WM003</span><span>00:49</span></small></span>
+              <span class="watch" aria-hidden="true">
+                <svg class="pointer" viewBox="0 0 30 20"><path d="M27 4Q22 14 4 10M10 4Q5 8 2 10Q7 13 11 16"/></svg>
+                <span><span class="word">听食堂职工说</span><span class="sub">轻点条码</span></span>
+                <svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg>
+              </span>
+            </button>
+          </section>
+          <section class="ticket interview" data-part="4" id="person-3" aria-label="学生 A 的讲述">
+            <div class="print-meta"><span>04　学生点餐</span><i></i><span>时间 · 价格</span></div>
+            <div class="voice">
+              <figure class="portrait"><span class="ink-face"><img src="../image/ink/pl-voice-3.webp" width="420" height="420" alt="" decoding="async" draggable="false"></span><figcaption>学生 A</figcaption></figure>
+              <div class="testimony"><h2>点好了，到点就能吃</h2><p>他觉得忙时提前点餐省事。可选什么，有时得想半天。算算价钱，他也可能下楼去吃。</p></div>
+            </div>
+            <button type="button" class="ticket-play" data-file="WM004" data-original="../../H5/video/WM004.mp4" data-web="../video/WM004-web.mp4" data-stop="38.133333" data-name="学生 A · 点餐" aria-label="播放学生 A · 点餐，时长 00:38" aria-controls="slip-cinema" aria-expanded="false">
+              <span class="code" aria-hidden="true"><svg viewBox="0 0 90 19" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v19h-2zM3 0h1v19h-1zM6 0h1v19h-1zM11 0h3v19h-3zM15 0h1v19h-1zM19 0h2v19h-2zM22 0h1v19h-1zM24 0h3v19h-3zM28 0h2v19h-2zM33 0h1v19h-1zM36 0h3v19h-3zM40 0h2v19h-2zM44 0h1v19h-1zM47 0h3v19h-3zM51 0h2v19h-2zM55 0h2v19h-2zM59 0h1v19h-1zM62 0h3v19h-3zM66 0h2v19h-2zM69 0h1v19h-1zM73 0h3v19h-3zM77 0h2v19h-2zM82 0h3v19h-3zM86 0h1v19h-1zM88 0h2v19h-2z"/></svg><small><span>WM004</span><span>00:38</span></small></span>
+              <span class="watch" aria-hidden="true">
+                <svg class="pointer" viewBox="0 0 30 20"><path d="M27 4Q22 14 4 10M10 4Q5 8 2 10Q7 13 11 16"/></svg>
+                <span><span class="word">看他怎么选</span><span class="sub">轻点条码</span></span>
+                <svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg>
+              </span>
+            </button>
+          </section>
+          <section class="ticket interview right" data-part="5" id="person-4" aria-label="学生 B 的讲述">
+            <div class="print-meta"><span>05　学生点餐</span><i></i><span>餐品来源</span></div>
+            <div class="voice reverse">
+              <figure class="portrait"><span class="ink-face"><img src="../image/ink/pl-voice-4.webp" width="420" height="420" alt="" decoding="async" draggable="false"></span><figcaption>学生 B</figcaption></figure>
+              <div class="testimony"><h2>她在意饭从哪儿来</h2><p>她说，校园送的饭菜是学校食堂做的。跟校外的外卖比，这一点让她更放心。</p></div>
+            </div>
+            <button type="button" class="ticket-play" data-file="WM005" data-original="../../H5/video/WM005.mp4" data-web="../video/WM005-web.mp4" data-stop="25.1" data-name="学生 B · 餐品来源" aria-label="播放学生 B · 餐品来源，时长 00:25" aria-controls="slip-cinema" aria-expanded="false">
+              <span class="code" aria-hidden="true"><svg viewBox="0 0 90 19" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v19h-2zM3 0h1v19h-1zM6 0h1v19h-1zM11 0h3v19h-3zM15 0h1v19h-1zM19 0h2v19h-2zM22 0h1v19h-1zM24 0h3v19h-3zM28 0h2v19h-2zM33 0h1v19h-1zM36 0h3v19h-3zM40 0h2v19h-2zM44 0h1v19h-1zM47 0h3v19h-3zM51 0h2v19h-2zM55 0h2v19h-2zM58 0h3v19h-3zM63 0h1v19h-1zM66 0h3v19h-3zM70 0h1v19h-1zM72 0h2v19h-2zM77 0h2v19h-2zM82 0h3v19h-3zM86 0h1v19h-1zM88 0h2v19h-2z"/></svg><small><span>WM005</span><span>00:25</span></small></span>
+              <span class="watch" aria-hidden="true">
+                <svg class="pointer" viewBox="0 0 30 20"><path d="M27 4Q22 14 4 10M10 4Q5 8 2 10Q7 13 11 16"/></svg>
+                <span><span class="word">听她说说理由</span><span class="sub">轻点条码</span></span>
+                <svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg>
+              </span>
+            </button>
+          </section>
+          <section class="ticket closing-ticket" data-part="6" aria-labelledby="end-caption">
+            <div class="print-meta"><span>06　从食堂到宿舍</span><i></i><span>片尾</span></div>
+            <h2 id="end-caption">午饭送到了</h2>
+            <p>学生少跑了一趟食堂。替他们走这段路的配送员，要在窗口等餐，核对单号，再把饭送到约定的地方。</p>
+            <figure class="panorama-dusk ink-illustration"><img src="../image/ink/pl-film-header.webp" width="1260" height="420" alt="傍晚，校园食堂亮起灯。" decoding="async" draggable="false"></figure>
+            <div class="clip-anchor"><button type="button" class="ticket-play" data-file="WM006" data-original="../../H5/video/WM006.mp4" data-web="../video/WM006-web.mp4" data-stop="20" data-name="片尾 · 校园送餐" aria-label="播放片尾 · 校园送餐，时长 00:20" aria-controls="slip-cinema" aria-expanded="false">
+              <span class="code" aria-hidden="true"><svg viewBox="0 0 90 19" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v19h-2zM3 0h1v19h-1zM6 0h1v19h-1zM11 0h3v19h-3zM15 0h1v19h-1zM19 0h2v19h-2zM22 0h1v19h-1zM24 0h3v19h-3zM28 0h2v19h-2zM33 0h1v19h-1zM36 0h3v19h-3zM40 0h2v19h-2zM44 0h1v19h-1zM47 0h3v19h-3zM51 0h2v19h-2zM55 0h2v19h-2zM59 0h3v19h-3zM63 0h1v19h-1zM66 0h3v19h-3zM72 0h2v19h-2zM75 0h1v19h-1zM77 0h2v19h-2zM82 0h3v19h-3zM86 0h1v19h-1zM88 0h2v19h-2z"/></svg><small><span>WM006</span><span>00:20</span></small></span>
+              <span class="watch" aria-hidden="true">
+                <svg class="pointer" viewBox="0 0 30 20"><path d="M27 4Q22 14 4 10M10 4Q5 8 2 10Q7 13 11 16"/></svg>
+                <span><span class="word">看报道结尾</span><span class="sub">轻点条码</span></span>
+                <svg class="watch-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path fill="#fff9e5" d="M9 6.8L17.3 12 9 17.2Z"/></svg>
+              </span>
+            </button></div>
+            <div class="imprint" aria-label="校园采访结束"><span>订单之外</span><i></i>校园采访 · 完</div>
+            <div class="next-note"><span>轻点下方出票机，继续阅读</span><small></small></div>
+          </section>
+        </div></div>
+        <div class="paper-light" aria-hidden="true"></div>
+        <div class="inking" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+  <div class="feed-length" aria-hidden="true"></div>
+  <section id="slip-cinema" class="cinema" aria-label="校园采访视频" hidden>
+    <div class="movie-paper">
+      <video id="field-video" preload="none" controls playsinline webkit-playsinline x5-playsinline controlslist="nodownload" aria-label="校园采访视频"></video>
+      <div class="picture-notice" role="status" hidden>正在印出画面…</div>
+      <button type="button" class="clip-retry" hidden><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 7A8 8 0 1 1 3 13M4 2V8H10"/></svg><span>再看一遍</span></button>
+    </div>
+    <div class="movie-tools" role="group" aria-label="播放控制">
+      <button class="movie-toggle" type="button" aria-label="播放"><svg aria-hidden="true" viewBox="0 0 20 20"><path class="to-play" d="M4 2 18 10 4 18Z"/><path class="to-pause" d="M3 3H8V17H3ZM12 3H17V17H12Z"/></svg></button>
+      <span class="movie-position">00:00</span>
+      <input class="movie-seek" type="range" aria-label="视频播放进度" min="0" max="100" value="0" step="0.05">
+      <span class="movie-duration"></span>
+      <button class="movie-full" type="button" aria-label="全屏播放"><svg viewBox="0 0 22 22" aria-hidden="true"><path class="to-full" d="M3 9V3H9M13 3H19V9M19 13V19H13M9 19H3V13"/><path class="to-small" d="M9 3V9H3M19 9H13V3M13 19V13H19M3 13H9V19"/></svg></button>
+    </div>
+    <div class="movie-rail">
+      <span class="clip-topic"></span>
+      <button type="button" class="clip-close">收起画面 <svg aria-hidden="true" viewBox="0 0 14 10"><path d="m1 8 6-6 6 6"/></svg></button>
+    </div>
+  </section>
+</main>
+</div>
+<dialog id="chapterDrawer" aria-label="阅读目录">
+  <div class="drawer-width">
+    <div class="drawer-panel">
+      <div class="drawer-tools">
+        <a class="drawer-topic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 6-6 6 6 6M19 6l-6 6 6 6"/></svg>上一专题</a>
+        <a class="drawer-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>上一篇</a>
+      </div>
+      <nav class="drawer-list" aria-label="全部专题"></nav>
+      <div class="drawer-links">
+        <a class="drawer-home" data-menu href="../index.html#menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></svg>点单目录</a>
+        <a class="drawer-cover" href="../index.html">返回标题</a>
+      </div>
+      <button type="button" class="drawer-close" aria-label="收起侧边栏" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10c7 0 8 9 .4 9h-2"/></svg>
+      </button>
+    </div>
+  </div>
+</dialog>
 <script>
 
-const page=3, files=["city","data","platform","film","story","route","ride","rider","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮与配送服务","校园餐饮数字化与劳动生态","换你来送这一单","跑完最后一单","订单没有记下的事","你看见了什么？"];
+const page=3, files=["city","data","platform","film","route","ride","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮数字化与劳动生态","换你来送这一单","订单没有记下的事","你看见了什么？"];
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const params=new URLSearchParams(page<0?location.hash.split('?')[1]||'':location.search)
-const picks=[...new Set((params.get('list')||'').split('-').filter(x=>/^\d+$/.test(x)&&Number(x)<files.length).map(Number))]
-const url=(n,custom=false)=>(page<0?'html/':'')+files[n]+'.html'+(picks.length?'?list='+picks.join('-')+(custom?'&play=1':''):'')
-const menuUrl=n=>(page<0?'':'../')+'index.html#menu?at='+n+(picks.length?'&list='+picks.join('-'):'')
+// 链接沿用旧编号。原采访小票（4）并入校园报道（3），已撤下的 7 不进读单。
+const storyIds=[0,1,2,3,5,6,8,9]
+function toPage(value){
+  if(!/^\d+$/.test(value))return -1
+  const id=Number(value)
+  return storyIds.indexOf(id===4?3:id)
+}
+const picks=[...new Set((params.get('list')||'').split('-').map(toPage).filter(x=>x>=0))]
+const playList=params.has('play')&&picks.includes(page)
+const listKey=()=>picks.map(i=>storyIds[i]).join('-')
+const url=(n,custom=false)=>(page<0?'html/':'')+files[n]+'.html'+(picks.length?'?list='+listKey()+(custom?'&play=1':''):'')
+const menuUrl=n=>(page<0?'':'../')+'index.html#menu?at='+(storyIds[n]??0)+(picks.length?'&list='+listKey():'')
 const audio=$('audio'), sound=all('.music-toggle,.menu-sound')
 function updateMusic(){
   for(const b of sound){
@@ -137,18 +739,254 @@ addEventListener('pagehide',()=>{
   audio.pause()
 })
 if(page>=0){
-  const queue=params.has('play')&&picks.includes(page)?picks:files.map((_,i)=>i)
+  const queue=playList?picks:files.map((_,i)=>i)
   const at=queue.indexOf(page)
   const home=menuUrl(page)
   for(const a of all('[data-menu]'))a.href=home
-  for(const a of all('[data-go]'))a.href=url(Number(a.dataset.go),params.has('play')&&picks.includes(Number(a.dataset.go)))
-  for(const a of all('[data-step]')){
-    const n=queue[at+Number(a.dataset.step)]
-    a.href=n===undefined?home:url(n,params.has('play'))
-    a.querySelector('strong').textContent=n===undefined?'点单目录':titles[n]
-    a.querySelector('small').textContent=n===undefined?'回到':(Number(a.dataset.step)>0?'下一篇':'上一篇')
+  for(const a of all('[data-go]'))a.href=url(Number(a.dataset.go),playList&&picks.includes(Number(a.dataset.go)))
+  {
+    const root=document.documentElement,sheet=$('.h5-container'),link=$('.pager a[data-step="1"]')
+    const bed=$('.pull-bed'),note=bed.querySelector('b'),prev=queue[at-1],next=queue[at+1]
+    const back=prev===undefined?'回到目录':'返回上一篇'
+    const forward=next===undefined?'回到目录':'阅读下一篇'
+    const destination=next===undefined?'点单目录':titles[next]
+    link.href=next===undefined?home:url(next,playList)
+    link.querySelector('strong').textContent=destination
+    const endLabel=next===undefined?'点击回到点单目录':'点击进入下一篇'
+    link.querySelector('span').textContent=endLabel
+    link.setAttribute('aria-label','点击出票机，'+forward+(next===undefined?'':'，'+destination))
+    $('.next-note span').textContent=next===undefined?'轻点下方出票机，回到点单目录':'轻点下方出票机，继续阅读'
+    $('.next-note small').textContent=next===undefined?'':'下一篇 · '+destination
+    bed.querySelector('small').textContent=prev===undefined?'点单目录':titles[prev]
+    const ignore='a,button,[role=button],input,textarea,select,label,video,audio,[contenteditable],.pager,.paper-bay,.printer,.voice-person,.voice-actions,.occupation-explorer,.board,.grab,.bag-picks,.ride-actions,.ride-guide,.summary-slip,.ride-bill,.credit-pan,dialog,.change-page'
+    const blocked=()=>document.fullscreenElement||window.visualViewport?.scale>1.01||$('#chapterDrawer[open]')
+    const canPull=el=>scrollY<=.5&&sheet.contains(el)&&!el.closest(ignore)
+    const limit=()=>Math.max(94,Math.min(128,innerHeight*.145))
+    let drag,rolling,locked=false,cancelTimer,wheelTimer,exitTimer,recoverTimer
+    let lastWheel=-Infinity,preventTap=0
+    function restore(){
+      clearTimeout(cancelTimer)
+      root.classList.remove('pulling','pull-cancel')
+      root.style.removeProperty('--lift')
+      root.style.removeProperty('--reveal')
+      bed.classList.remove('ready')
+    }
+    function rebound(){
+      if(!root.classList.contains('pulling'))return
+      if(motion.matches){restore();return}
+      root.classList.add('pull-cancel')
+      root.style.setProperty('--lift','0px')
+      root.style.setProperty('--reveal','0')
+      clearTimeout(cancelTimer)
+      cancelTimer=setTimeout(restore,270)
+    }
+    function pull(distance,wheel=false){
+      const goal=limit(),ready=distance>=goal,fraction=Math.min(distance/goal,1)
+      const y=ready?goal*.75+Math.min(44,Math.sqrt(distance-goal)*3.8):distance*(.86-.11*fraction)
+      root.classList.add('pulling')
+      root.style.setProperty('--lift',y.toFixed(2)+'px')
+      root.style.setProperty('--reveal',Math.min(1,fraction*1.65))
+      bed.classList.toggle('ready',ready)
+      const hint=wheel?(ready?'停止滚动，':'继续向上滚动，'):(ready?'松开，':'继续下拉，')
+      if(note.textContent!==hint+back)note.textContent=hint+back
+      return ready
+    }
+    function interrupt(){
+      drag=rolling=null
+      clearTimeout(wheelTimer)
+      if(!locked)rebound()
+    }
+    function reset(){
+      clearTimeout(exitTimer)
+      clearTimeout(recoverTimer)
+      locked=false
+      preventTap=0
+      lastWheel=-Infinity
+      interrupt()
+      restore()
+      root.classList.remove('turning','turn-exit')
+      root.style.removeProperty('--turn-base')
+    }
+    function turn(dir){
+      if(locked||root.dataset.turn||blocked())return
+      locked=true
+      clearTimeout(wheelTimer)
+      clearTimeout(cancelTimer)
+      drag=rolling=null
+      const to=dir==='next'?link.href:new URL(prev===undefined?home:url(prev,playList),location.href).href
+      root.classList.add('turning')
+      recoverTimer=setTimeout(reset,9000)
+      if(motion.matches){location.assign(to);return}
+      let local=!('onpagereveal' in window&&'onpageswap' in window)
+      try{sessionStorage.setItem('order:page-turn',JSON.stringify({to,dir,at:Date.now()}))}catch{local=true}
+      if(!local){
+        // 等待当前触摸序列结束再切换文档，连点期间保持锁定。
+        exitTimer=setTimeout(()=>location.assign(to),85)
+        return
+      }
+      // 不支持跨文档过渡时，分两段完成离开和入场。
+      root.style.setProperty('--turn-base',scrollY+'px')
+      root.classList.add('turn-exit')
+      const offset=dir==='next'?'-19vh':'19vh'
+      for(const el of [sheet,$('.music-toggle')]){
+        el?.animate?.([{translate:'0 '+(el===sheet?'0px':'var(--lift,0px)'),opacity:1},{translate:'0 '+offset,opacity:.25}],{duration:170,easing:'ease-in',fill:'forwards',id:'turn-away'})
+      }
+      exitTimer=setTimeout(()=>location.assign(to),165)
+    }
+    function onReset(){
+      for(const a of document.getAnimations?.()||[])if(a.id==='turn-away')a.cancel()
+      reset()
+    }
+    addEventListener('pagehide',onReset)
+    addEventListener('pageshow',event=>{if(event.persisted)onReset()})
+    addEventListener('blur',interrupt)
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()})
+
+    // 整次手势只在按下时判定起点。正文滚动到边界也不会接管正在进行的手势。
+    sheet.addEventListener('touchstart',e=>{
+      if(locked||root.dataset.turn)return
+      if(drag||rolling)interrupt()
+      if(e.touches.length!==1||blocked())return
+      if(!canPull(e.target))return
+      restore()
+      const p=e.touches[0]
+      drag={x:p.clientX,y:p.clientY,id:p.identifier,moving:false}
+    },{passive:true})
+    function measure(p){
+      const dx=Math.abs(p.clientX-drag.x),dy=p.clientY-drag.y
+      if(!drag.moving&&Math.max(dx,Math.abs(dy))<6)return 0
+      if(dx>Math.abs(dy)*.85||dy<=0||scrollY>.5||blocked()){interrupt();return 0}
+      drag.moving=true
+      return dy
+    }
+    sheet.addEventListener('touchmove',e=>{
+      if(!drag)return
+      if(e.touches.length!==1||!e.cancelable){interrupt();return}
+      const d=measure(e.touches[0])
+      if(!d)return
+      e.preventDefault()
+      pull(d)
+    },{passive:false})
+    sheet.addEventListener('touchend',e=>{
+      if(!drag)return
+      const p=e.changedTouches[0]
+      if(!p||p.identifier!==drag.id||e.touches.length){interrupt();return}
+      const d=measure(p)
+      if(!d){interrupt();return}
+      if(e.cancelable)e.preventDefault()
+      if(d>=limit())turn('prev')
+      else interrupt()
+    },{passive:false})
+    sheet.addEventListener('touchcancel',interrupt,{passive:true})
+    // 机身只接受轻点。翻到末尾的惯性、拖拽和滚轮都不能切换报道。
+    let startPoint
+    link.addEventListener('pointerdown',e=>{
+      startPoint=[e.clientX,e.clientY]
+      preventTap=0
+    })
+    link.addEventListener('pointermove',e=>{
+      if(startPoint&&Math.hypot(e.clientX-startPoint[0],e.clientY-startPoint[1])>8){
+        startPoint=null
+        preventTap=Infinity
+      }
+    })
+    link.addEventListener('pointercancel',()=>{startPoint=null;preventTap=Infinity})
+    link.addEventListener('click',e=>{
+      startPoint=null
+      if(link.getAttribute('aria-disabled')==='true'||document.documentElement.scrollHeight-innerHeight-scrollY>2){e.preventDefault();return}
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+      e.preventDefault()
+      if(e.detail&&performance.now()<preventTap)return
+      turn('next')
+    })
+    // 滚轮连续事件视作同一次操作。进入提示区或碰到页首时，必须先停下再滚动。
+    document.addEventListener('wheel',e=>{
+      const now=performance.now(),fresh=now-lastWheel>310
+      lastWheel=now
+      if(locked||drag||root.dataset.turn)return
+      if(e.ctrlKey||e.altKey||e.shiftKey||!e.deltaY||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||blocked()){if(rolling)interrupt();return}
+      if(fresh&&!rolling){
+        if(e.deltaY>0||!canPull(e.target))return
+        restore()
+        rolling={distance:0,ready:false}
+      }
+      if(!rolling)return
+      // 拉动后正文会离开鼠标位置，后续事件仍属于同一次返回操作。
+      if(e.deltaY>0||scrollY>.5){interrupt();return}
+      if(e.cancelable)e.preventDefault()
+      const pixels=Math.abs(e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
+      rolling.distance+=Math.min(pixels,limit()*.62)
+      rolling.ready=pull(rolling.distance,true)
+      clearTimeout(wheelTimer)
+      wheelTimer=setTimeout(()=>{
+        if(rolling?.ready&&!blocked())turn('prev')
+        else interrupt()
+      },310)
+    },{passive:false})
   }
-  if(params.has('play'))$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
+// 迷你目录始终按专题排列；上一篇与页尾的下一篇沿用读单顺序。
+  const opener=$('.drawer-open'),drawer=$('#chapterDrawer'),panel=$('.drawer-panel')
+  const list=$('.drawer-list')
+  const topics=[['新就业形态',0],['新经济形态',2],['配送模拟',5],['群体观察',6]]
+  const jump=n=>url(n,playList&&picks.includes(n))
+  function connect(el,n){
+    if(n===undefined){el.setAttribute('aria-disabled','true');return}
+    el.href=jump(n)
+    el.setAttribute('aria-label',el.textContent+'，'+titles[n])
+  }
+  const group=topics.filter(([,first])=>first<=page).length-1
+  connect($('.drawer-topic'),topics[group-1]?.[1])
+  connect($('.drawer-prev'),queue[at-1])
+  topics.forEach(([name,first],index)=>{
+    const section=document.createElement('section')
+    const h=document.createElement('h2')
+    h.textContent=name
+    section.append(h)
+    const end=topics[index+1]?.[1]??files.length
+    for(let i=first;i<end;i++){
+      const a=document.createElement('a')
+      a.textContent=titles[i]
+      a.href=jump(i)
+      if(i===page){
+        a.setAttribute('aria-current','page')
+        a.onclick=e=>{e.preventDefault();dismiss()}
+      }
+      section.append(a)
+    }
+    list.append(section)
+  })
+  let allowOutsideAt=0,press=null
+  opener.onclick=()=>{
+    if(drawer.open)return
+    press=null
+    allowOutsideAt=performance.now()+650
+    document.documentElement.classList.add('drawer-lock')
+    opener.setAttribute('aria-expanded','true')
+    drawer.showModal()
+    const current=list.querySelector('[aria-current]')
+    list.scrollTop+=current.getBoundingClientRect().top-list.getBoundingClientRect().top
+      -(list.clientHeight-current.offsetHeight)/2
+  }
+  function dismiss(){
+    if(!drawer.open)return
+    drawer.close()
+    document.documentElement.classList.remove('drawer-lock')
+    opener.setAttribute('aria-expanded','false')
+    press=null
+  }
+  $('.drawer-close').onclick=dismiss
+  drawer.oncancel=e=>{e.preventDefault();dismiss()}
+  // 每次展开重新计时。按下和松开都要在空白处，滑动目录不触发关闭。
+  drawer.onpointerdown=e=>{
+    press=!panel.contains(e.target)&&performance.now()>=allowOutsideAt?{x:e.clientX,y:e.clientY}:null
+  }
+  drawer.onpointercancel=()=>{press=null}
+  drawer.addEventListener('click',e=>{
+    if(panel.contains(e.target)||performance.now()<allowOutsideAt)return
+    if(e.detail===0||(press&&Math.hypot(press.x-e.clientX,press.y-e.clientY)<12))dismiss()
+  })
+  window.addEventListener('pagehide',dismiss)
+  if(playList)$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
 }
 ;
 
@@ -188,7 +1026,7 @@ const mediaQueue=(()=>{
    },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
    io.observe(el)
  }
- const first={city:'dri-d6eb8d12.webp',platform:'kiosk.webp',film:'15-ed551a72.webp',story:'10-79ca780a.webp',ride:'ready.webp',rider:'rest.webp'}
+ const first={city:'ink/ct-first.webp',data:'ink/ct-gold.webp',platform:'ink/pl-desk.webp',film:'ink/pl-story-bg.webp',ride:'ink/rd-01-campus.webp',route:'ink/cx-road.webp',after:'ink/ev-bridge.webp',observation:'ink/ev-reed.webp'}
  function hint(link){
    if(limited||!link)return
    const name=link.pathname.split('/').pop().split('.')[0]
@@ -196,8 +1034,11 @@ const mediaQueue=(()=>{
  }
  if(page>=0){
    const next=$('.pager a[data-step="1"]')
-   if(next&&!limited)near($('.pager'),()=>hint(next),.55)
-   all('.swap a:not([aria-current])').forEach(a=>a.addEventListener('pointerdown',()=>hint(a),{once:true}))
+   if(next&&!limited){
+     next.addEventListener('pointerdown',()=>hint(next),{once:true,passive:true})
+     next.addEventListener('focus',()=>hint(next),{once:true})
+   }
+   // 视频只在按下对应条码时载入。
  }else{
    const menu=$('.opening-menu')
    function warmMenu(){
@@ -228,9 +1069,7 @@ const timelines=[]
 function paint(){
  raf=0
  const vh=innerHeight,y=Math.max(0,scrollY),p=clamp(y/Math.max(1,document.documentElement.scrollHeight-vh))
- if(y<46||y-lastY<-4){document.body.classList.remove('quiet');lastY=y}
- else if(y>100&&y-lastY>6){document.body.classList.add('quiet');lastY=y}
- else if(y<=100)lastY=y
+ // 顶部导航与底部出票机固定，只有小票随阅读移动。
  const frames=timelines.map(t=>[t,t.el.getBoundingClientRect()])
  thumb.style.transform='translateX('+p*track.clientWidth+'px)'
  fill.style.transform='scaleX('+p+')'
@@ -253,7 +1092,7 @@ addEventListener('scroll',queuePaint,{passive:true})
 addEventListener('resize',queuePaint)
 addEventListener('pageshow',queuePaint)
 addEventListener('load',queuePaint)
-document.addEventListener('focusin',()=>{document.body.classList.remove('quiet');lastY=scrollY})
+document.addEventListener('focusin',e=>{if(!e.target.closest('#chapterDrawer,.drawer-open')){document.body.classList.remove('quiet');lastY=scrollY}})
 if('ResizeObserver'in window)new ResizeObserver(queuePaint).observe(document.body)
 motion.addEventListener?.('change',queuePaint)
 all('.cue').forEach(button=>button.addEventListener('click',()=>{
@@ -268,28 +1107,669 @@ paint()
 
 ;
 
+;
+// 票头从底部的纸口向上送出，随后纸面随页面滚动，反向滑动可以回看。
 ;(()=>{
- const cover=$('.change-page'),extra=$('.inline')
- if(extra)extra.href+='#talk-0'
- let timer=0
- function reset(){clearTimeout(timer);timer=0;cover.hidden=true}
- addEventListener('pageshow',reset)
- addEventListener('pagehide',reset)
- for(const a of all('.swap a,.inline')){
-  a.addEventListener('click',e=>{
-   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return
-   e.preventDefault()
-   if(timer||a.hasAttribute('aria-current'))return
-   const dest=a.href
-   cover.querySelector('strong').textContent=a.dataset.go==='3'?'看视频':'读文字'
-   cover.hidden=false
-   document.querySelector('video')?.pause()
-   if(/^https?:$/.test(location.protocol)){
-    const link=document.createElement('link');link.rel='prefetch';link.href=dest;document.head.append(link)
-   }
-   timer=setTimeout(()=>location.assign(dest),500)
-  })
+ const reader=$('.paper-body'),stage=$('.press-stage'),bay=$('.paper-bay'),ribbon=$('.ribbon')
+ const pager=reader.querySelector('.pager'),stock=$('.paper-stock'),edge=$('#bent-slip path')
+ const turnLink=pager.querySelector('a'),caption=$('.press-caption'),endNote=$('.next-note')
+ const labels=all('.ticket'),keys=all('.ticket-play'),meter=$('.meter')
+ const prev=$('.wind'),next=$('.feed'),hint=$('.paper-hint')
+ const frame=$('#slip-cinema'),screen=$('#field-video'),status=$('.picture-notice'),again=$('.clip-retry')
+ const playToggle=$('.movie-toggle'),seek=$('.movie-seek'),full=$('.movie-full'),elapsed=$('.movie-position'),total=$('.movie-duration')
+ const qnum=n=>String(n).padStart(2,'0')
+ const state={gate:0,height:0,length:0,sheet:0,positions:[],index:-1,ended:null}
+ // 留一小段纸压在出纸口后方，滚到尽头或旋转屏幕时也不会露出缝隙。
+ const underlap=3
+ ribbon.style.setProperty('--underlap',underlap+'px')
+ let slide=0,move=0,ledTimer=0,grip=null,ignoreClick=0,shown=-1,measured=false
+ let active=null,loading=0,recovering=false,ready=false,restoreMusic=false
+ let scrolling=0,requestedY=0,panel=null
+ let queued=0,intro=null
+ // gpth5 的文件模式和并排站点使用 H5 原片。迁到 H5 或仓库根目录后只用同站相对地址。
+ const sibling=/\/gpth5\/html\/[^/]+$/i.test(location.pathname)
+ function original(entry){
+   return sibling?entry.button.dataset.original:'../video/'+entry.code+'.mp4'
  }
+ const canPlayPCM=!!(screen.canPlayType('audio/mp4; codecs="ipcm"')||screen.canPlayType('video/mp4; codecs="hvc1, ipcm"'))
+ function canUseOriginal(code){
+   const level=code==='WM001'?'93':'120'
+   return canPlayPCM&&!!(screen.canPlayType('video/mp4; codecs="hvc1.1.6.L'+level+'.B0"')||screen.canPlayType('video/mp4; codecs="hvc1"'))
+ }
+ const relative=el=>el.getBoundingClientRect().top-ribbon.getBoundingClientRect().top
+ const bound=()=>Math.max(0,document.documentElement.scrollHeight-innerHeight)
+ const current=()=>Math.max(0,scrollY)
+ const isModal=()=>!!$('#chapterDrawer[open]')||!!document.fullscreenElement
+ function busy(){
+   if(!stage.classList.contains('printing'))stage.classList.add('printing')
+   clearTimeout(ledTimer)
+   ledTimer=setTimeout(()=>stage.classList.remove('printing'),165)
+ }
+ // 以纸张自身为坐标绘制两道连续的缓弯。延长纸面时，原有轮廓不随高度拉伸。
+ function shape(width,height){
+   const half=Math.round(width*.94),n=Math.ceil((height+innerHeight)/half)+1
+   const bin=width+'-'+n
+   if(edge.dataset.bin===bin)return
+   edge.dataset.bin=bin
+   const a=width*.062,b=width*.938,dx=width*.019
+   let d='M'+a+' 0'
+   for(let i=0;i<n;i++){
+     const x=a+(i%2?-dx:dx)
+     d+=' C'+x+' '+(i+.31)*half+' '+x+' '+(i+.69)*half+' '+a+' '+(i+1)*half
+   }
+   d+=' H'+b
+   for(let i=n-1;i>=0;i--){
+     const x=b+(i%2?-dx:dx)
+     d+=' C'+x+' '+(i+.69)*half+' '+x+' '+(i+.31)*half+' '+b+' '+i*half
+   }
+   edge.setAttribute('d',d+'Z')
+ }
+ function paintStrip(y){
+   const at=(intro?(1-intro.progress)*state.height:0)-clamp(y,0,state.length)
+   const here=y<=2,done=y>=state.length-2&&state.length>0
+   const ended=done&&!intro&&!panel
+   const changed=ended!==state.ended
+   if(changed){
+     state.ended=ended
+     stage.classList.toggle('is-end',ended)
+     pager.toggleAttribute('inert',!ended)
+     turnLink.tabIndex=ended?0:-1
+     turnLink.setAttribute('aria-disabled',String(!ended))
+     endNote.setAttribute('aria-hidden',String(!ended))
+   }
+   if(prev.getAttribute('aria-disabled')!==String(here))prev.setAttribute('aria-disabled',String(here))
+   if(next.getAttribute('aria-disabled')!==String(done))next.setAttribute('aria-disabled',String(done))
+   if(at===shown&&measured&&!changed)return
+   shown=at
+   stock.style.transform='translate3d(0,'+at+'px,0)'
+   stage.style.setProperty('--roll',(Math.round(at)%6)+'px')
+   let index=0
+   // 段号跟随主要阅读区域。首次打印的进度不参与片序计算。
+   for(let i=1;i<labels.length;i++){
+     const part=state.positions[i]
+     if(part.top+at<=Math.min(290,state.height*.445,state.positions[i-1].size*.87)||done)index=i
+   }
+   if(index!==state.index||changed){
+     state.index=index
+     meter.textContent=qnum(index+1)+' / '+qnum(labels.length)
+     caption.textContent=ended?turnLink.querySelector('span').textContent:index===0?'微观社会观察 · 校园采访':keys[index].dataset.name
+   }
+   if(ready&&!motion.matches)busy()
+ }
+ function updateLength(){
+   state.sheet=ribbon.getBoundingClientRect().height
+   const travel=Math.max(0,state.sheet-state.height-underlap)
+   reader.style.setProperty('--travel',travel+'px')
+   state.length=bound()
+ }
+ function measure(){
+   const rect=bay.getBoundingClientRect()
+   state.height=rect.height
+   state.gate=rect.top-stage.getBoundingClientRect().top
+   updateLength()
+   shape(ribbon.clientWidth,state.sheet)
+   state.positions=labels.map(el=>{
+     const css=getComputedStyle(el)
+     return {top:el.offsetTop,size:el.offsetHeight,
+       lead:Math.max(0,parseFloat(css.paddingTop)-3),trail:Math.max(0,parseFloat(css.paddingBottom)-2)}
+   })
+   shown=NaN
+   measured=true
+ }
+ function put(y){
+   const dest=clamp(y,0,state.length)
+   window.scrollTo({top:dest,left:0,behavior:'instant'})
+   paintStrip(dest)
+ }
+ function stop(){
+   cancelAnimationFrame(scrolling);scrolling=0
+   cancelAnimationFrame(slide);slide=0
+   cancelAnimationFrame(move);move=0
+ }
+ function travel(to,ms=530){
+   stop()
+   const from=current(),distance=clamp(to,0,state.length)-from
+   if(Math.abs(distance)<2||motion.matches){put(from+distance);return}
+   const start=performance.now()
+   function tick(now){
+     const f=clamp((now-start)/ms)
+     put(from+distance*ease(f))
+     if(f<1)slide=requestAnimationFrame(tick)
+     else slide=0
+   }
+   slide=requestAnimationFrame(tick)
+ }
+ function handleScroll(){
+   if(current()>1)completeSoon()
+   paintStrip(current())
+ }
+ follow(stage,handleScroll)
+ function visit(i){
+   if(!measured||isModal())return
+   finishPanel()
+   if(active)screen.pause()
+   travel(state.positions[i].top)
+ }
+ function step(sign){
+   if(!measured||isModal())return
+   finishPanel()
+   const focusClip=active&&active.button.closest('.ticket')===labels[state.index]
+   const y=current(),marks=[0],threshold=clamp(state.height*.065,22,46)
+   for(let i=0;i<state.positions.length;i++){
+     const {top,size,lead,trail}=state.positions[i]
+     const target=Math.min(state.length,top)
+     if(target>marks[marks.length-1]+6)marks.push(target)
+     // 矮屏读完本段再换段，最后一个停靠点必须能看到条码和观看提示。
+     const bottom=i===labels.length-1?state.length:top+size-state.height
+     const gap=bottom-target
+     // 横屏只差一点点高度时让出两端的留白，条码和标题仍能在同一停靠点看全。
+     if(i>0&&i<labels.length-1&&gap>0&&gap<=lead+trail){
+       marks[marks.length-1]=target+Math.round(clamp(gap*.55,gap-trail,lead))
+       continue
+     }
+     if(gap<=10)continue
+     const stops=Math.ceil(gap/Math.max(65,state.height-65))
+     for(let j=1;j<=stops;j++)marks.push(target+gap*j/stops)
+   }
+   if(state.length-marks[marks.length-1]>8)marks.push(state.length)
+   else marks[marks.length-1]=state.length
+   // 观看中的视频会把小票撑长；使用机身按键时仍然直达相邻条目。
+   if(focusClip&&state.height>340){
+     const from=state.index,to=from+sign
+     if(to>=0&&to<labels.length){
+       visit(to)
+       return
+     }
+   }
+   // 停在段首附近时略过最近的几行，避免按键只挪动几像素。
+   const nearby=marks.some(n=>Math.abs(n-y)<2)?4:threshold
+   const dest=sign>0?marks.find(n=>n>y+nearby):[...marks].reverse().find(n=>n<y-nearby)
+   travel(dest??(sign>0?state.length:0))
+ }
+ prev.onclick=()=>step(-1)
+ next.onclick=()=>step(1)
+ hint.onclick=()=>visit(1)
+ // 快速甩纸后有些浏览器会吞掉紧接着的 click。仅处理原位短触，不把经过按键的拖拽算作点击。
+ for(const key of [prev,next]){
+   let press=null
+   key.addEventListener('touchstart',e=>{
+     if(e.touches.length!==1){press=null;return}
+     const p=e.touches[0]
+     press={id:p.identifier,x:p.clientX,y:p.clientY,time:e.timeStamp}
+   },{passive:true})
+   const near=p=>press&&p?.identifier===press.id&&Math.hypot(p.clientX-press.x,p.clientY-press.y)<=7
+   key.addEventListener('touchmove',e=>{
+     if(e.touches.length!==1||!near(e.touches[0]))press=null
+   },{passive:true})
+   key.addEventListener('touchcancel',()=>{press=null},{passive:true})
+   key.addEventListener('touchend',e=>{
+     const tap=!e.touches.length&&near(e.changedTouches[0])&&e.timeStamp-press.time<550
+     press=null
+     if(!tap||!e.cancelable)return
+     e.preventDefault()
+     if(key.getAttribute('aria-disabled')!=='true')key.click()
+   },{passive:false})
+ }
+ function followFragment(){
+   const old=/^#talk-[0-4]$/.test(location.hash)?document.getElementById('person-'+location.hash.slice(-1)):null
+   if(!old)return false
+   stop()
+   const item=old.closest('.ticket')
+   put(relative(item.offsetHeight<=state.height?item:old))
+   return true
+ }
+ function finishPrint(){
+   if(!intro)return
+   cancelAnimationFrame(intro.id)
+   intro=null
+   stage.classList.remove('initial-print')
+   paintStrip(current())
+ }
+ // 按住不动时继续匀速打印。真正翻动小票时从当前进度平滑收尾。
+ function completeSoon(){
+   if(!intro||intro.fast)return
+   intro.fast=true
+   intro.from=intro.progress
+   intro.start=performance.now()
+   intro.duration=Math.max(75,(1-intro.from)*235)
+ }
+ function start(){
+   measure()
+   const restore=followFragment()
+   const instant=restore||motion.matches||current()>1||performance.getEntriesByType('navigation')[0]?.type==='back_forward'
+   paintStrip(current())
+   ready=true
+   if(instant)return
+   intro={start:performance.now()+45,progress:0,from:0,duration:975,fast:false}
+   stage.classList.add('initial-print')
+   paintStrip(current())
+   function print(now){
+     const f=clamp((now-intro.start)/intro.duration)
+     intro.progress=intro.from+(1-intro.from)*(1-Math.pow(1-f,1.26))
+     paintStrip(current())
+     if(f<1&&!motion.matches)intro.id=requestAnimationFrame(print)
+     else finishPrint()
+   }
+   intro.id=requestAnimationFrame(print)
+ }
+ function resize(){
+   cancelAnimationFrame(queued)
+   queued=requestAnimationFrame(()=>{
+     if(!measured||inFull()||panel)return
+     const old=current(),end=old>0&&old>=state.length-2
+     const anchor=state.positions[state.index]
+     const phase=anchor?(old-anchor.top)/Math.max(1,anchor.size):0
+     const lastHeight=state.height,lastTotal=state.sheet
+     measure()
+     if(old<1||lastHeight===state.height&&lastTotal===state.sheet){paintStrip(old);return}
+     if(end){put(state.length);return}
+     const pos=state.positions[state.index]
+     put(pos?pos.top+phase*pos.size:old)
+   })
+ }
+ if('ResizeObserver' in window){
+   const resizeWithPage=new ResizeObserver(()=>{if(!panel)resize()})
+   resizeWithPage.observe(bay);resizeWithPage.observe(ribbon)
+ }
+ addEventListener('resize',resize)
+ addEventListener('hashchange',followFragment)
+ addEventListener('pageshow',e=>{if(e.persisted){finishPrint();stop();measure();paintStrip(current())}})
+ document.addEventListener('focusin',e=>{
+   if(!e.target.closest('.ticket')||!e.target.matches(':focus-visible'))return
+   const box=e.target.getBoundingClientRect()
+   if(box.top<state.gate+8||box.bottom>state.gate+state.height-12){
+     stop()
+     const target=e.target.closest('.ticket')
+     const fit=target.offsetHeight<=state.height-4
+     put(relative(fit?target:e.target)-(fit?0:state.height*.38))
+   }
+ })
+ addEventListener('keydown',e=>{
+   if(move||slide||scrolling)stop()
+   if(panel&&['PageDown','PageUp','Home','End','ArrowDown','ArrowUp'].includes(e.key))panel.follow=false
+ },{passive:true,capture:true})
+ addEventListener('wheel',e=>{
+   if(panel)panel.follow=false
+   if(move||slide||!bay.contains(e.target))stop()
+ },{passive:true,capture:true})
+ bay.addEventListener('wheel',e=>{
+   if(!e.cancelable||isModal()||e.ctrlKey||e.altKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||motion.matches)return
+   e.preventDefault()
+   const delta=e.deltaY*(e.deltaMode===1?17:e.deltaMode===2?state.height:1)
+   requestedY=clamp((scrolling?requestedY:current())+delta,0,state.length)
+   if(scrolling)return
+   let last=performance.now()
+   function drift(now){
+     const gap=requestedY-current(),dt=clamp(now-last,8,48)
+     last=now
+     if(Math.abs(gap)<=3){put(requestedY);scrolling=0;return}
+     put(current()+gap*(1-Math.exp(-dt/47)))
+     scrolling=requestAnimationFrame(drift)
+   }
+   scrolling=requestAnimationFrame(drift)
+ },{passive:false})
+ function letGo(){
+   if(grip&&bay.hasPointerCapture?.(grip.id))bay.releasePointerCapture(grip.id)
+   grip=null
+   bay.classList.remove('dragged')
+ }
+ // 手指上划和浏览器正常读报一致。鼠标仍可按住纸张往上拖。
+ document.addEventListener('touchstart',()=>{
+   if(move||slide||scrolling)stop()
+ },{passive:true,capture:true})
+ bay.addEventListener('touchmove',e=>{
+   if(panel&&!e.target.closest('.movie-tools'))panel.follow=false
+ },{passive:true})
+ bay.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='mouse')return
+   ignoreClick=0
+   if(grip){letGo();return}
+   if(!e.isPrimary||e.button!==0||e.target.closest('.cinema')||isModal()||window.visualViewport?.scale>1.01)return
+   stop()
+   grip={id:e.pointerId,x:e.clientX,y:e.clientY,start:current(),v:0,time:e.timeStamp,last:e.clientY,moved:false}
+ })
+ bay.addEventListener('pointermove',e=>{
+   if(!grip||e.pointerId!==grip.id)return
+   const dx=e.clientX-grip.x,delta=e.clientY-grip.y
+   if(!grip.moved){
+     if(Math.max(Math.abs(dx),Math.abs(delta))<6)return
+     if(Math.abs(dx)>Math.abs(delta)){letGo();return}
+     grip.moved=true
+     if(panel)panel.follow=false
+     bay.classList.add('dragged')
+     bay.setPointerCapture(e.pointerId)
+   }
+   const elapsed=Math.max(5,e.timeStamp-grip.time)
+   grip.v=grip.v*.38+(e.clientY-grip.last)/elapsed*.62
+   grip.last=e.clientY;grip.time=e.timeStamp
+   put(grip.start-delta)
+   if(e.cancelable)e.preventDefault()
+ })
+ bay.addEventListener('pointerup',e=>{
+   if(!grip||grip.id!==e.pointerId)return
+   const {moved,v,time}=grip
+   letGo()
+   if(!moved)return
+   ignoreClick=performance.now()+280
+   if(motion.matches||e.timeStamp-time>100||Math.abs(v)<.09)return
+   const start=performance.now(),from=current(),duration=290
+   const length=clamp(-v*107,-state.height*.55,state.height*.55)
+   function decel(now){
+     const f=clamp((now-start)/duration)
+     put(from+length*(1-Math.pow(1-f,3)))
+     if(f<1)move=requestAnimationFrame(decel)
+     else move=0
+   }
+   move=requestAnimationFrame(decel)
+ })
+ bay.addEventListener('pointercancel',letGo)
+ bay.addEventListener('pointerleave',e=>{if(grip&&!grip.moved&&e.pointerType==='mouse')letGo()})
+ bay.addEventListener('click',e=>{
+   if(e.detail&&performance.now()<ignoreClick){e.preventDefault();e.stopImmediatePropagation()}
+ },true)
+ addEventListener('blur',()=>{letGo();stop()})
+ $('.drawer-open').addEventListener('click',()=>{letGo();stop();screen.pause()})
+ // 六个条码共用一台播放器。按下之前不挂载任何视频地址。
+ function message(text=''){
+   status.textContent=text
+   status.hidden=!text
+ }
+ function clearMovie(){
+   clearTimeout(loading)
+   active=null
+   frame.classList.remove('finished')
+   frame.hidden=true
+   const prior=$('.ticket-play[aria-expanded="true"]')
+   if(prior){
+     prior.setAttribute('aria-expanded','false')
+     prior.removeAttribute('aria-current')
+     prior.setAttribute('aria-label',prior.dataset.playLabel)
+     prior.querySelector('.sub').textContent=prior.dataset.hint
+   }
+   screen.pause()
+   screen.removeAttribute('src')
+   screen.load()
+   again.hidden=true
+ }
+ function resumeSound(){
+   const requested=restoreMusic
+   restoreMusic=false
+   if(requested&&!document.hidden)audio.play().catch(updateMusic)
+ }
+ function closeMovie(){
+   if(!active||panel?.closing)return
+   stop()
+   screen.pause()
+   clearTimeout(loading)
+   const back=panel?.follow||Math.abs(current()-active.openAt)<4
+   const pos=active.button.getBoundingClientRect().top
+   resizeMovie(active,true,pos,back?active.previousY:null)
+ }
+ function restart(){
+   if(!active)return
+   if(!audio.paused){restoreMusic=true;audio.pause()}
+   again.hidden=true
+   if(screen.error||screen.readyState<2){setSource(active,true);return}
+   if(screen.ended||screen.currentTime>=active.end-.15)screen.currentTime=0
+   screen.play().catch(()=>{message('请按画面下方的播放键继续');again.hidden=false})
+ }
+ function playFailed(entry){
+   if(entry!==active)return
+   if(entry.native){setSource(entry,true);return}
+   again.querySelector('span').textContent='重新加载'
+   clearTimeout(loading)
+   message('这一段暂时没能加载，请重试')
+   again.hidden=false
+ }
+ function setSource(entry,web=false){
+   clearTimeout(loading)
+   entry.native=!web
+   again.querySelector('span').textContent='重新加载'
+   message('正在印出画面…')
+   const path=web?entry.button.dataset.web:original(entry)+'#t=0,'+entry.end
+   entry.url=new URL(path,location.href).href
+   screen.src=entry.url
+   const requested=entry.url
+   loading=setTimeout(()=>{
+     if(active!==entry||entry.url!==requested||screen.readyState>=2)return
+     if(entry.native){setSource(entry,true);return}
+     message('正在载入视频…');again.hidden=false
+   },7200)
+   screen.play().catch(err=>{
+     if(entry!==active||entry.url!==requested||err.name==='AbortError')return
+     if(err.name==='NotAllowedError'){message('轻触画面下方的播放键');return}
+     playFailed(entry)
+   })
+ }
+ function naturalSize(){
+   frame.style.removeProperty('height')
+   frame.style.removeProperty('margin-top')
+   frame.classList.remove('transitioning')
+ }
+ function cancelPanel(){
+   if(!panel)return
+   cancelAnimationFrame(panel.id)
+   panel=null
+   naturalSize()
+ }
+ function finishPanel(){
+   if(panel)panel.render(1)
+ }
+ // 播放器从条码下方展开。首帧保留按下时的纸面坐标，逐帧增加真实占位。
+ // 有足够空间时保持条码不动，空间不足时仅挪出画面和控制条所需的高度。
+ function resizeMovie(entry,closing,startY,back=null){
+   const owner=entry.button
+   const partial=!!panel
+   const h0=closing||partial?frame.getBoundingClientRect().height:0
+   const m0=closing||partial?parseFloat(getComputedStyle(frame).marginTop):0
+   const refocus=closing&&frame.contains(document.activeElement)
+   cancelPanel()
+   const h1=closing?0:frame.getBoundingClientRect().height
+   const m1=closing?0:parseFloat(getComputedStyle(frame).marginTop)
+   const size=(h,m)=>{
+     frame.style.height=h+'px'
+     frame.style.marginTop=m+'px'
+   }
+   if(closing)size(0,0)
+   measure()
+   const anchor=state.gate+relative(owner)
+   const pin=anchor-startY
+   let target
+   if(closing){
+     target=back??(startY<state.gate-1?relative(owner)-16:pin)
+   }else{
+     const top=relative(frame)
+     const pad=clamp((state.height-h1)/2,0,14)
+     const needed=top+h1+pad-state.height
+     const highest=Math.max(0,top-pad)
+     target=clamp(pin,Math.min(needed,highest),highest)
+   }
+   target=clamp(target,0,state.length)
+   const finishY=anchor-target
+   if(!closing)entry.openAt=target
+   const job=panel={closing,follow:true,id:0}
+   const duration=closing?222:clamp(288+Math.abs(finishY-startY)*.32,290,420)
+   frame.classList.add('transitioning')
+   job.render=t=>{
+     const f=ease(t)
+     if(t<1){
+       size(h0+(h1-h0)*f,m0+(m1-m0)*f)
+       updateLength()
+       if(job.follow)put(state.gate+relative(owner)-(startY+(finishY-startY)*f))
+       else paintStrip(current())
+       return
+     }
+     cancelPanel()
+     if(closing)clearMovie()
+     measure()
+     if(job.follow)put(target)
+     else paintStrip(current())
+     if(closing){
+       if(refocus)owner.focus({preventScroll:true})
+       resumeSound()
+     }else if(!inFull()&&!job.follow){
+       const box=screen.getBoundingClientRect()
+       if(box.bottom<=state.gate||box.top>=state.gate+state.height)screen.pause()
+     }
+   }
+   if(motion.matches){job.render(1);return}
+   job.render(0)
+   const start=performance.now()
+   function tick(now){
+     if(panel!==job)return
+     const t=clamp((now-start)/duration)
+     job.render(t)
+     if(t<1)job.id=requestAnimationFrame(tick)
+   }
+   job.id=requestAnimationFrame(tick)
+ }
+ function expand(btn){
+   stop()
+   completeSoon()
+   if(active?.button===btn){
+     if(panel?.closing){
+       resizeMovie(active,false,btn.getBoundingClientRect().top)
+       restart()
+     }else closeMovie()
+     return
+   }
+   const oldY=btn.getBoundingClientRect().top
+   if(active){cancelPanel();clearMovie()}
+   const previousY=Math.max(0,state.gate+relative(btn)-oldY)
+   if(!audio.paused){restoreMusic=true;audio.pause()}
+   const entry=active={button:btn,code:btn.dataset.file,end:Number(btn.dataset.stop),previousY}
+   seek.max=String(entry.end)
+   seek.value='0'
+   total.textContent=clock(entry.end,true)
+   elapsed.textContent='00:00'
+   seek.style.setProperty('--played','0%')
+   btn.dataset.playLabel=btn.getAttribute('aria-label')
+   btn.dataset.hint=btn.querySelector('.sub').textContent
+   btn.querySelector('.sub').textContent='点此收起'
+   btn.setAttribute('aria-label','收起'+btn.dataset.name+'视频')
+   btn.setAttribute('aria-expanded','true')
+   btn.setAttribute('aria-current','true')
+   frame.querySelector('.clip-topic').textContent=btn.dataset.name
+   screen.setAttribute('aria-label',btn.dataset.name)
+   btn.after(frame)
+   frame.hidden=false
+   resizeMovie(entry,false,oldY)
+   setSource(entry,!canUseOriginal(entry.code))
+ }
+ keys.forEach(btn=>btn.addEventListener('click',()=>expand(btn)))
+ $('.clip-close').addEventListener('click',closeMovie)
+ again.addEventListener('click',restart)
+ screen.addEventListener('loadeddata',()=>{
+   if(!active)return
+   // 只有音轨也会触发 canplay 和 playing，必须同时检查实际尺寸。
+   if(!screen.videoWidth||!screen.videoHeight||(active.native&&screen.audioTracks?.length===0)){
+     playFailed(active);return
+   }
+   clearTimeout(loading)
+   message()
+ })
+ screen.addEventListener('playing',()=>{if(active&&screen.videoWidth){message();again.hidden=true}})
+ screen.addEventListener('error',()=>{if(active&&screen.error)playFailed(active)})
+ function finish(){
+   if(!active)return
+   frame.classList.add('finished')
+   again.querySelector('span').textContent='再看一遍'
+   again.hidden=false
+   message()
+   resumeSound()
+ }
+ screen.addEventListener('ended',finish)
+ function cutoff(){
+   if(!active?.native||recovering)return
+   if(screen.currentTime>.8&&screen.webkitAudioDecodedByteCount===0&&screen.webkitVideoDecodedByteCount>0){
+     setSource(active,true);return
+   }
+   if(screen.currentTime<active.end-.025)return
+   recovering=true
+   screen.pause()
+   screen.currentTime=Math.max(0,active.end-.066)
+   finish()
+   setTimeout(()=>{recovering=false},120)
+ }
+ screen.addEventListener('timeupdate',cutoff)
+ screen.addEventListener('seeking',cutoff)
+ screen.addEventListener('play',()=>{
+   if(!active)return
+   frame.classList.remove('finished')
+   if(!again.hidden&&screen.currentTime>=active.end-.15)screen.currentTime=0
+   again.hidden=true
+ })
+ $('.music-toggle').addEventListener('click',()=>{restoreMusic=false})
+ addEventListener('keydown',e=>{if(active&&e.key==='Escape'&&!isModal())closeMovie()})
+ // 把控制栏放在纸上的画面之外。原片已内嵌字幕，并且部分容器时长超过报道实际时长。
+ screen.controls=false
+ function clock(seconds,round=false){
+   const n=Math.max(0,round?Math.round(seconds):Math.floor(seconds))
+   return qnum(Math.floor(n/60))+':'+qnum(n%60)
+ }
+ function progress(){
+   if(!active)return
+   const n=screen.ended?active.end:Math.min(active.end,screen.currentTime||0)
+   const display=clock(n,screen.ended||active.end-n<.1)
+   elapsed.textContent=display
+   seek.value=String(n)
+   seek.style.setProperty('--played',100*n/active.end+'%')
+   seek.setAttribute('aria-valuetext',display+' / '+total.textContent)
+ }
+ function syncControls(){
+   const playing=!!active&&!screen.paused&&!screen.ended
+   frame.classList.toggle('is-playing',playing)
+   playToggle.setAttribute('aria-label',playing?'暂停视频':'播放视频')
+   progress()
+ }
+ function togglePlay(){
+   if(!active)return
+   if(!screen.paused){screen.pause();return}
+   if(!audio.paused){restoreMusic=true;audio.pause()}
+   restart()
+ }
+ playToggle.onclick=screen.onclick=togglePlay
+ seek.oninput=()=>{
+   if(!active||screen.readyState<1)return
+   frame.classList.remove('finished')
+   again.hidden=true
+   screen.currentTime=Math.min(+seek.value,active.end-.04)
+   progress()
+ }
+ for(const event of ['play','pause','ended','emptied','loadedmetadata'])screen.addEventListener(event,syncControls)
+ screen.addEventListener('timeupdate',progress)
+ const inFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement||screen.webkitDisplayingFullscreen)
+ function updateFull(){
+   frame.classList.toggle('is-full',inFull())
+   full.setAttribute('aria-label',inFull()?'退出全屏':'全屏播放')
+   if(!inFull())resize()
+ }
+ async function showFull(){
+   stop()
+   finishPanel()
+   try{
+     if(document.fullscreenElement)await document.exitFullscreen()
+     else if(document.webkitFullscreenElement)document.webkitExitFullscreen()
+     else if(frame.requestFullscreen&&document.fullscreenEnabled!==false)await frame.requestFullscreen()
+     else if(screen.webkitEnterFullscreen)screen.webkitEnterFullscreen()
+     else if(frame.webkitRequestFullscreen)frame.webkitRequestFullscreen()
+   }catch{
+     if(!inFull()&&screen.webkitEnterFullscreen){
+       try{screen.webkitEnterFullscreen()}catch{}
+     }
+   }
+ }
+ if(!frame.requestFullscreen&&!frame.webkitRequestFullscreen&&!screen.webkitEnterFullscreen)full.hidden=true
+ full.onclick=showFull
+ for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,updateFull)
+ for(const event of ['webkitbeginfullscreen','webkitendfullscreen'])screen.addEventListener(event,updateFull)
+
+ if('IntersectionObserver' in window)new IntersectionObserver(entries=>{
+   if(active&&!panel&&!inFull()&&entries[0].intersectionRatio<.1)screen.pause()
+ },{root:bay,threshold:[.1]}).observe(screen)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)screen.pause()})
+ addEventListener('pagehide',()=>{letGo();stop();finishPrint();finishPanel();screen.pause();clearTimeout(loading)})
+ start()
 })()
 
 </script>

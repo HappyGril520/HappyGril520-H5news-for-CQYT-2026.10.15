@@ -5,6 +5,55 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>平台经济与供需关系 · 订单之外</title>
 <style>
+/* 跨文档翻篇，只在从页首或页尾进入时启用。 */
+@view-transition{navigation:auto}
+html[data-turn="next"]{--turn-in:100%;--turn-out:-100%}
+html[data-turn="prev"]{--turn-in:-100%;--turn-out:100%}
+@keyframes turn-in{from{transform:translateY(var(--turn-in))}}
+@keyframes turn-out{to{transform:translateY(var(--turn-out))}}
+html[data-turn]::view-transition-group(root){animation-duration:.39s}
+html[data-turn]::view-transition-old(root),html[data-turn]::view-transition-new(root){mix-blend-mode:normal;animation:.39s cubic-bezier(.3,.02,.23,1) both}
+html[data-turn]::view-transition-old(root){animation-name:turn-out}
+html[data-turn]::view-transition-new(root){animation-name:turn-in}
+@keyframes turn-arrive{from{transform:translateY(var(--turn-in));opacity:.7}}
+html[data-turn].turn-local{animation:turn-arrive .29s cubic-bezier(.18,.71,.28,1) both}
+</style>
+<script>
+;(()=>{
+  const root=document.documentElement,key='order:page-turn'
+  let arrival
+  try{
+    const mark=JSON.parse(sessionStorage.getItem(key))
+    if(mark&&mark.to===location.href&&Date.now()-mark.at<9000){
+      sessionStorage.removeItem(key)
+      if(performance.getEntriesByType('navigation')[0]?.type==='navigate'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)arrival=mark
+    }
+  }catch{}
+  function clear(){
+    root.classList.remove('turn-local')
+    delete root.dataset.turn
+  }
+  function enterLocal(){
+    root.dataset.turn=arrival.dir
+    root.classList.add('turn-local')
+    setTimeout(clear,340)
+  }
+  if(arrival){
+    // 从页尾点下一篇时新页由下进入，从页首拉回时由上进入。
+    if(!('onpagereveal' in window))enterLocal()
+    else addEventListener('pagereveal',event=>{
+      if(!event.viewTransition){enterLocal();return}
+      root.dataset.turn=arrival.dir
+      event.viewTransition.finished.then(clear,clear)
+    },{once:true})
+  }
+  addEventListener('pageswap',event=>{
+    if(!root.classList.contains('turning')||matchMedia('(prefers-reduced-motion: reduce)').matches)event.viewTransition?.skipTransition()
+  })
+  addEventListener('pagehide',clear)
+})()
+</script>
+<style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--paper:#fffaf0;--ink:#132f3c;--sea:#006e70;--amber:#ffcb35;--gold:#895310;--text-scale:1;--text-primary:#122d39;--text-secondary:#344956;--text-muted:#516069;--accent-yellow:#ffcb35;--accent-orange:#f09b26;--in:clamp(20px,6.8vw,34px);--vh:100vh;--safe:env(safe-area-inset-top,0px)}
 @supports(height:100svh){:root{--vh:100svh}}
@@ -15,8 +64,8 @@ button,a,textarea{font:inherit;color:inherit}button,a{cursor:pointer;touch-actio
 .bottom-gradient-bg{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:-1;height:25vh;width:min(100%,480px);background:linear-gradient(to bottom,rgba(255,205,56,0),rgba(255,205,56,.45));pointer-events:none}
 .topbar,.music-toggle,.reading-progress{position:fixed;z-index:60}
 .topbar{top:calc(14px + var(--safe));left:50%;width:min(calc(100% - 30px),450px);display:flex;align-items:center;gap:6px;transform:translateX(-50%);pointer-events:none;font-size:12px;transition:transform .36s}
-.topbar a,.topbar span,.music-toggle,.chapter-count{display:flex;align-items:center;justify-content:center;line-height:1;height:36px;color:#143642;background:#fffdf0e8;box-shadow:0 1px 8px #11364a12;backdrop-filter:blur(12px);border-radius:30px;white-space:nowrap}
-.topbar a{gap:5px;padding:0 12px;font-weight:700;pointer-events:auto}.topbar svg{width:15px}.topbar span{font-weight:700;background:none;box-shadow:none;backdrop-filter:none;padding:0 4px;color:var(--nav-ink,#173c46)}
+.topbar span,.music-toggle,.chapter-count{display:flex;align-items:center;justify-content:center;line-height:1;height:36px;color:#143642;background:#fffdf0e8;box-shadow:0 1px 8px #11364a12;backdrop-filter:blur(12px);border-radius:30px;white-space:nowrap}
+.topbar span{font-weight:700;background:none;box-shadow:none;backdrop-filter:none;padding:0 4px;color:var(--nav-ink,#173c46)}
 .chapter-count{font:600 11px/1 Arial;margin-left:auto;margin-right:44px;padding-inline:10px;letter-spacing:.3px}
 .music-toggle{top:calc(14px + var(--safe));left:calc(50% + min(50vw,240px) - 51px);z-index:70;width:36px;transition:transform .36s}
 .music-toggle svg{width:18px;fill:currentColor}.speaker-wave,.speaker-off{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}.is-muted .speaker-wave,.music-toggle:not(.is-muted) .speaker-off{display:none}
@@ -35,10 +84,40 @@ blockquote{position:relative;font-size:clamp(19px,5.35vw,24px);font-weight:650;l
 blockquote:before{position:absolute;content:"“";left:-6px;top:-24px;color:#edb72866;line-height:1;font:900 84px/1 Georgia;z-index:-1}
 cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inherit;font-weight:500}cite:before{content:"——　"}
 .reveal-item,.appear{transition:opacity .7s,transform .8s cubic-bezier(.17,.8,.23,1)}.js .reveal-item:not(.visible),.js .appear:not(.visible){opacity:0;transform:translateY(20px)}
-.pager{position:relative;display:grid;grid-template-columns:1fr 1.55fr;gap:6px;margin:42px calc(-1 * var(--in)) 0;padding:20px var(--in) calc(26px + env(safe-area-inset-bottom));color:var(--ink);background:linear-gradient(175deg,transparent 0 9%,#fbd65c 9.4% 100%)}
-.pager a{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:18px 0 6px;line-height:1.45;gap:4px;font-size:13px}
-.pager small{opacity:.8;font-size:12px;font-weight:600}.pager a:first-child small:before{content:"←　"}.pager a+a{position:relative;padding-right:43px;align-items:end;text-align:right;font-size:16px}.pager a+a:after{content:"→";font-size:22px;width:35px;height:35px;position:absolute;right:0;display:grid;place-items:center;background:var(--ink);color:#fff;border-radius:50%}
-.pager strong{text-wrap:balance}
+/* 只有提示本身可翻篇，保留两侧空白供正常滑动。 */
+html{overscroll-behavior-y:none}
+.pager{position:relative;display:flex;justify-content:center;align-items:center;margin:42px calc(-1 * var(--in)) 0;padding:27px var(--in) calc(23px + env(safe-area-inset-bottom));color:var(--ink);background:linear-gradient(175deg,transparent 0 9%,#fbd65c 9.4% 100%)}
+.pager a[data-step="1"]{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:52px;padding:5px 12px 8px;border-radius:10px;line-height:1.4;font-size:clamp(15px,4.1vw,18px);font-weight:650;letter-spacing:.035em;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-x pinch-zoom}
+.pager a:active{opacity:.68}
+.pager a[data-step="1"]>svg,.pull-note svg{display:block;width:1.35em;max-width:30px;height:auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.pager svg{animation:page-nudge 1.5s ease-in-out infinite}
+@keyframes page-nudge{50%{transform:translateY(5px)}}
+.pager .turn-armed svg{animation:none;transform:translateY(5px)}
+.pager .turn-armed{opacity:.78}
+.sheet-story .pager a[data-step="1"]{min-height:0;padding-block:1px 5px;gap:1px;font-size:clamp(14px,4vw,17px);line-height:1.25}
+.sheet-story .pager a[data-step="1"]>svg{width:1.18em}
+@media(max-height:510px){.sheet-story .pager a[data-step="1"]{font-size:14px;gap:0}.sheet-story .pager a[data-step="1"]>svg{width:1em}}
+/* 深色衬底在正文后面，未下拉时不占空间。 */
+.pull-bed{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100%,480px);height:var(--lift,0px);overflow:hidden;pointer-events:none;display:grid;place-items:center;background:#27292c;color:white;line-height:1.3;z-index:0}
+.pull-note{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex:none;opacity:var(--reveal,0);font-size:clamp(18px,5.3vw,24px);text-align:center;padding:4px 8px}
+.pull-note b{font-weight:750;letter-spacing:.05em}
+.pull-note small{font-size:clamp(13px,3.7vw,16px);font-weight:500;color:#e1e4e5}
+.pull-note svg{width:1.15em;transition:transform .18s ease}
+.pull-bed.ready svg{transform:scaleY(-1)}
+@media(max-height:660px) and (min-width:410px){.pull-note{font-size:18px;gap:3px}.pull-note small{font-size:13px}}
+.pull-bed:not(.ready) small{display:none}
+.pulling .h5-container{transform:translate3d(0,var(--lift),0)}
+.pulling .music-toggle{translate:0 var(--lift)}
+/* 临时位移使 fixed 元素改以整篇为参照，在原视口内对齐。 */
+.pulling .bottom-gradient-bg,.turn-exit .bottom-gradient-bg{bottom:auto;top:75vh}
+.pulling{overflow-y:hidden}
+.pull-cancel .h5-container{transition:transform .25s cubic-bezier(.2,.76,.32,1)}
+.pull-cancel .music-toggle{transition:translate .25s cubic-bezier(.2,.76,.32,1)}
+.pull-cancel .pull-bed{transition:height .25s cubic-bezier(.2,.76,.32,1)}
+.pull-cancel .pull-note{transition:opacity .15s}
+.turning body{pointer-events:none}
+.turn-exit .h5-container :is(.reading-progress,.topbar,.drawer-open,.bottom-gradient-bg){margin-top:var(--turn-base)}
+@media(prefers-reduced-motion:reduce){.pager svg{animation:none}.pull-note svg{transition:none}}
 .takeaway{padding:25px var(--in) 30px;margin:38px calc(-1 * var(--in));color:#fffaf1;background:#10555d;position:relative}.takeaway h2{margin-top:8px;color:#ffdd76}.takeaway p{margin:0}
 .note,figcaption{font-size:13px;line-height:1.75}
 .cue{display:block;position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));width:42px;height:42px;left:calc(50% - 21px);border-radius:50%;z-index:4;border:1px solid #fff9;background:#16374773;animation:bob 2.1s ease infinite}
@@ -47,7 +126,7 @@ cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inheri
 .swap{display:flex;gap:12px;position:relative;z-index:2;justify-content:flex-start;margin:0 0 26px}
 .swap a{display:grid;place-items:center;min-height:42px;padding:0 20px;border:1px solid currentColor;border-radius:32px;font-size:15px;font-weight:700}.swap a[aria-current]{background:var(--amber);color:#172f3c;border-color:transparent}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:360px){.topbar{gap:3px}.topbar span{font-size:11px}.chapter-count{padding-inline:7px}.pager a+a{font-size:14px}}
+@media(max-width:360px){.topbar{gap:3px}.topbar span{font-size:11px}.chapter-count{padding-inline:7px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .appear,.js .reveal-item{opacity:1!important;transform:none!important}}
 
 
@@ -120,7 +199,8 @@ cite{display:block;font-size:13px;margin-top:12px;font-style:normal;color:inheri
 .cinema .slip{top:23%;transform-origin:50% 86%;box-shadow:0 5px 12px #21495529}
 .collection svg{display:block;width:100%;height:100%}
 .cinema .finger{transform-box:fill-box;transform-origin:center}
-.cinema .cycle{width:min(56%,34svh);bottom:5%}
+.cinema .cycle{width:min(56%,34svh);bottom:5%;aspect-ratio:5/4}
+.cinema .cycle .contact{height:6.2%;bottom:-1.9%}
 .cinema .field .scenery{width:146%}
 .cinema .steam i{animation:vapour 2.6s ease-in-out infinite paused}
 .cinema .live .steam i{animation-play-state:running}
@@ -185,9 +265,95 @@ body.docked:not(.quiet) .topbar,body.docked:not(.quiet) .music-toggle{top:calc(v
 .projection .cinema .motion-scene,.projection .field,.projection .new-order,.projection .collection svg,.projection .stall{overflow:visible;background:transparent}
 .stall{position:absolute;inset:0;width:100%;height:100%}
 .cinema .field .scenery{width:calc(var(--wide,100%) * 1.47);left:calc((100% - var(--wide,100%)) / 2 - 1px);object-position:center 89%}
+
+@keyframes print-steam{0%{opacity:0;transform:translateY(3px)}35%{opacity:.77}100%{opacity:0;transform:translate(2px,-12px)}}@media(prefers-reduced-motion:no-preference){.print-steam{animation:print-steam 2.8s ease-in-out infinite}.steam-1{animation-delay:-1.7s}.steam-2{animation-delay:-.8s}}
+.projection .field svg.scenery{width:100%;height:100%;left:0;display:block;overflow:visible}
+.projection .cycle .vehicle,.meal-line .parcel svg{display:block;width:100%;height:100%}
+.meal-line .parcel:first-child img{transform-origin:50% 89%;transform:translateY(7.7%) rotate(4.82deg)}
+.meal-line .parcel:nth-child(2) img{transform:translateY(4.52%)}
+.projection .cycle .spokes{transform-origin:0 0}
+.projection .cook-motion{transform-origin:49px 145px}
+@keyframes finishMeal{0%,11%,93%,100%{transform:rotate(0)}36%,45%{transform:rotate(-14deg)}72%{transform:rotate(1.8deg)}}
+@media(prefers-reduced-motion:no-preference){.live .cook-motion{animation:finishMeal 2.1s infinite cubic-bezier(.4,0,.23,1)}}
+.cinema .motion-scene:not(.live) .print-steam,.cinema.offscreen .print-steam,.cinema.offscreen .cook-motion{animation-play-state:paused}
+
+
+/* 手绘原画按单独景片装配。镜头收缩时保留原本的宽高比例，扩展取景区域。 */
+.projection .ink-set{position:absolute;top:0;left:50%;height:100%;width:max(200%,calc(var(--wide,100%) + 2px));transform:translateX(-50%);pointer-events:none}
+.projection .ink-set>img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 50%}
+.projection .ink-campus{left:87%;width:max(200%,calc(var(--wide,100%) + 76%))}
+.projection .ink-campus>img{object-position:50% 79%}
+.projection .ink-kitchen>img{object-position:50% 72.5%}
+.projection .ink-yard>img{object-position:50% 72%}
+.projection .new-order .phone,.projection .slip>img{filter:drop-shadow(3px 5px 4px #78440a40)}
+.projection .new-order .signal{stroke:#216350;stroke-width:3.1}
+.projection .slip{position:absolute;top:9.8%;left:10.8%;width:19.8%;aspect-ratio:353/739;display:block;background:none;box-shadow:none}
+.projection .slip img,.projection .slip strong img{display:block;width:100%;height:auto}
+.projection .slip strong{width:47%;height:auto;right:-19%;bottom:-2%;font-size:0;background:none;border:0;filter:drop-shadow(0 1px 2px #4c352534)}
+.projection .field>.scenery{width:100%;height:100%;left:0;top:0}
+.projection .cycle{width:55.6%;aspect-ratio:1260/1060;bottom:5.1%}
+.projection .cycle .contact{height:6.6%;bottom:-2.1%;left:1%;width:100%;background:radial-gradient(ellipse,#0c192599 24%,#0c192500 71%);clip-path:none}
+.projection .cook-motion{transform-box:view-box;transform-origin:181px 788px}
+.projection .meal-line{width:47%;right:3%;bottom:23.7%;gap:3%}
+.projection .meal-line .parcel{flex:1 1 33%;aspect-ratio:1;height:auto;width:auto}
+.projection .meal-line .parcel:nth-child(2){flex:0 0 20%;aspect-ratio:257/454}
+.projection .meal-line .parcel:nth-child(3){flex:0 0 39%;aspect-ratio:472/468}
+.projection .meal-line .parcel img{position:absolute;inset:0;height:100%;object-position:bottom;transform:none}
+.projection .meal-line .parcel:before{height:9%;background:#43190045;filter:blur(1.5px)}
+.projection .collection>svg{position:relative}
+.projection .collection .phone-link{filter:brightness(.9)}
+.projection .collection .locker-lettering{position:absolute;display:block;left:6.1%;top:14.45%;width:33.6%;height:8%;text-align:center;font-weight:bold;font-size:3.55cqw;letter-spacing:.24em;text-indent:.24em;color:#fff3d3;line-height:1.5;white-space:nowrap;pointer-events:none}
+.sequence .headline{background-color:#fbefd8;background-image:linear-gradient(0deg,#fbefd8,transparent 18%),url("../image/ink/pl-platform-wash.webp");background-position:center;background-size:cover}
+.theatre,.flow-strip{background:#fbefd8}
+.flow-strip{color:#526562}
+.sequence .headline>div,.sheet-platform .headline>div{color:#835223}
+.sequence .headline h1{color:#233844}
+.sequence .editorial-copy:first-of-type{background:linear-gradient(#f6e7c8,transparent)}
+.sequence .figures{background:linear-gradient(#fffaf0,#ebf1e5 24%,#f8edd2 76%,#fffaf0)}
+.projection .collection .grip image{transform-box:fill-box;transform-origin:80% 50%}
+.projection .collection .ok-light{transition:fill .18s}
+</style>
+<style>
+/* 阅读目录随时可用，正文原有的专题名与计数仍跟随滚动收起。 */
+.drawer-open{position:fixed;z-index:64;top:calc(14px + var(--safe));left:calc(50% - min(50%,240px) + 15px);display:flex;align-items:center;gap:5px;height:36px;padding:0 12px;font-size:13px;font-weight:750;line-height:1;border-radius:24px;background:#fffbee;color:#123a42;box-shadow:0 2px 10px #0f354727,inset 0 0 0 1px #d9bb793d}
+.drawer-open:before{content:"";position:absolute;inset:-4px 0}
+.drawer-open svg{width:15px;stroke-width:2.3}
+.drawer-open:active,.drawer-close:active{scale:.95}
+.topbar{padding-left:76px}
+body.docked .drawer-open{top:calc(var(--safe) + clamp(48px,7.25svh,70px) + 7px)}
+html.drawer-lock{overflow:hidden;overscroll-behavior:none}
+#chapterDrawer{--edge:max(13px,env(safe-area-inset-bottom));position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;overscroll-behavior:none;padding:0;border:0;color:#143540;background:none}
+#chapterDrawer::backdrop{background:transparent}
+.drawer-width{position:relative;margin:0 auto;max-width:480px;height:100%;overflow:hidden;background:rgba(255,254,246,.79);animation:drawer-light .23s ease-out}
+.drawer-panel{width:clamp(148px,37%,178px);height:100%;display:flex;flex-direction:column;position:relative;padding-top:var(--safe);background:#fffcf3;box-shadow:3px 0 18px #052b321a;animation:drawer-in .29s cubic-bezier(.19,.86,.22,1)}
+.drawer-panel svg{width:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+.drawer-tools,.drawer-links{flex:none;padding:7px 12px;background:#fff3cf}
+.drawer-tools{border-bottom:1px solid #ecdba5}
+.drawer-links{border-top:1px solid #ecdba5;padding-bottom:var(--edge);padding-top:3px}
+.drawer-tools>a,.drawer-links>a,.drawer-close{display:flex;align-items:center;justify-content:center;gap:7px;min-height:39px;border-radius:22px;font-weight:700;font-size:14px}
+.drawer-tools>a{justify-content:flex-start;padding-left:12px}
+.drawer-tools a[aria-disabled]{color:#877e6b;cursor:default;font-weight:500}
+.drawer-links .drawer-cover{margin-top:3px;background:#ffce39;border:1px solid #e4b12a;min-height:42px}
+.drawer-close{position:absolute;bottom:var(--edge);left:calc(100% + 10px);width:43px;height:43px;background:#123a42;color:#fff;box-shadow:0 3px 8px #0d434531}
+.drawer-close svg{width:23px}
+.drawer-list{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e6c784 transparent;padding-bottom:8px}
+.drawer-list section+section{border-top:1px dashed #dfd7bc;margin-top:7px}
+.drawer-list h2{display:flex;align-items:center;gap:6px;margin:0;padding:12px 6px 4px 11px;font-size:15px;color:#795012;line-height:1.5}
+.drawer-list h2:before{content:"";height:3px;width:12px;border-radius:4px;background:#e9af20}
+.drawer-list a{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:41px;padding:9px 11px 9px 18px;line-height:1.55;font-size:14px;text-wrap:pretty}
+.drawer-list a[aria-current]{font-weight:750;color:#015559;background:#e2f1e9;box-shadow:inset 4px 0 #08706c;padding-right:7px}
+.drawer-list a[aria-current]:after{content:"当前";flex:none;writing-mode:vertical-rl;letter-spacing:1px;font-size:11px;line-height:17px;background:#08655f;color:#fff;border-radius:5px;padding:4px 0 3px}
+.drawer-panel a[href]:active{background:#ffea9e}
+.drawer-panel a:focus-visible{outline-offset:-3px}
+@keyframes drawer-in{from{transform:translateX(calc(-100% - 58px))}}
+@keyframes drawer-light{from{background-color:transparent}}
+@media(max-height:640px){.drawer-tools{padding-block:2px}.drawer-list a{min-height:36px;padding-block:7px}.drawer-list h2{padding-top:8px}.drawer-links{--edge:max(8px,env(safe-area-inset-bottom))}}
+@media(max-height:440px){.drawer-tools>a,.drawer-links>a{min-height:34px}.drawer-tools,.drawer-links{padding-block:2px}.drawer-close{bottom:7px}}
+@media(max-width:360px){.topbar{padding-left:71px}.drawer-open{padding-inline:10px}}
 </style>
 </head>
 <body>
+<div class="pull-bed" aria-hidden="true"><div class="pull-note"><svg viewBox="0 0 24 13"><path d="M2 11 12 2 22 11"/></svg><b>继续下拉，返回上一篇</b><small></small></div></div>
     <button class="music-toggle is-muted" id="music-toggle" type="button" aria-label="开启背景音乐" aria-pressed="false" title="开启背景音乐">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
             <path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z"></path>
@@ -195,7 +361,7 @@ body.docked:not(.quiet) .topbar,body.docked:not(.quiet) .music-toggle{top:calc(v
             <path class="speaker-off" d="m16 9 5 6m0-6-5 6"></path>
         </svg>
     </button>
-    <audio id="background-music" src="../audio/BGM.mp3" loop preload="none"></audio><div class="h5-container sheet-platform"><div class="bottom-gradient-bg" aria-hidden="true"></div><nav class="topbar"><a href="../index.html#menu" data-menu><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg> 点单</a><span>新经济形态</span><b class="chapter-count">03 / 10</b></nav>    <div class="reading-progress">
+    <audio id="background-music" src="../audio/BGM.mp3" loop preload="none"></audio><div class="h5-container sheet-platform"><div class="bottom-gradient-bg" aria-hidden="true"></div><button type="button" class="drawer-open" aria-haspopup="dialog" aria-controls="chapterDrawer" aria-label="打开阅读目录" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>目录</button><nav class="topbar"><span>新经济形态</span><b class="chapter-count">03 / 08</b></nav>    <div class="reading-progress">
         <div
             class="reading-progress-track"
             id="reading-progress-track"
@@ -206,7 +372,7 @@ body.docked:not(.quiet) .topbar,body.docked:not(.quiet) .music-toggle{top:calc(v
             aria-valuenow="0"
         >
             <div class="reading-progress-fill" id="reading-progress-fill"></div>
-            <img class="reading-progress-thumb" id="reading-progress-thumb" src="../image/track-platform.svg" alt="" draggable="false">
+            <img class="reading-progress-thumb" id="reading-progress-thumb" src="../image/ink/mark-platform.webp" alt="" draggable="false">
         </div>
     </div><main class="content-body"><section class="sequence"><header class="headline bleed"><div>平台运行机制</div><h1>平台经济与供需关系</h1></header>                <div class="theatre bleed"><div class="flow-strip" aria-label="消费需求到线下服务的流程">
                     <div class="flow-step">消费需求</div>
@@ -215,126 +381,104 @@ body.docked:not(.quiet) .topbar,body.docked:not(.quiet) .music-toggle{top:calc(v
                     <div class="flow-arrow">→</div>
                     <div class="flow-step">线下履约</div><div class="flow-arrow">→</div><div class="flow-step">取餐交付</div>
                 </div>
-                <div class="projection"><div class="cinema"><figure class="motion-scene place" role="img" aria-label="点击手机上的餐品，平台向商家发出订单"><svg viewBox="0 0 360 240" class="new-order" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="-950" y="0" width="2260" height="240" rx="0" fill="#badecf"/><circle cx="44" cy="66" r="122" fill="#e0f1de"/><path fill="#ffefb9" d="M-950 524L1310 -211V530H-950"/><g transform="rotate(15 300 60)"><rect x="284" y="5" width="92" height="121" rx="5" fill="#fffdf0"/><path d="M297 38H349M297 53H340M297 68H350M297 83H343" stroke="#cbddd6" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" /><path d="M333 29V111" stroke="#ef6135" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none" /></g><g class="phone"><rect x="149" y="21" width="113" height="208" rx="20" fill="#11656b"/><rect x="144" y="17" width="113" height="208" rx="20" fill="#133747"/><rect x="151" y="24" width="99" height="191" rx="14" fill="#fffdf0"/><rect x="183" y="22" width="37" height="7" rx="4" fill="#133747"/><rect x="162" y="40" width="76" height="56" rx="8" fill="#fbd68d"/><circle cx="202" cy="68" r="25" fill="#167c7d"/><circle cx="202" cy="68" r="21" fill="#fffdf0"/><circle cx="194" cy="66" r="9" fill="#ef6135"/><circle cx="208" cy="70" r="9" fill="#ffca33"/><path fill="#167c7d" d="M201 83Q218 82 217 55Q204 62 201 83"/><rect x="163" y="108" width="51" height="6" rx="3" fill="#133747"/><rect x="163" y="120" width="71" height="4" rx="2" fill="#95c7be"/><rect x="163" y="130" width="39" height="4" rx="2" fill="#95c7be"/><rect x="162" y="153" width="77" height="35" rx="16" fill="#ffca33"/><path d="M188 170L198 179L214 163" stroke="#133747" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none" /><rect x="185" y="205" width="30" height="3" rx="1" fill="#133747"/></g><g class="finger"><path fill="#ffd1b5" d="M293 263L266 233Q254 232 240 215L202 175C197 168 205 160 213 166L247 191Q242 179 256 179Q258 167 272 172Q281 160 294 173L314 194Q321 202 324 215L355 250Z"/><path fill="#167c7d" d="M271 245L322 203L386 262H275Z"/><path fill="#27958b" d="M273 243L322 203L330 211L285 251Z"/><path d="M247 191l10 8M256 179l11 10M272 172l10 9" stroke="#eda483" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" fill="none" /></g><circle class="tapring" cx="203" cy="170" r="13" fill="none" stroke="#e85b28" stroke-width="3"/><defs><mask maskUnits="userSpaceOnUse" id="send-route" x="50" y="95" width="145" height="110"><path d="M170 171Q70 205 73 118" stroke="white" stroke-dasharray="1 1" stroke-dashoffset="1" pathLength="1" fill="none" stroke-width="10"/></mask></defs><path class="signal" mask="url(#send-route)" d="M170 171Q70 205 73 118" stroke-dasharray="4 7"/></svg><div class="slip"><span class="meal"></span><i></i><i></i><i></i><strong>✓</strong></div></figure><figure class="motion-scene rush" role="img" aria-label="食堂窗口接单，餐袋依次打包出餐"><svg class="stall" viewBox="0 0 360 240" aria-hidden="true">
-<defs>
-<pattern id="ceramic" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#5fb9aa"/><path d="M0 16V0H16" fill="none" stroke="#afe3cf" stroke-width="1"/></pattern>
-<pattern id="blind" width="42" height="38" patternUnits="userSpaceOnUse"><path fill="#fff1c4" d="M0 0H21V19Q21 30 10 30T0 19Z"/><path fill="#ffb515" d="M21 0H42V19Q42 30 31 30T21 19Z"/></pattern>
-<pattern id="planks" width="28" height="60" patternUnits="userSpaceOnUse"><rect width="28" height="60" fill="#026063"/><path d="M0 0V60" stroke="#044c52" stroke-width="2"/></pattern>
-<g id="bowls"><path d="M0 0H43L36 9H7" fill="#fffce3"/><path d="M1 2H42" stroke="#b6dbd3" stroke-width="2"/></g>
-</defs>
-<path fill="url(#ceramic)" d="M-950 0H1310V180H-950Z"/>
-<path fill="#267e77" d="M-950 93H1310V99H-950Z"/>
-<path fill="#fff3d2" d="M-950 90H1310V94H-950Z"/>
-<path fill="url(#blind)" d="M-950 0H1310V35H-950Z"/>
-<path fill="url(#planks)" d="M-950 180H1310V242H-950Z"/>
-<path fill="#f6a628" d="M-950 170H1310V192H-950Z"/><path fill="#ffcb55" d="M-950 170H1310V177H-950Z"/>
-<path fill="#cb7216" d="M-950 185H1310V191H-950Z"/>
-<use href="#bowls" x="-66" y="81"/><use href="#bowls" x="389" y="81"/><use href="#bowls" x="-66" y="75"/><use href="#bowls" x="389" y="76"/><use href="#bowls" x="-66" y="69"/><use href="#bowls" x="389" y="71"/><use href="#bowls" x="-66" y="63"/><use href="#bowls" x="389" y="66"/><use href="#bowls" x="-66" y="57"/><use href="#bowls" x="389" y="61"/>
-<path fill="#e5e6d8" d="M-76 127H-21V169H-76Z"/><path fill="#a1bdba" d="M-76 137H-57V169H-76Z"/><path d="M-80 127H-18M-56 121H-41" stroke="#274e53" stroke-width="6" stroke-linecap="round"/>
-<path fill="#d6742d" d="M392 143H427L424 171H396Z"/><path d="M410 147Q369 104 405 120Q430 82 418 127Q457 107 410 147" fill="#126956"/>
-<path d="M409 144L404 123M411 144L423 126" stroke="#86c374" stroke-width="3"/>
-<path d="M-3 0V170M363 0V170" stroke="#166d68" stroke-width="9"/>
-</svg><img fetchpriority="low" class="scenery" src="../image/kiosk.webp" alt="" draggable="false" decoding="async"><div class="steam"><i></i><i></i><i></i></div><div class="meal-line"><span class="parcel"><img class="" src="../image/carton.svg" alt="" draggable="false" decoding="async"></span><span class="parcel"><img class="" src="../image/drink.svg" alt="" draggable="false" decoding="async"></span><span class="parcel"><img class="" src="../image/bag.webp" alt="" draggable="false" decoding="async"><b><i class="meal"></i></b></span></div></figure><figure class="motion-scene transport" role="img" aria-label="骑手骑车从食堂经过校园，朝宿舍方向驶去"><div class="field"><img fetchpriority="low" class="scenery" src="../image/land.webp" alt="" draggable="false" decoding="async"><div class="pass"></div><div class="cycle"><i class="contact"></i><img fetchpriority="low" class="vehicle" src="../image/scoot.webp" alt="" draggable="false" decoding="async"><i class="hub front"></i><i class="hub rear"></i></div></div></figure><figure class="motion-scene collection" role="img" aria-label="学生在校园智能取餐柜前查看手机，打开柜门并取走餐袋"><svg viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<defs>
- <linearGradient id="yard" x2=".12" y2="1"><stop stop-color="#91d6e1"/><stop offset=".6" stop-color="#ffe6aa"/><stop offset="1" stop-color="#fff1d7"/></linearGradient>
- <pattern id="windows" width="20" height="24" patternUnits="userSpaceOnUse"><path fill="#43788b" d="M1 2H15V20H1Z"/><path d="M1 2H15V7H1Z" fill="#86b9c2"/></pattern>
- <pattern id="doors" x="17" y="68" width="80" height="55" patternUnits="userSpaceOnUse">
-  <rect width="78" height="53" rx="3" fill="#fff8da"/>
-  <rect x="60" y="23" width="12" height="6" rx="3" fill="#4f8680"/>
-  <path stroke="#d3cbaa" stroke-width="2" d="M9 42H26M9 46H26"/>
- </pattern>
-</defs>
-<rect x="-950" width="2320" height="280" fill="url(#yard)"/>
-<path d="M-950 124L-150 44 15 92H416L500 46 1360 125V225H-950Z" fill="#8fc2b6"/>
-<path fill="#ffce89" d="M-520 87H0V220H-520ZM410 104H1320V222H410Z"/>
-<path fill="url(#windows)" d="M-510 94H0V215H-510ZM411 109H1320V215H411Z"/>
-<path d="M-520 83H0M410 98H1320" stroke="#f98e50" stroke-width="12"/>
-<path d="M-520 154H0M416 154H1320" stroke="#ffeab3" stroke-width="7"/>
-<path fill="#277763" d="M389 0H553Q527 25 500 17Q469 60 446 46Q450 81 413 92L384 95Z"/>
-<path fill="#5ba55b" d="M380 0H529Q485 26 461 21Q438 36 388 25Z"/>
-<path fill="#559666" d="M-955 169H-95Q-64 140-35 180Q-11 159 24 187V230H-955ZM411 168Q459 148 486 184Q508 150 541 172H1360V230H411Z"/>
-<path fill="#258172" d="M-950 189H-85Q-48 157 13 201V228H-950ZM419 179Q461 173 480 204Q533 161 572 195H1360V233H420Z"/>
-<circle cx="229" cy="44" r="29" fill="#fff5c5"/>
-<path fill="#fffbe8" d="M0 51L148 42Q159 30 177 36Q185 21 202 33Q219 32 224 43L252 52ZM277 29Q308 27 314 20Q328 5 347 20Q366 16 381 25L420 31Z"/>
-<path fill="#8fc2b6" d="M137 130L232 60L270 86L356 47L419 62V180H136Z"/>
-<path d="M206 104H411V216H206Z" fill="#ffce89"/><path d="M212 109H411V211H212Z" fill="url(#windows)"/>
-<path fill="#f98e50" d="M194 104L215 90H415V104Z"/><path d="M204 154H420M242 104V191" stroke="#ffeab3" stroke-width="7"/>
-<path d="M380 228V70L345 32M380 102L420 64" stroke="#7b5739" stroke-width="12" fill="none"/>
-<path d="M307 0H420V92Q376 107 351 66Q308 69 317 34Q293 30 307 0" fill="#277763"/>
-<path d="M294 0H420Q403 41 373 28Q359 51 337 39Q304 56 294 0" fill="#5ba55b"/>
-<path fill="#559666" d="M165 229V194Q203 165 212 182Q234 141 274 174L364 186Q394 146 420 167V239Z"/>
-<path fill="#258172" d="M150 229Q192 186 213 207Q232 178 263 199L399 203Q405 179 420 178V239Z"/>
-<path fill="#f0ce90" d="M-950 222H1360V281H-950Z"/><path fill="#ce996a" d="M-55 252H169L232 225H0Z"/>
-<g>
- <path fill="#0a4b55" d="M4 36H191V245H4Z"/>
- <path d="M188 35L201 47V230L188 245Z" fill="#1d6967"/>
- <rect x="8" y="33" width="180" height="207" rx="5" fill="#20817c"/>
- <rect x="17" y="68" width="160" height="165" fill="url(#doors)"/>
- <path d="M0 24H193L204 38H0" fill="#f8ac2c"/><path d="M0 35H204" stroke="#ffcc48" stroke-width="7"/>
- <text x="97" y="59" fill="white" font-size="15" font-weight="bold" letter-spacing="4" text-anchor="middle">智能取餐柜</text>
- <rect x="98" y="69" width="78" height="52" rx="3" fill="#114659"/>
- <rect x="108" y="76" width="58" height="28" rx="3" fill="#c5ede1"/>
- <path d="M116 84H144M116 91H154M116 97H137" fill="none" stroke="#4a9387" stroke-width="3"/>
- <circle class="ok-light" cx="158" cy="113" r="4" fill="#f5ae37"/>
- <rect x="97" y="123" width="79" height="54" rx="3" fill="#153e44"/>
- <path d="M97 177L108 166H166L176 177Z" fill="#2b6666"/>
-</g>
-<g class="student">
- <path d="M270 224L269 280H311L316 255L324 280H375L362 224Z" fill="#143848"/>
- <path d="M294 58Q285 21 331 35Q366 21 376 60Q381 94 402 107Q359 126 351 81L339 56Z" fill="#173849"/>
- <path d="M332 51Q338 34 351 42" stroke="#fbb62c" stroke-width="6" fill="none"/>
- <path d="M279 56L275 74L269 83Q268 86 275 87L275 99Q276 105 295 104L295 121L325 112L322 60Z" fill="#ffd6b5"/>
- <path d="M294 104L310 98L297 114Z" fill="#f5ad8e"/>
- <path fill="#1d3f4d" d="M268 70Q265 42 286 33Q321 16 342 53Q353 85 322 108L309 90L300 61Q288 72 268 70Z"/>
- <path d="M299 80Q301 70 307 75Q314 84 302 91Z" fill="#ffd4b9"/>
- <path d="M280 48Q295 34 312 41" stroke="#446272" stroke-width="4" stroke-linecap="round" fill="none"/>
- <path fill="#5da9b8" d="M287 109L324 103Q360 116 362 167L367 238Q317 252 264 235L278 144Z"/>
- <path d="M283 109L309 126L330 105L320 98L299 110L290 103Z" fill="#f9f4d9"/>
- <path d="M333 132Q355 128 373 142Q392 162 397 224L350 233L331 180Z" fill="#e99133"/>
- <path fill="#ffc343" d="M353 139L373 142Q394 150 403 220L369 226Z"/>
- <path d="M379 178H399V212H387Z" fill="#e87e2d"/>
- <path d="M353 142Q314 91 305 150L325 185L351 211" fill="none" stroke="#175264" stroke-width="10"/>
- <g class="mobile">
-  <path fill="#193d48" d="M209 92L228 85Q231 85 232 88L248 130L225 139Z"/>
-  <path d="M214 95L228 90L239 123L226 129Z" fill="#effff5"/>
-  <path d="M221 106L226 110L229 102" fill="none" stroke="#23a57e" stroke-width="3" stroke-linecap="round"/>
-  <path d="M286 151L250 139L240 119Q235 112 231 115L231 122L222 119Q218 122 226 134L239 151L282 180Z" fill="#ffd6b9"/>
-  <path d="M293 127L265 140L252 161L282 181Z" fill="#4893a6"/>
+                <div class="projection"><div class="cinema"><figure class="motion-scene place" role="img" aria-label="点击手机上的餐品，平台向商家发出订单">
+<div class="ink-set ink-desk" aria-hidden="true"><img src="../image/ink/pl-desk.webp" decoding="async" draggable="false" alt="" ></div>
+<svg viewBox="0 0 360 240" class="new-order" aria-hidden="true">
+ <g class="phone"><image href="../image/ink/pl-phone.webp" x="145" y="12" width="116" height="215.429" preserveAspectRatio="xMidYMid meet" /></g>
+ <g class="finger"><g transform="rotate(10 203 190)"><image href="../image/ink/pl-tap.webp" x="197" y="182" width="347" height="166.717" preserveAspectRatio="xMidYMid meet" /></g></g>
+ <circle class="tapring" cx="203" cy="191" r="13" fill="none" stroke="#ce5e29" stroke-width="3"/>
+ <defs><mask maskUnits="userSpaceOnUse" id="send-route" x="50" y="102" width="145" height="126">
+  <path d="M173 191C134 220 72 215 73 147" stroke="white" stroke-dasharray="1 1" stroke-dashoffset="1" pathLength="1" fill="none" stroke-width="10"/>
+ </mask></defs><path class="signal" mask="url(#send-route)" d="M173 191C134 220 72 215 73 147" stroke-dasharray="4 7"/>
+</svg><div class="slip"><img src="../image/ink/pl-receipt.webp" decoding="async" draggable="false" alt="" ><strong>✓<img src="../image/ink/pl-checked.webp" decoding="async" draggable="false" alt="" ></strong></div>
+</figure><figure class="motion-scene rush" role="img" aria-label="食堂窗口接单，餐袋依次打包出餐">
+<div class="ink-set ink-kitchen" aria-hidden="true"><img data-ink="../image/ink/pl-kitchen.webp" decoding="async" draggable="false" alt="" ></div>
+<svg viewBox="0 0 360 240" class="stall" aria-hidden="true">
+ <g transform="translate(-3 24) scale(.139)">
+  <image data-ink="../image/ink/pl-cook-base.webp" x="84" y="5" width="1204" height="1119" preserveAspectRatio="xMidYMid meet" />
+  <g class="cook-motion"><image data-ink="../image/ink/pl-serving.webp" x="98" y="716" width="891" height="338" preserveAspectRatio="xMidYMid meet" /></g>
  </g>
-</g>
-<g class="take-bag">
- <path d="M125 145Q126 120 143 131Q149 134 149 145" stroke="#f5bd6f" stroke-width="4" fill="none"/>
- <path fill="#ffc438" d="M116 141H157L160 173H112Z"/>
- <path fill="#eb8435" d="M149 141H157L160 173H151Z"/>
- <rect x="120" y="148" width="22" height="16" rx="2" fill="#fff4da"/>
- <path d="M125 154H137M125 159H134" stroke="#268c84" stroke-width="2"/>
-</g>
-<g class="cabinet-door">
- <rect x="97" y="123" width="79" height="54" rx="3" fill="#ffcc54"/>
- <rect x="159" y="146" width="12" height="6" rx="3" fill="#865828"/>
- <path d="M107 165H126M107 169H126" stroke="#de8c35" stroke-width="2"/>
-</g>
-<g class="reaching">
- <path class="arm-edge" d="M313 149L246 190L186 157" fill="none" stroke="#edaa8b" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
- <path class="arm" d="M313 149L246 190L186 157" fill="none" stroke="#ffd3af" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
- <path class="sleeve" d="M312 149L275 170" stroke="#79bfc7" stroke-width="40" stroke-linecap="round"/>
- <path class="cuff" d="M280 167L273 172" stroke="#ebf3de" stroke-width="39"/>
- <g class="grip"><path d="M8 -9L-3 -10L-12 -6Q-16 -3 -12 2L-6 9L7 9Z" fill="#ffdbb9"/></g>
-</g>
+ <g opacity="0.52"><g class="print-steam steam-0"><image data-ink="../image/ink/pl-steam-0.webp" x="92" y="118" width="17.05" height="46" preserveAspectRatio="none" /></g><g class="print-steam steam-1"><image data-ink="../image/ink/pl-steam-1.webp" x="109.05" y="114" width="17.05" height="46" preserveAspectRatio="none" /></g><g class="print-steam steam-2"><image data-ink="../image/ink/pl-steam-2.webp" x="126.1" y="117" width="17.05" height="46" preserveAspectRatio="none" /></g></g>
+ <g opacity="0.37"><g class="print-steam steam-1"><image data-ink="../image/ink/pl-steam-1.webp" x="314" y="101" width="15.19" height="57" preserveAspectRatio="none" /></g><g class="print-steam steam-2"><image data-ink="../image/ink/pl-steam-2.webp" x="329.19" y="97" width="15.19" height="57" preserveAspectRatio="none" /></g><g class="print-steam steam-0"><image data-ink="../image/ink/pl-steam-0.webp" x="344.38" y="100" width="15.19" height="57" preserveAspectRatio="none" /></g></g>
 </svg>
+<div class="meal-line"><span class="parcel"><img data-ink="../image/ink/pl-lunch-carton.webp" decoding="async" draggable="false" alt="" ></span><span class="parcel"><img data-ink="../image/ink/pl-drink.webp" decoding="async" draggable="false" alt="" ></span><span class="parcel"><img data-ink="../image/ink/pl-takeaway.webp" decoding="async" draggable="false" alt="" ></span></div>
+</figure><figure class="motion-scene transport" role="img" aria-label="骑手骑车从食堂经过校园，朝宿舍方向驶去">
+<div class="field"><div class="scenery"><div class="ink-set ink-campus" aria-hidden="true"><img data-ink="../image/ink/pl-campus.webp" decoding="async" draggable="false" alt="" ></div></div></div>
+<div class="pass"><div class="cycle"><i class="contact"></i>
+<svg viewBox="135 -30 1260 1060" class="vehicle" aria-hidden="true">
+ <g transform="translate(401 877)"><g class="spokes"><image data-ink="../image/ink/pl-spokes-rear.webp" x="-87" y="-90" width="175" height="181" preserveAspectRatio="xMidYMid meet" /></g></g>
+ <g transform="translate(1212 873)"><g class="spokes"><image data-ink="../image/ink/pl-spokes-front.webp" x="-90" y="-94" width="181" height="186" preserveAspectRatio="xMidYMid meet" /></g></g>
+ <image data-ink="../image/ink/pl-scooter.webp" x="167" y="268" width="1196" height="756" preserveAspectRatio="xMidYMid meet" />
+ <g class="scoot-rider"><image data-ink="../image/ink/pl-jacket.webp" x="466" y="7" width="441" height="590" preserveAspectRatio="xMidYMid meet" /></g>
+ <g class="scoot-forearm"><image data-ink="../image/ink/pl-throttle.webp" x="775" y="394" width="236" height="90" preserveAspectRatio="xMidYMid meet" /></g>
+ <g class="scoot-sleeve"><image data-ink="../image/ink/pl-riding-arm.webp" x="587" y="255" width="243" height="229" preserveAspectRatio="xMidYMid meet" /></g>
+</svg></div></div>
+</figure><figure class="motion-scene collection" role="img" aria-label="学生在校园智能取餐柜前查看手机，打开柜门并取走餐袋">
+<div class="ink-set ink-yard" aria-hidden="true"><img data-ink="../image/ink/pl-yard.webp" decoding="async" draggable="false" alt="" ></div>
+<svg viewBox="0 0 420 280" aria-hidden="true">
+ <g class="locker-body">
+  <image data-ink="../image/ink/pl-locker.webp" x="-11.42" y="8" width="215.04" height="235.475" preserveAspectRatio="xMidYMid meet" />
+  
+  <rect class="ok-light" x="127.5" y="110" width="8.2" height="3.5" rx="1.75" fill="#f5ae37"/>
+ </g>
+ <g class="phone-link"><g><image data-ink="../image/ink/pl-forearm.webp" x="836" y="682" width="520" height="163" preserveAspectRatio="xMidYMid meet" /></g><g><image data-ink="../image/ink/pl-sleeve.webp" x="822" y="225" width="401" height="297" preserveAspectRatio="xMidYMid meet" /></g></g>
+ <g class="mobile"><image data-ink="../image/ink/pl-pickup-phone.webp" x="-24.6" y="-41.3" width="41.5" height="52.035" preserveAspectRatio="xMidYMid meet" /></g>
+ <g class="student"><image data-ink="../image/ink/pl-student.webp" x="251.4" y="20.5" width="115.4" height="285.223" preserveAspectRatio="xMidYMid meet" /></g>
+ <g class="take-bag"><image data-ink="../image/ink/pl-pickup-bag.webp" x="118" y="127.5" width="35" height="43.351" preserveAspectRatio="xMidYMid meet" /></g>
+ <g class="cabinet-door"><image data-ink="../image/ink/pl-door.webp" x="96.5" y="121.2" width="83.7" height="53.8" preserveAspectRatio="none" /></g>
+ <g class="reach-link"><g><image data-ink="../image/ink/pl-forearm.webp" x="836" y="682" width="520" height="163" preserveAspectRatio="xMidYMid meet" /></g><g><image data-ink="../image/ink/pl-sleeve.webp" x="822" y="225" width="401" height="297" preserveAspectRatio="xMidYMid meet" /></g></g>
+ <g class="grip">
+   <image data-ink="../image/ink/pl-grip-closed.webp" x="-9" y="-7.35" width="25.9" height="15.606" preserveAspectRatio="xMidYMid meet" class="closed-hand"/>
+   <image data-ink="../image/ink/pl-grip-open.webp" x="-14" y="-8.1" width="31" height="17.363" preserveAspectRatio="xMidYMid meet" class="open-hand" opacity="0"/>
+ </g>
+</svg><span class="locker-lettering" aria-hidden="true">智能取餐柜</span>
 </figure></div></div></div><p class="editorial-copy">消费者产生需求，平台汇集并组织订单，商家与劳动者再通过备餐、取送、运输等环节完成服务。</p>
                 <p class="editorial-copy">订单连接的不只是消费与交易，也连接着具体的工作流程。市场需求影响订单的产生与分布，而平台规则、服务场景及劳动组织方式，则影响这些订单如何被完成。</p><div class="article reporting"><h2>订单集中到来时，谁来接住</h2><figure class="report-graphic figures bleed"><figcaption>美团 · 2024 年</figcaption>
-<div class="annual"><svg viewBox="0 0 135 111" aria-hidden="true"><rect x="24" y="12" width="88" height="90" rx="8" fill="#ffb53f"/><path d="M14 26V9H98V26" fill="#f7932d"/><path d="M9 23H105V106L95 99L84 106L72 99L62 106L52 99L41 106L30 99L19 106L9 99" fill="#fff9df"/><path stroke="#78a8a2" stroke-width="5" d="M20 38H89M20 51H67M20 63H53M20 77H63"/><circle cx="96" cy="78" r="29" fill="#ffd44e"/><circle cx="96" cy="78" r="22" fill="none" stroke="#ec9826" stroke-width="3"/><text x="96" y="88" text-anchor="middle" font-size="28" font-weight="800" fill="#a45e17">¥</text></svg><div>全年配送服务收入<strong>约 <b>980.65</b> 亿元</strong></div></div>
-<div class="peak"><div>立秋当天 · 即时配送订单峰值<strong>约 <b>9800</b> 万单</strong></div><svg viewBox="0 0 135 111" aria-hidden="true"><rect x="16" y="13" width="106" height="91" rx="11" fill="#fff9da"/><path d="M16 42V22Q16 13 27 13H111Q122 13 122 23V42" fill="#ee7044"/><path d="M41 7V25M96 7V25" stroke="#0b4d56" stroke-linecap="round" stroke-width="8"/><g fill="#326e76"><rect x="30" y="50" width="12" height="10" rx="3"/><rect x="51" y="50" width="12" height="10" rx="3"/><rect x="72" y="50" width="12" height="10" rx="3"/><rect x="93" y="50" width="12" height="10" rx="3"/><rect x="30" y="67" width="12" height="10" rx="3"/><rect x="51" y="67" width="12" height="10" rx="3"/><rect x="72" y="67" width="12" height="10" rx="3"/><rect x="93" y="67" width="12" height="10" rx="3"/><rect x="30" y="84" width="12" height="10" rx="3"/><rect x="51" y="84" width="12" height="10" rx="3"/><rect x="72" y="84" width="12" height="10" rx="3"/><rect x="93" y="84" width="12" height="10" rx="3"/></g><circle cx="98" cy="72" r="16" fill="#ffc438"/><path d="M91 72L97 78L107 66" fill="none" stroke="#193840" stroke-width="4"/></svg></div></figure><p>美团《2024 年度报告》披露，当年配送服务收入约为 980.65 亿元。另据公司年度业绩发布，立秋当天即时配送订单量达到全年单日峰值，约 9800 万单。</p><p>前一个数字记录企业的配送业务收入，后一个记录高峰当天的配送需求，范围还包括餐饮以外的即时零售。要看高峰怎样改变工作，还得走到接单的一端。</p><p>《新华每日电讯》2025 年走访的一位商家说，店里原来平均每天出约 100 单，后来一天能出 150 至 160 单。订单多起来，店员要多做的备餐和打包工作也随之增加。</p><figure class="report-graphic counter"><figcaption>《新华每日电讯》走访商家的日出单量</figcaption><div><b>约 <span>100</span> 单</b>原来平均每天</div><div><b><span>150</span> 至 <span>160</span> 单</b>后来一天能出</div><svg viewBox="0 0 360 103" aria-hidden="true"><path fill="#0d6667" d="M0 85H360V101H0Z"/><path stroke="#f6c36c" stroke-width="6" stroke-dasharray="10 9" class="rollers" d="M-38 94H398"/><g class="conveyor"><g id="bags"><g transform="translate(9 0)"><g class="box" style="--n:0"><path d="M16 36V20Q29 1 42 20V36" fill="none" stroke="#0e5a60" stroke-width="4"/><path d="M5 32H53L58 85H0Z" fill="#ffd153"/><path d="M43 32H53L58 85H44Z" fill="#c97830"/><path d="M11 45H35V65H11Z" fill="#fffadd"/><path d="M15 51H31M15 58H27" stroke="#67978e" stroke-width="3"/></g></g><g transform="translate(80 0)"><g class="box" style="--n:1"><path d="M16 36V20Q29 1 42 20V36" fill="none" stroke="#0e5a60" stroke-width="4"/><path d="M5 32H53L58 85H0Z" fill="#ed8646"/><path d="M43 32H53L58 85H44Z" fill="#c97830"/><path d="M11 45H35V65H11Z" fill="#fffadd"/><path d="M15 51H31M15 58H27" stroke="#67978e" stroke-width="3"/></g></g><g transform="translate(151 0)"><g class="box" style="--n:2"><path d="M16 36V20Q29 1 42 20V36" fill="none" stroke="#0e5a60" stroke-width="4"/><path d="M5 32H53L58 85H0Z" fill="#ffd153"/><path d="M43 32H53L58 85H44Z" fill="#c97830"/><path d="M11 45H35V65H11Z" fill="#fffadd"/><path d="M15 51H31M15 58H27" stroke="#67978e" stroke-width="3"/></g></g><g transform="translate(222 0)"><g class="box" style="--n:3"><path d="M16 36V20Q29 1 42 20V36" fill="none" stroke="#0e5a60" stroke-width="4"/><path d="M5 32H53L58 85H0Z" fill="#ed8646"/><path d="M43 32H53L58 85H44Z" fill="#c97830"/><path d="M11 45H35V65H11Z" fill="#fffadd"/><path d="M15 51H31M15 58H27" stroke="#67978e" stroke-width="3"/></g></g><g transform="translate(293 0)"><g class="box" style="--n:4"><path d="M16 36V20Q29 1 42 20V36" fill="none" stroke="#0e5a60" stroke-width="4"/><path d="M5 32H53L58 85H0Z" fill="#ffd153"/><path d="M43 32H53L58 85H44Z" fill="#c97830"/><path d="M11 45H35V65H11Z" fill="#fffadd"/><path d="M15 51H31M15 58H27" stroke="#67978e" stroke-width="3"/></g></g></g><use href="#bags" x="-355"/></g></svg></figure><h2>同样是送餐，工作怎样安排</h2><p>2023 年，饿了么披露活跃骑手超过 400 万人。到 2026 年 1 月，《工人日报》报道京东外卖的全职骑手超过 15 万人。前者看接单活跃情况，后者看全职人员，两者不能相加或用来比较平台的就业规模。</p><figure class="report-graphic arrangements"><figcaption>校内配送可以怎样安排</figcaption><svg viewBox="0 0 360 140" aria-hidden="true"><path d="M180 63V91H54V108M180 91H306V108M180 89V108" stroke="#258b7c" stroke-width="3" fill="none"/><rect x="129" y="17" width="102" height="51" fill="#126067"/><path fill="#f9bc39" d="M125 8H235L250 34H110Z"/><path d="M134 11L124 32M152 11L147 32M171 11L170 32M189 11L190 32M208 11L213 32M226 11L236 32" stroke="#fff9dc" stroke-width="12"/><text x="180" y="57">校园食堂</text><g class="box" style="--n:0"><rect x="0" y="105" rx="17" width="108" height="34" fill="#13696c"/><text x="54" y="127">商家自送</text></g><g class="box" style="--n:1"><rect x="126" y="105" rx="17" width="108" height="34" fill="#13696c"/><text x="180" y="127">学生兼职</text></g><g class="box" style="--n:2"><rect x="252" y="105" rx="17" width="108" height="34" fill="#13696c"/><text x="306" y="127">骑手驻点</text></g></svg></figure><p>当用户在学校里点餐，送餐人又是谁？华东师范大学转载的报道显示，高校食堂接入线上点餐后，校内有商家自行配送、学生兼职和骑手驻点等安排。到了交付环节，一些学校还设置了智能取餐柜。</p><p>订单数量的变化，并不必然等同于新增岗位数量的变化。要理解平台经济如何影响劳动，还需要进入具体的工作场景。</p></div></section><nav class="pager"><a href="data.html" data-step="-1"><small></small><strong></strong></a><a href="film.html" data-step="1"><small></small><strong></strong></a></nav></main></div>
+<div class="annual"><svg viewBox="0 0 135 111" aria-hidden="true"><image data-ink="../image/ink/pl-annual.webp" x="12" y="0" width="107" height="110.715" preserveAspectRatio="xMidYMid meet" /><text x="87.5" y="94" text-anchor="middle" font-size="25" font-weight="800" fill="#7e4b1f">¥</text></svg><div>全年配送服务收入<strong>约 <b>980.65</b> 亿元</strong></div></div>
+<div class="peak"><div>立秋当天 · 即时配送订单峰值<strong>约 <b>9800</b> 万单</strong></div><svg viewBox="0 0 135 111" aria-hidden="true"><image data-ink="../image/ink/pl-peak.webp" x="8" y="2" width="117" height="107.789" preserveAspectRatio="xMidYMid meet" /></svg></div></figure><p>美团《2024 年度报告》披露，当年配送服务收入约为 980.65 亿元。另据公司年度业绩发布，立秋当天即时配送订单量达到全年单日峰值，约 9800 万单。</p><p>前一个数字记录企业的配送业务收入，后一个记录高峰当天的配送需求，范围还包括餐饮以外的即时零售。要看高峰怎样改变工作，还得走到接单的一端。</p><p>《新华每日电讯》2025 年走访的一位商家说，店里原来平均每天出约 100 单，后来一天能出 150 至 160 单。订单多起来，店员要多做的备餐和打包工作也随之增加。</p><figure class="report-graphic counter"><figcaption>《新华每日电讯》走访商家的日出单量</figcaption><div><b>约 <span>100</span> 单</b>原来平均每天</div><div><b><span>150</span> 至 <span>160</span> 单</b>后来一天能出</div><svg viewBox="0 0 360 103" aria-hidden="true">
+ <image data-ink="../image/ink/pl-belt.webp" x="0" y="69" width="360" height="34.785" preserveAspectRatio="xMidYMid meet" /><path stroke="#8d551c" stroke-width="1.7" stroke-dasharray="10 9" opacity=".51" class="rollers" d="M-38 72H398"/>
+ <g class="conveyor"><g id="bags"><g class="box" style="--n:0"><image data-ink="../image/ink/pl-conveyor-1.webp" x="11" y="5.664" width="51" height="65.336" preserveAspectRatio="xMidYMid meet" /></g><g class="box" style="--n:1"><image data-ink="../image/ink/pl-conveyor-4.webp" x="82" y="10.875" width="51" height="60.125" preserveAspectRatio="xMidYMid meet" /></g><g class="box" style="--n:2"><image data-ink="../image/ink/pl-conveyor-2.webp" x="153" y="11.267" width="51" height="59.733" preserveAspectRatio="xMidYMid meet" /></g><g class="box" style="--n:3"><image data-ink="../image/ink/pl-conveyor-3.webp" x="224" y="12.321" width="51" height="58.679" preserveAspectRatio="xMidYMid meet" /></g><g class="box" style="--n:4"><image data-ink="../image/ink/pl-conveyor-5.webp" x="295" y="14.621" width="51" height="56.379" preserveAspectRatio="xMidYMid meet" /></g></g><use href="#bags" x="-355"/></g>
+</svg></figure><h2>同样是送餐，工作怎样安排</h2><p>2023 年，饿了么披露活跃骑手超过 400 万人。到 2026 年 1 月，《工人日报》报道京东外卖的全职骑手超过 15 万人。前者看接单活跃情况，后者看全职人员，两者不能相加或用来比较平台的就业规模。</p><figure class="report-graphic arrangements"><figcaption>校内配送可以怎样安排</figcaption><svg viewBox="0 0 360 176" aria-hidden="true">
+ <path d="M180 100V124H54V144M180 124H306V144M180 123V144" stroke="#446958" stroke-width="2.3" fill="none"/>
+ <image data-ink="../image/ink/pl-cafeteria.webp" x="114" y="0" width="132" height="115.246" preserveAspectRatio="xMidYMid meet" /><text x="177.5" y="30.5">校园食堂</text>
+ <g class="box" style="--n:0"><image data-ink="../image/ink/pl-swatch-1.webp" x="0" y="136" width="108" height="37" preserveAspectRatio="none" /><text x="54" y="160">商家自送</text></g><g class="box" style="--n:1"><image data-ink="../image/ink/pl-swatch-2.webp" x="126" y="136" width="108" height="37" preserveAspectRatio="none" /><text x="180" y="160">学生兼职</text></g><g class="box" style="--n:2"><image data-ink="../image/ink/pl-swatch-3.webp" x="252" y="136" width="108" height="37" preserveAspectRatio="none" /><text x="306" y="160">骑手驻点</text></g>
+</svg></figure><p>当用户在学校里点餐，送餐人又是谁？华东师范大学转载的报道显示，高校食堂接入线上点餐后，校内有商家自行配送、学生兼职和骑手驻点等安排。到了交付环节，一些学校还设置了智能取餐柜。</p><p>订单数量的变化，并不必然等同于新增岗位数量的变化。要理解平台经济如何影响劳动，还需要进入具体的工作场景。</p></div></section><nav class="pager" aria-label="继续阅读"><a href="film.html" data-step="1" draggable="false"><span>继续上滑，阅读下一篇</span><strong class="sr-only"></strong><svg aria-hidden="true" viewBox="0 0 24 13"><path d="M2 2 12 11 22 2"/></svg></a></nav></main></div>
+<dialog id="chapterDrawer" aria-label="阅读目录">
+  <div class="drawer-width">
+    <div class="drawer-panel">
+      <div class="drawer-tools">
+        <a class="drawer-topic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 6-6 6 6 6M19 6l-6 6 6 6"/></svg>上一专题</a>
+        <a class="drawer-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>上一篇</a>
+      </div>
+      <nav class="drawer-list" aria-label="全部专题"></nav>
+      <div class="drawer-links">
+        <a class="drawer-home" data-menu href="../index.html#menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></svg>点单目录</a>
+        <a class="drawer-cover" href="../index.html">返回标题</a>
+      </div>
+      <button type="button" class="drawer-close" aria-label="收起侧边栏" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10c7 0 8 9 .4 9h-2"/></svg>
+      </button>
+    </div>
+  </div>
+</dialog>
 <script>
 
-const page=2, files=["city","data","platform","film","story","route","ride","rider","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮与配送服务","校园餐饮数字化与劳动生态","换你来送这一单","跑完最后一单","订单没有记下的事","你看见了什么？"];
+const page=2, files=["city","data","platform","film","route","ride","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮数字化与劳动生态","换你来送这一单","订单没有记下的事","你看见了什么？"];
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const params=new URLSearchParams(page<0?location.hash.split('?')[1]||'':location.search)
-const picks=[...new Set((params.get('list')||'').split('-').filter(x=>/^\d+$/.test(x)&&Number(x)<files.length).map(Number))]
-const url=(n,custom=false)=>(page<0?'html/':'')+files[n]+'.html'+(picks.length?'?list='+picks.join('-')+(custom?'&play=1':''):'')
-const menuUrl=n=>(page<0?'':'../')+'index.html#menu?at='+n+(picks.length?'&list='+picks.join('-'):'')
+// 链接沿用旧编号。原采访小票（4）并入校园报道（3），已撤下的 7 不进读单。
+const storyIds=[0,1,2,3,5,6,8,9]
+function toPage(value){
+  if(!/^\d+$/.test(value))return -1
+  const id=Number(value)
+  return storyIds.indexOf(id===4?3:id)
+}
+const picks=[...new Set((params.get('list')||'').split('-').map(toPage).filter(x=>x>=0))]
+const playList=params.has('play')&&picks.includes(page)
+const listKey=()=>picks.map(i=>storyIds[i]).join('-')
+const url=(n,custom=false)=>(page<0?'html/':'')+files[n]+'.html'+(picks.length?'?list='+listKey()+(custom?'&play=1':''):'')
+const menuUrl=n=>(page<0?'':'../')+'index.html#menu?at='+(storyIds[n]??0)+(picks.length?'&list='+listKey():'')
 const audio=$('audio'), sound=all('.music-toggle,.menu-sound')
 function updateMusic(){
   for(const b of sound){
@@ -359,18 +503,242 @@ addEventListener('pagehide',()=>{
   audio.pause()
 })
 if(page>=0){
-  const queue=params.has('play')&&picks.includes(page)?picks:files.map((_,i)=>i)
+  const queue=playList?picks:files.map((_,i)=>i)
   const at=queue.indexOf(page)
   const home=menuUrl(page)
   for(const a of all('[data-menu]'))a.href=home
-  for(const a of all('[data-go]'))a.href=url(Number(a.dataset.go),params.has('play')&&picks.includes(Number(a.dataset.go)))
-  for(const a of all('[data-step]')){
-    const n=queue[at+Number(a.dataset.step)]
-    a.href=n===undefined?home:url(n,params.has('play'))
-    a.querySelector('strong').textContent=n===undefined?'点单目录':titles[n]
-    a.querySelector('small').textContent=n===undefined?'回到':(Number(a.dataset.step)>0?'下一篇':'上一篇')
+  for(const a of all('[data-go]'))a.href=url(Number(a.dataset.go),playList&&picks.includes(Number(a.dataset.go)))
+  {
+    const root=document.documentElement,sheet=$('.h5-container'),link=$('.pager a[data-step="1"]')
+    const bed=$('.pull-bed'),note=bed.querySelector('b'),prev=queue[at-1],next=queue[at+1]
+    const back=prev===undefined?'回到目录':'返回上一篇'
+    const forward=next===undefined?'回到目录':'阅读下一篇'
+    const destination=next===undefined?'点单目录':titles[next]
+    link.href=next===undefined?home:url(next,playList)
+    link.querySelector('strong').textContent=destination
+    link.querySelector('span').textContent='继续上滑，'+forward
+    link.setAttribute('aria-label','点击或上滑，'+forward+(next===undefined?'':'，'+destination))
+    bed.querySelector('small').textContent=prev===undefined?'点单目录':titles[prev]
+    const ignore='a,button,[role=button],input,textarea,select,label,video,audio,[contenteditable],.pager,.swap,#receipt,.voice-person,.voice-actions,.occupation-explorer,.board,.grab,.bag-picks,.ride-actions,.ride-guide,.summary-slip,.ride-bill,.credit-pan,dialog,.change-page'
+    const blocked=()=>document.fullscreenElement||window.visualViewport?.scale>1.01||$('#chapterDrawer[open],.change-page:not([hidden])')
+    const canPull=el=>scrollY<=.5&&sheet.contains(el)&&!el.closest(ignore)
+    const limit=()=>Math.max(94,Math.min(128,innerHeight*.145))
+    let drag,rolling,locked=false,cancelTimer,wheelTimer,exitTimer,recoverTimer
+    let lastWheel=-Infinity,preventTap=0
+    function restore(){
+      clearTimeout(cancelTimer)
+      root.classList.remove('pulling','pull-cancel')
+      root.style.removeProperty('--lift')
+      root.style.removeProperty('--reveal')
+      bed.classList.remove('ready')
+    }
+    function rebound(){
+      link.classList.remove('turn-armed')
+      if(!root.classList.contains('pulling'))return
+      if(motion.matches){restore();return}
+      root.classList.add('pull-cancel')
+      root.style.setProperty('--lift','0px')
+      root.style.setProperty('--reveal','0')
+      clearTimeout(cancelTimer)
+      cancelTimer=setTimeout(restore,270)
+    }
+    function pull(distance,wheel=false){
+      const goal=limit(),ready=distance>=goal,fraction=Math.min(distance/goal,1)
+      const y=ready?goal*.75+Math.min(44,Math.sqrt(distance-goal)*3.8):distance*(.86-.11*fraction)
+      root.classList.add('pulling')
+      root.style.setProperty('--lift',y.toFixed(2)+'px')
+      root.style.setProperty('--reveal',Math.min(1,fraction*1.65))
+      bed.classList.toggle('ready',ready)
+      const hint=wheel?(ready?'停止滚动，':'继续向上滚动，'):(ready?'松开，':'继续下拉，')
+      if(note.textContent!==hint+back)note.textContent=hint+back
+      return ready
+    }
+    function interrupt(){
+      drag=rolling=null
+      clearTimeout(wheelTimer)
+      if(!locked)rebound()
+    }
+    function reset(){
+      clearTimeout(exitTimer)
+      clearTimeout(recoverTimer)
+      locked=false
+      preventTap=0
+      lastWheel=-Infinity
+      interrupt()
+      restore()
+      root.classList.remove('turning','turn-exit')
+      root.style.removeProperty('--turn-base')
+    }
+    function turn(dir){
+      if(locked||root.dataset.turn||blocked())return
+      locked=true
+      clearTimeout(wheelTimer)
+      clearTimeout(cancelTimer)
+      drag=rolling=null
+      const to=dir==='next'?link.href:new URL(prev===undefined?home:url(prev,playList),location.href).href
+      root.classList.add('turning')
+      recoverTimer=setTimeout(reset,9000)
+      if(motion.matches){location.assign(to);return}
+      let local=!('onpagereveal' in window&&'onpageswap' in window)
+      try{sessionStorage.setItem('order:page-turn',JSON.stringify({to,dir,at:Date.now()}))}catch{local=true}
+      if(!local){
+        // 等待当前触摸序列结束再切换文档，连点期间保持锁定。
+        exitTimer=setTimeout(()=>location.assign(to),85)
+        return
+      }
+      // 不支持跨文档过渡时，分两段完成离开和入场。
+      root.style.setProperty('--turn-base',scrollY+'px')
+      root.classList.add('turn-exit')
+      const offset=dir==='next'?'-19vh':'19vh'
+      for(const el of [sheet,$('.music-toggle')]){
+        el?.animate?.([{translate:'0 '+(el===sheet?'0px':'var(--lift,0px)'),opacity:1},{translate:'0 '+offset,opacity:.25}],{duration:170,easing:'ease-in',fill:'forwards',id:'turn-away'})
+      }
+      exitTimer=setTimeout(()=>location.assign(to),165)
+    }
+    function onReset(){
+      for(const a of document.getAnimations?.()||[])if(a.id==='turn-away')a.cancel()
+      reset()
+    }
+    addEventListener('pagehide',onReset)
+    addEventListener('pageshow',event=>{if(event.persisted)onReset()})
+    addEventListener('blur',interrupt)
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()})
+
+    // 整次手势只在按下时判定起点。正文滚动到边界也不会接管正在进行的手势。
+    sheet.addEventListener('touchstart',e=>{
+      if(locked||root.dataset.turn)return
+      if(drag||rolling)interrupt()
+      if(e.touches.length!==1||blocked())return
+      const nextHit=link.contains(e.target)
+      if(!nextHit&&!canPull(e.target))return
+      restore()
+      const p=e.touches[0]
+      drag={x:p.clientX,y:p.clientY,id:p.identifier,next:nextHit,moving:false}
+      if(nextHit)preventTap=0
+    },{passive:true})
+    function measure(p){
+      const dx=Math.abs(p.clientX-drag.x),dy=(p.clientY-drag.y)*(drag.next?-1:1)
+      if(!drag.moving&&Math.max(dx,Math.abs(dy))<6)return 0
+      if(drag.next)preventTap=performance.now()+520
+      if(dx>Math.abs(dy)*.85||dy<=0||(!drag.next&&scrollY>.5)||blocked()){interrupt();return 0}
+      drag.moving=true
+      return dy
+    }
+    sheet.addEventListener('touchmove',e=>{
+      if(!drag)return
+      if(e.touches.length!==1||!e.cancelable){interrupt();return}
+      const d=measure(e.touches[0])
+      if(!d)return
+      e.preventDefault()
+      if(drag.next)link.classList.toggle('turn-armed',d>=56)
+      else pull(d)
+    },{passive:false})
+    sheet.addEventListener('touchend',e=>{
+      if(!drag)return
+      const p=e.changedTouches[0]
+      if(!p||p.identifier!==drag.id||e.touches.length){interrupt();return}
+      const nextHit=drag.next,d=measure(p)
+      if(!d){interrupt();return}
+      if(e.cancelable)e.preventDefault()
+      if(d>=(nextHit?56:limit()))turn(nextHit?'next':'prev')
+      else interrupt()
+    },{passive:false})
+    sheet.addEventListener('touchcancel',interrupt,{passive:true})
+    link.addEventListener('click',e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+      e.preventDefault()
+      if(e.detail&&performance.now()<preventTap)return
+      turn('next')
+    })
+    // 滚轮连续事件视作同一次操作。进入提示区或碰到页首时，必须先停下再滚动。
+    document.addEventListener('wheel',e=>{
+      const now=performance.now(),fresh=now-lastWheel>310
+      lastWheel=now
+      if(locked||drag||root.dataset.turn)return
+      if(e.ctrlKey||e.altKey||e.shiftKey||!e.deltaY||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||blocked()){if(rolling)interrupt();return}
+      const nextHit=e.deltaY>0
+      if(fresh&&!rolling){
+        if(nextHit?!link.contains(e.target):!canPull(e.target))return
+        restore()
+        rolling={next:nextHit,distance:0,ready:false}
+      }
+      if(!rolling)return
+      if(nextHit!==rolling.next||(nextHit&&!link.contains(e.target))){interrupt();return}
+      if(e.cancelable)e.preventDefault()
+      const pixels=Math.abs(e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
+      rolling.distance+=Math.min(pixels,nextHit?100:limit()*.62)
+      if(nextHit&&rolling.distance>=82){turn('next');return}
+      if(!nextHit)rolling.ready=pull(rolling.distance,true)
+      clearTimeout(wheelTimer)
+      wheelTimer=setTimeout(()=>{
+        if(rolling?.ready&&!blocked())turn('prev')
+        else interrupt()
+      },310)
+    },{passive:false})
   }
-  if(params.has('play'))$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
+// 迷你目录始终按专题排列；上一篇与页尾的下一篇沿用读单顺序。
+  const opener=$('.drawer-open'),drawer=$('#chapterDrawer'),panel=$('.drawer-panel')
+  const list=$('.drawer-list')
+  const topics=[['新就业形态',0],['新经济形态',2],['配送模拟',5],['群体观察',6]]
+  const jump=n=>url(n,playList&&picks.includes(n))
+  function connect(el,n){
+    if(n===undefined){el.setAttribute('aria-disabled','true');return}
+    el.href=jump(n)
+    el.setAttribute('aria-label',el.textContent+'，'+titles[n])
+  }
+  const group=topics.filter(([,first])=>first<=page).length-1
+  connect($('.drawer-topic'),topics[group-1]?.[1])
+  connect($('.drawer-prev'),queue[at-1])
+  topics.forEach(([name,first],index)=>{
+    const section=document.createElement('section')
+    const h=document.createElement('h2')
+    h.textContent=name
+    section.append(h)
+    const end=topics[index+1]?.[1]??files.length
+    for(let i=first;i<end;i++){
+      const a=document.createElement('a')
+      a.textContent=titles[i]
+      a.href=jump(i)
+      if(i===page){
+        a.setAttribute('aria-current','page')
+        a.onclick=e=>{e.preventDefault();dismiss()}
+      }
+      section.append(a)
+    }
+    list.append(section)
+  })
+  let allowOutsideAt=0,press=null
+  opener.onclick=()=>{
+    if(drawer.open)return
+    press=null
+    allowOutsideAt=performance.now()+650
+    document.documentElement.classList.add('drawer-lock')
+    opener.setAttribute('aria-expanded','true')
+    drawer.showModal()
+    const current=list.querySelector('[aria-current]')
+    list.scrollTop+=current.getBoundingClientRect().top-list.getBoundingClientRect().top
+      -(list.clientHeight-current.offsetHeight)/2
+  }
+  function dismiss(){
+    if(!drawer.open)return
+    drawer.close()
+    document.documentElement.classList.remove('drawer-lock')
+    opener.setAttribute('aria-expanded','false')
+    press=null
+  }
+  $('.drawer-close').onclick=dismiss
+  drawer.oncancel=e=>{e.preventDefault();dismiss()}
+  // 每次展开重新计时。按下和松开都要在空白处，滑动目录不触发关闭。
+  drawer.onpointerdown=e=>{
+    press=!panel.contains(e.target)&&performance.now()>=allowOutsideAt?{x:e.clientX,y:e.clientY}:null
+  }
+  drawer.onpointercancel=()=>{press=null}
+  drawer.addEventListener('click',e=>{
+    if(panel.contains(e.target)||performance.now()<allowOutsideAt)return
+    if(e.detail===0||(press&&Math.hypot(press.x-e.clientX,press.y-e.clientY)<12))dismiss()
+  })
+  window.addEventListener('pagehide',dismiss)
+  if(playList)$('.chapter-count').textContent='读单 '+(at+1)+' / '+queue.length
 }
 ;
 
@@ -410,7 +778,15 @@ const mediaQueue=(()=>{
    },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
    io.observe(el)
  }
- const first={city:'dri-d6eb8d12.webp',platform:'kiosk.webp',film:'15-ed551a72.webp',story:'10-79ca780a.webp',ride:'ready.webp',rider:'rest.webp'}
+ function mount(root){
+   if(!root)return
+   for(const part of root.querySelectorAll("[data-ink]")){
+     const key=part.localName==="image"?"href":"src"
+     part.setAttribute(key,part.dataset.ink)
+     part.removeAttribute("data-ink")
+   }
+ }
+ const first={city:'ink/ct-first.webp',data:'ink/ct-gold.webp',platform:'ink/pl-desk.webp',film:'ink/pl-story-bg.webp',ride:'ink/rd-01-campus.webp',route:'ink/cx-road.webp',after:'ink/ev-bridge.webp',observation:'ink/ev-reed.webp'}
  function hint(link){
    if(limited||!link)return
    const name=link.pathname.split('/').pop().split('.')[0]
@@ -435,8 +811,10 @@ const mediaQueue=(()=>{
      watch.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
    }
  }
- return {prep,decode,idle,near,limited}
+ return {prep,decode,idle,near,mount,limited}
 })()
+;all('.report-graphic').forEach(plate=>mediaQueue.near(plate,()=>mediaQueue.mount(plate),.81))
+
 ;
 
 document.documentElement.classList.add('js')
@@ -475,7 +853,7 @@ addEventListener('scroll',queuePaint,{passive:true})
 addEventListener('resize',queuePaint)
 addEventListener('pageshow',queuePaint)
 addEventListener('load',queuePaint)
-document.addEventListener('focusin',()=>{document.body.classList.remove('quiet');lastY=scrollY})
+document.addEventListener('focusin',e=>{if(!e.target.closest('#chapterDrawer,.drawer-open')){document.body.classList.remove('quiet');lastY=scrollY}})
 if('ResizeObserver'in window)new ResizeObserver(queuePaint).observe(document.body)
 motion.addEventListener?.('change',queuePaint)
 all('.cue').forEach(button=>button.addEventListener('click',()=>{
@@ -491,31 +869,87 @@ paint()
 const theatre=$('.theatre'),cinema=$('.cinema'),panels=all('.cinema figure'),steps=all('.flow-step')
 const markers=[$('.reporting h2'),$('.reporting h2:nth-of-type(2)'),$('.arrangements')]
 const hand=$('.finger'),ring=$('.tapring'),slip=$('.slip'),trace=$('#send-route path'),check=slip.querySelector('strong')
-const lane=$('.cycle'),back=$('.field .scenery'),wheels=all('.hub'),food=all('.meal-line .parcel')
+const lane=$('.cycle'),back=$('.field .scenery'),wheels=all('.cycle .spokes'),food=all('.meal-line .parcel')
 const door=$('.cabinet-door'),bag=$('.take-bag'),phone=$('.mobile'),lit=$('.ok-light')
-const arm=$('.arm'),edge=$('.arm-edge'),sleeve=$('.sleeve'),cuff=$('.cuff'),grip=$('.grip')
 let active=-1,frame=0,start=0,visible=false,travel=0
+function joint(el){
+ const [lower,upper]=el.children
+ function pin(bitmap,x1,y1,x2,y2,baseX,baseY,endX,endY,width){
+  const dx=x2-x1,dy=y2-y1,u=endX-baseX,v=endY-baseY
+  const turn=Math.atan2(dy,dx)*180/Math.PI,axis=-Math.atan2(v,u)*180/Math.PI
+  const length=Math.hypot(dx,dy)/Math.hypot(u,v)
+  bitmap.setAttribute('transform','translate('+x1+' '+y1+') rotate('+turn+') scale('+length+' '+width+') rotate('+axis+') translate('+(-baseX)+' '+(-baseY)+')')
+ }
+ return (sx,sy,wx,wy,u,v,turn,size,ratio=.68,tilt=0,grip=0)=>{
+   v+=Math.abs(grip)
+   const dx=wx-sx,dy=wy-sy,len=Math.max(Math.hypot(dx,dy),.001)
+   const a=Math.min(len*.68,Math.max(len*.32,(u*u+len*len-v*v)/(2*len)))
+   const b=turn*Math.sqrt(Math.max(0,u*u-a*a))
+   const mx=sx+dx*a/len-dy*b/len,my=sy+dy*a/len+dx*b/len
+   const reach=Math.hypot(mx-wx,my-wy)||1
+   const turnWrist=Math.atan2((my-wy)*turn*-1,(mx-wx)*turn*-1)*180/Math.PI
+   wx+=(mx-wx)*Math.abs(grip)/reach;wy+=(my-wy)*Math.abs(grip)/reach
+   pin(upper,sx,sy,mx,my,911,335,1160,462,size*.0091)
+   pin(lower,mx,my,wx,wy,906,757,1288,792,size*.0079)
+   return turnWrist
+ }
+}
+const grip=$('.grip'),carrier=$('.student')
+const getMeal=joint($('.reach-link')),usePhone=joint($('.phone-link'))
+const closedHand=grip.querySelector('.closed-hand'),openHand=grip.querySelector('.open-hand')
+function holdHandle(t){
+ const spread=ease(span(t,.37,.535)),closed=ease(span(t,.56,.665))
+ const open=spread*(1-closed),mix=ease(span(open,.42,.62))
+ openHand.style.opacity=mix;closedHand.style.opacity=1-mix
+ openHand.style.transform='scaleX('+(.89+.11*open)+')'
+ closedHand.style.transform='scaleX('+(1+.13*open)+')'
+}
 function drawPickup(p){
- const scan=ease(span(p,0,.2)),open=ease(span(p,.2,.42))
- const reach=ease(span(p,.38,.62)),take=ease(span(p,.65,.94))
- const x=255-118*reach+62*take,y=206-76*reach+46*take-10*Math.sin(Math.PI*take)
+ holdHandle(p)
+ const scan=ease(span(p,0,.21)),open=ease(span(p,.205,.40))
+ const reach=ease(span(p,.37,.618)),take=ease(span(p,.69,.965))
+ const lift=ease(span(p,.665,.723)),pull=ease(span(p,.716,.882)),settle=ease(span(p,.866,.97))
+ const angle=(-14.7*reach+11.2*take)*Math.PI/180
+ const center=(x,y)=>[316+(x-316)*Math.cos(angle)-(y-239)*Math.sin(angle),239+(x-316)*Math.sin(angle)+(y-239)*Math.cos(angle)]
+ carrier.setAttribute('transform','rotate('+angle*180/Math.PI+' 316 239)')
  door.setAttribute('transform','translate(97 0) scale('+(1-1.88*open)+' 1) translate(-97 0)')
  lit.setAttribute('fill',scan>.9?'#6bf398':'#f5ae37')
- shift(phone,14*(1-scan)+22*open,20*(1-scan)+3*open)
- shift(bag,62*take,46*take-10*Math.sin(Math.PI*take))
- const elbowX=(x+313)*.5+14*(1-reach+take),elbowY=(y+146)*.5+41-23*reach+22*take
- const path='M313 146L'+elbowX+' '+elbowY+'L'+x+' '+y
- arm.setAttribute('d',path);edge.setAttribute('d',path)
- const ux=elbowX-313,uy=elbowY-146
- const segment=k=>(313+ux*k)+' '+(146+uy*k)
- sleeve.setAttribute('d','M313 146L'+segment(.57))
- cuff.setAttribute('d','M'+segment(.62)+'L'+segment(.71))
- shift(grip,x,y)
+ const px=247-22*scan+2*open+8*reach+26*take,py=174-41*scan+96*open
+ const turn=5-9*scan+5*open
+ const far=center(289,137)
+ usePhone(...far,px+9,py+2,54,54,-1,15,.64,.03)
+ phone.setAttribute('transform','translate('+px+' '+py+') rotate('+turn+')')
+ const bx=135+78*pull,by=129-6*lift+54*settle
+ bag.setAttribute('transform','translate('+(bx-135)+' '+(by-129)+') rotate('+(-5*Math.sin(Math.PI*pull))+' 135 129)')
+ const x=262+(bx-262)*reach,y=218+(by-218)*reach-15*Math.sin(Math.PI*reach)
+ const shoulder=center(303,143)
+ const wrist=getMeal(...shoulder,x,y,67,70,-1,20,.61,.027,11)
+ grip.setAttribute('transform','translate('+x+' '+y+') rotate('+(wrist)+')')
 }
+// The seat and the throttle stay fixed. The shoulder follows the torso;
+// the two arm links pivot at the elbow, with constant segment lengths.
+const jacket=$('.scoot-rider'),sleeve=$('.scoot-sleeve'),forearm=$('.scoot-forearm')
+function ridePose(t,pos){
+ const rad=Math.PI/180
+ const lean=motion.matches?0:Math.sin(Math.PI*t*4)*Math.sin(Math.PI*t)*1.15+1.05*Math.sin(Math.PI*pos)+.42*Math.sin(travel*Math.PI*4)
+ const turn=lean*rad
+ const hx=550,hy=549,sx=680,sy=310,ex=770,ey=429,wx=944,wy=444
+ const x=hx+(sx-hx)*Math.cos(turn)-(sy-hy)*Math.sin(turn)
+ const y=hy+(sx-hx)*Math.sin(turn)+(sy-hy)*Math.cos(turn)
+ const dx=wx-x,dy=wy-y,d=Math.hypot(dx,dy)
+ const l1=(ex-sx)**2+(ey-sy)**2,l2=(wx-ex)**2+(wy-ey)**2
+ const a=(l1+d*d-l2)/(2*d),b=Math.sqrt(Math.max(0,l1-a*a))
+ const mx=x+(a*dx-b*dy)/d,my=y+(a*dy+b*dx)/d
+ jacket.setAttribute('transform','rotate('+lean+' '+hx+' '+hy+')')
+ sleeve.setAttribute('transform','translate('+x+' '+y+') rotate('+((Math.atan2(my-y,mx-x)-Math.atan2(ey-sy,ex-sx))/rad)+') translate('+(-sx)+' '+(-sy)+')')
+ forearm.setAttribute('transform','rotate('+((Math.atan2(my-wy,mx-wx)-Math.atan2(ey-wy,ex-wx))/rad)+' '+wx+' '+wy+')')
+}
+
 function draw(t){
  if(active===0){
   const reach=ease(span(t,0,.25)),press=ease(span(t,.25,.31))-ease(span(t,.31,.4)),touch=span(t,.29,.51)
-  shift(hand,(1-reach)*128-press*4,(1-reach)*90+press*4)
+  const release=ease(span(t,.35,.63))
+  shift(hand,(1-reach)*128+(1-press)*4+release*21,(1-reach)*90-(1-press)*4+release*12)
   ring.style.opacity=Math.sin(Math.PI*touch)
   ring.style.transform='scale('+(.24+touch*1.65)+')'
   trace.style.strokeDashoffset=1-ease(span(t,.35,.64))
@@ -530,18 +964,20 @@ function draw(t){
   })
  }else if(active===2){
   const pos=ease(span(t,0,.8))
+  ridePose(t,pos)
   lane.style.transform='translate3d('+(-55+90*pos+17*travel)+'%,0,0)'
-  back.style.transform='translateX('+(-13*t-18*travel)+'%)'
+  back.style.transform='translateX('+(-25*t-49*travel)+'%)'
   wheels.forEach(h=>h.style.transform='rotate('+(pos*690+travel*765)+'deg)')
  }else drawPickup(t)
 }
 function run(now){
  frame=0
- const t=motion.matches?1:clamp((now-start)/[1830,1120,1690,2120][active])
+ const t=motion.matches?1:clamp((now-start)/[2100,1700,2120,2440][active])
  draw(t)
  if(t<1&&visible)frame=requestAnimationFrame(run)
 }
 function prepareScene(i){
+ mediaQueue.mount(panels[i])
  if(panels[i])panels[i].querySelectorAll('img').forEach(img=>mediaQueue.decode(img))
 }
 function selectScene(i){
@@ -585,7 +1021,7 @@ function timeline(){
  }
  const i=scrollY>1&&scrollY+h>=document.documentElement.scrollHeight-2?3:cuts.filter(top=>top<=line).length
  if(active!==i)selectScene(i)
- else if(!frame&&(active===2||motion.matches||performance.now()-start<2300))run(performance.now())
+ else if(!frame&&(active===2||motion.matches||performance.now()-start<2600))run(performance.now())
 }
 follow($('.sequence'),timeline)
 timeline()
