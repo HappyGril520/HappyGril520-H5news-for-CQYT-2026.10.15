@@ -600,7 +600,7 @@ dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
             <button class="startup-loader-retry" type="button" hidden>重新加载</button>
         </div>
     </div>
-    <script>
+    <script data-reader-init>
         (() => {
             const root = document.documentElement;
             const loader = document.querySelector('.startup-loader');
@@ -618,7 +618,7 @@ dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
             try{previous=sessionStorage.getItem(key)===version;sessionStorage.removeItem(key)}catch{}
             const deadline=setTimeout(close,6000)
             const wait=new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(done,1000))))
-            const parsed=new Promise(done=>document.addEventListener('DOMContentLoaded',done,{once:true}))
+            const parsed=document.readyState==='loading'?new Promise(done=>document.addEventListener('DOMContentLoaded',done,{once:true})):Promise.resolve()
             function close(){
                 if(ended)return
                 ended=true
@@ -777,7 +777,242 @@ dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
   </div>
 </dialog>
 
-<script>
+<script data-reader-engine>
+// 播放器只属于当前标签页。翻篇只换正文，音频不脱离文档，也不重新设定时间。
+window.orderReader=(()=>{
+  const audio=document.getElementById('background-music')
+  const root=document.documentElement
+  const home=new URL(document.querySelector('.pull-bed')?'../':'./',location.href)
+  const web=/^https?:$/.test(location.protocol)&&window.fetch&&window.AbortController
+  const paths=new Set(['index.html','city','data','platform','film','route','ride','after','rider','observation']
+    .map(name=>new URL(name==='index.html'?name:'html/'+name+'.html',home).pathname))
+  paths.add(home.pathname)
+  // 初次解析后固定地址，防止历史记录在根目录与 html/ 之间切换时改变音源。
+  audio.src=audio.src
+  let wanted=false,awaitTap=false,notify=()=>{},active=!!history.state?.orderPage
+  function save(){
+    try{sessionStorage.setItem('order-sound',JSON.stringify({enabled:wanted,time:audio.currentTime}))}catch{}
+  }
+  function resume(){
+    if(!wanted||!audio.paused)return
+    if(document.hidden){awaitTap=true;return}
+    awaitTap=false
+    audio.play().catch(err=>{
+      if(err.name==='NotAllowedError'&&wanted)awaitTap=true
+      notify()
+    })
+  }
+  function restore(){
+    let state
+    try{state=JSON.parse(sessionStorage.getItem('order-sound'))}catch{}
+    wanted=!!state?.enabled
+    if(!wanted){audio.pause();notify();return}
+    if(state.time>0&&Math.abs(audio.currentTime-state.time)>.1)audio.currentTime=state.time
+    resume()
+  }
+  function bind(buttons,update){
+    notify=update
+    for(const b of buttons)b.onclick=()=>{
+      wanted=audio.paused
+      awaitTap=false
+      if(wanted){
+        for(const v of document.querySelectorAll('video'))v.pause()
+        resume()
+      }else audio.pause()
+      save()
+      notify()
+    }
+    update()
+  }
+  audio.onplay=audio.onpause=()=>notify()
+  addEventListener('pagehide',()=>{pending?.abort();pending=null;save();audio.pause()})
+  addEventListener('pageshow',e=>{if(e.persisted)restore()})
+  // 刷新后如果浏览器要求一次真实手势，只在首个普通手势重试，避免与视频抢声。
+  function retry(){
+    if(awaitTap&&!document.hidden&&![...document.querySelectorAll('video')].some(v=>!v.paused))resume()
+  }
+  document.addEventListener('visibilitychange',retry)
+  document.addEventListener('click',e=>{
+    if(awaitTap&&!e.target.closest('.music-toggle,.menu-sound,video,.ticket-play,.z-action'))retry()
+  },true)
+
+  // 每页的定时器、观察器和全局监听只存活到本页退出。
+  function chapter(){
+    const listeners=[],observers=[]
+    let alive=true
+    const api={listen(target,name,handler,opts){
+      if(!alive)return
+      target.addEventListener(name,handler,opts)
+      listeners.push([target,name,handler,opts])
+    }}
+    api.addEventListener=(...args)=>api.listen(window,...args)
+    const timers=[]
+    for(const [set,clear] of [['setTimeout','clearTimeout'],['setInterval','clearInterval'],['requestAnimationFrame','cancelAnimationFrame'],['requestIdleCallback','cancelIdleCallback']]){
+      if(!window[set])continue
+      const ids=new Set()
+      api[set]=(fn,...args)=>{
+        if(!alive)return 0
+        const id=window[set]((...a)=>{
+          if(set!=='setInterval')ids.delete(id)
+          if(alive)fn(...a)
+        },...args)
+        ids.add(id)
+        return id
+      }
+      api[clear]=id=>{ids.delete(id);window[clear](id)}
+      timers.push(()=>ids.forEach(api[clear]))
+    }
+    for(const k of ['IntersectionObserver','ResizeObserver','MutationObserver']){
+      if(window[k])api[k]=function(fn,options){
+        const observer=new window[k]((...args)=>{if(alive)fn(...args)},options)
+        observers.push(observer)
+        return observer
+      }
+    }
+    api.leave=()=>{
+      for(const [target,name,fn,opts] of listeners){
+        target.removeEventListener(name,fn,opts)
+        if(name==='pagehide')fn.call(target,new Event('pagehide'))
+      }
+      alive=false
+      for(const ob of observers)ob.disconnect()
+      for(const cancel of timers)cancel()
+      for(const v of document.querySelectorAll('video'))v.pause()
+      notify=()=>{}
+    }
+    return api
+  }
+  let scope=chapter(),pending=null,referrer=document.referrer
+  let current=history.state?.orderPage,entry=0,displayed=location.pathname+location.search
+  const positions=new Map()
+  const here=()=>({y:scrollY,feed:document.querySelector('.feed')?.scrollTop,rail:document.querySelector('aside')?.scrollTop})
+  const nextId=()=>Date.now()+'-'+(++entry)
+  const attrs=(el,other)=>{
+    for(const a of Array.from(el.attributes))el.removeAttribute(a.name)
+    for(const a of other.attributes)el.setAttribute(a.name,a.value)
+  }
+  function mount(doc,url,back,dir){
+    const dest=back?history.state?.orderPage:nextId()
+    const pos=positions.get(dest)
+    positions.set(current,here())
+    if(positions.size>80)positions.delete(positions.keys().next().value)
+    scope.leave()
+    if(!back)referrer=location.href
+    for(const n of Array.from(document.body.childNodes))if(n!==audio)n.remove()
+    document.head.querySelectorAll(':scope > style,:scope > link[rel=preload]').forEach(n=>n.remove())
+    if(!back)history.pushState({orderPage:dest},'',url)
+    current=dest
+    displayed=location.pathname+location.search
+    document.title=doc.title
+    attrs(root,doc.documentElement)
+    attrs(document.body,doc.body)
+    if(dir)root.dataset.turn=dir
+    for(const n of doc.head.querySelectorAll(':scope > style,:scope > link[rel=preload]'))document.head.append(document.importNode(n,true))
+    // 仅执行同源专题页标明的初始化脚本，不重复注册宿主播放器。
+    const scripts=Array.from(doc.body.querySelectorAll('script[data-reader-init]'),n=>n.textContent)
+    doc.body.querySelectorAll('script,audio').forEach(n=>n.remove())
+    const fragment=document.createDocumentFragment()
+    for(const n of doc.body.childNodes)fragment.append(document.importNode(n,true))
+    document.body.append(fragment)
+    const place=()=>{
+      scrollTo({top:pos?.y||0,behavior:'instant'})
+      if(pos?.feed!=null)document.querySelector('.feed')?.scrollTo(0,pos.feed)
+      if(pos?.rail!=null)document.querySelector('aside')?.scrollTo(0,pos.rail)
+    }
+    place()
+    scope=chapter()
+    for(const text of scripts){
+      const script=document.createElement('script')
+      script.textContent=text
+      document.body.append(script)
+      script.remove()
+    }
+    if(pos)scope.requestAnimationFrame(place)
+    if(!pos&&url.hash&&!url.hash.startsWith('#menu'))document.getElementById(url.hash.slice(1))?.scrollIntoView()
+    if(audio.paused)resume()
+  }
+  async function load(url,dir,back){
+    pending?.abort()
+    const job=pending=new AbortController()
+    const timeout=setTimeout(()=>job.abort(),8000)
+    try{
+      async function readPage(address){
+        const res=await fetch(address,{signal:job.signal,mode:'same-origin',redirect:'error'})
+        if(!res.ok)throw Error('HTTP '+res.status)
+        return new DOMParser().parseFromString(await res.text(),'text/html')
+      }
+      let doc=await readPage(url)
+      if(!doc.querySelector('script[data-reader-init]')){
+        // 发布期间，旧的缓存页可能还不支持同页换篇。
+        const fresh=new URL(url)
+        fresh.searchParams.set('_reader','1')
+        doc=await readPage(fresh)
+      }
+      if(!doc.querySelector('script[data-reader-init]')||!doc.getElementById('background-music'))throw Error('version')
+      if(pending!==job)return
+      clearTimeout(timeout)
+      const swap=()=>{if(job===pending)mount(doc,url,back,dir)}
+      if(dir&&document.startViewTransition){
+        const t=document.startViewTransition(swap)
+        await t.updateCallbackDone
+        const owner=scope
+        const clear=()=>{if(owner===scope)delete root.dataset.turn}
+        t.finished.then(clear,clear)
+      }else{
+        swap()
+        if(dir){
+          root.classList.add('turn-local')
+          scope.setTimeout(()=>{root.classList.remove('turn-local');delete root.dataset.turn},340)
+        }
+      }
+    }catch(e){
+      // 网络故障或旧版缓存时保留可直接打开的原始链接。
+      if(pending===job){
+        if(back||url.href===location.href)location.reload()
+        else location.assign(url)
+      }
+    }finally{
+      clearTimeout(timeout)
+      if(pending===job)pending=null
+    }
+  }
+  function visit(href,dir=''){
+    // 开关暂时关闭时也保留站内历史，支持在后面的章节开启音乐再回读。
+    if(!web)return false
+    const url=new URL(href,location.href)
+    if(url.origin!==home.origin||!paths.has(url.pathname)||url.pathname===location.pathname&&url.search===location.search)return false
+    if(!current){
+      current=nextId()
+      history.replaceState({...history.state,orderPage:current},'')
+    }
+    history.scrollRestoration='manual'
+    active=true
+    load(url,dir,false)
+    return true
+  }
+  document.addEventListener('click',e=>{
+    if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return
+    const a=e.target.closest('a[href]')
+    if(!a||a.hasAttribute('download')||a.target&&a.target!=='_self')return
+    if(visit(a.href))e.preventDefault()
+  })
+  addEventListener('popstate',e=>{
+    if(!active)return
+    // 同一篇内的锚点沿用当前页面。快速回退又前进时，丢弃尚未返回的旧请求。
+    if(e.state?.orderPage===current||(!e.state?.orderPage&&location.pathname+location.search===displayed)){
+      pending?.abort()
+      pending=null
+      if(!e.state?.orderPage)history.replaceState({...e.state,orderPage:current},'')
+      return
+    }
+    if(!e.state?.orderPage){location.reload();return}
+    load(new URL(location.href),'',true)
+  })
+  restore()
+  return {bind,visit,resume,get scope(){return scope},get referrer(){return referrer}}
+})()
+</script><script data-reader-init>
+;(({listen,addEventListener,setTimeout,clearTimeout,setInterval,clearInterval,requestAnimationFrame,cancelAnimationFrame,requestIdleCallback,IntersectionObserver,MutationObserver,ResizeObserver})=>{
 const page=-1, files=["city","data","platform","film","route","ride","after","rider","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮数字化与劳动生态","换你来送这一单","订单没有记下的事","跑完最后一单","你看见了什么？"];
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -803,20 +1038,7 @@ function updateMusic(){
     b.setAttribute('aria-label',b.title)
   }
 }
-for(const b of sound)b.onclick=()=>{
-  if(!audio.paused)audio.pause()
-  else{ $('video')?.pause(); audio.play().catch(updateMusic) }
-}
-audio.onplay=audio.onpause=updateMusic
-$('video')?.addEventListener('play',()=>audio.pause())
-try{
-  const state=JSON.parse(sessionStorage.getItem('order-sound'))
-  if(state?.enabled){audio.currentTime=state.time||0;audio.play().catch(updateMusic)}
-}catch{}
-addEventListener('pagehide',()=>{
-  try{sessionStorage.setItem('order-sound',JSON.stringify({enabled:!audio.paused,time:audio.currentTime}))}catch{}
-  audio.pause()
-})
+orderReader.bind(sound,updateMusic)
 if(page>=0){
   const queue=playList?picks:files.map((_,i)=>i)
   const at=queue.indexOf(page)
@@ -917,7 +1139,7 @@ if(page>=0){
             cover.addEventListener('pointerdown', event => {
                 if (event.pointerType === 'mouse' && event.button === 0) mouseY = event.clientY;
             });
-            window.addEventListener('pointerup', event => {
+            listen(window,'pointerup', event => {
                 if (mouseY !== undefined && mouseY - event.clientY > 47) openDirectory();
                 mouseY = undefined;
             });const feed=$('.feed'),cats=all('.category'),rail=all('aside button'),dishes=all('.dish')
@@ -941,7 +1163,7 @@ let step=0,savedTop=0,savedSide=0,example=null,guideTimer=0,guideFrame=0
 const entry=history.state?.orderMenuGuide
 const navType=performance.getEntriesByType('navigation')[0]?.type
 const resuming=Number.isInteger(entry?.step)&&entry.step>=0&&entry.step<lessons.length
-const fromArticle=files.some(name=>document.referrer.split(/[?#]/)[0]===new URL('html/'+name+'.html',location.href).href)
+const fromArticle=files.some(name=>orderReader.referrer.split(/[?#]/)[0]===new URL('html/'+name+'.html',location.href).href)
 // 本地文件常没有 referrer。正文返回时 URL 自带 at，刷新未完引导时则有当前步骤。
 let seen=entry==='done'||navType==='back_forward'||(!resuming&&(params.has('at')||fromArticle))
 try{seen=seen||sessionStorage.getItem(guideKey)==='done'}catch{}
@@ -993,10 +1215,10 @@ function finishGuide(){
   releaseGuide()
 }
 // 刷新保留历史中的步骤。浏览器后退、前进从缓存恢复时，不再补弹或留下交互锁。
-window.addEventListener('pagehide',()=>{
+listen(window,'pagehide',()=>{
   if(example)releaseGuide()
 })
-window.addEventListener('pageshow',event=>{
+listen(window,'pageshow',event=>{
   if(event.persisted){
     if(!seen&&root.classList.contains('opening-directory'))rememberVisit()
     if(example||guide.open)releaseGuide()
@@ -1122,8 +1344,8 @@ backStep.onclick=()=>{if(step>0)goStep(step-1)}
 nextStep.onclick=()=>step===lessons.length-1?finishGuide():goStep(step+1)
 skip.onclick=finishGuide
 guide.oncancel=e=>{e.preventDefault();finishGuide()}
-window.addEventListener('resize',placeGuide)
-if(window.visualViewport)visualViewport.addEventListener('resize',placeGuide)
+listen(window,'resize',placeGuide)
+if(window.visualViewport)listen(visualViewport,'resize',placeGuide)
 function setMenuHash(open){
   const value=open?menuUrl(at).replace('index.html',''):''
   try{history.replaceState(history.state,'',location.href.split('#')[0]+value)}catch{}
@@ -1322,6 +1544,8 @@ const mediaQueue=(()=>{
 })()
 ;
 
+
+})(orderReader.scope)
 </script>
 </body>
 </html>
