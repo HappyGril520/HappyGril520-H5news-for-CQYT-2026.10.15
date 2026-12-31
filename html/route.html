@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" as="image" href="../H5/image/ink/cx-road.webp" fetchpriority="high">
 <title>校园餐饮数字化与劳动生态 · 订单之外</title>
 <style>
 /* 跨文档翻篇，只在从页首或页尾进入时启用。 */
@@ -133,35 +134,256 @@ html{overscroll-behavior-y:none}
 .sheet-film{color:#f9f7e8}.sheet-film .screen p:first-of-type{text-wrap:balance}.headline h1 span{display:block}.sheet-story .campus-photo img{transform-origin:bottom}.campus-photo figcaption{position:relative}.credits h2{margin:0;font-size:14px}.sheet-observation .content-body{padding-bottom:0!important}.sheet-after .endpic{width:100%;height:clamp(260px,46svh,440px)}.sheet-after .endpic img{display:block;width:100%;height:100%;object-fit:cover;object-position:80% 50%}.sheet-after .article>p:nth-child(2){text-wrap:balance}
 
 .quiet .topbar:focus-within{transform:translateX(-50%)}.quiet .music-toggle:focus-visible{transform:none}
-.sheet-route{background:linear-gradient(#a2dfe4,#fff9e5 700px,#fffaf1 75%,#c7e7dd)}
-.headline{padding-bottom:9px}.headline span{display:block}
-.deck{margin:0 0 16px;color:#145664;font-weight:650}
-.comparison{margin-block:12px 26px}
-.comparison [role=group]{display:flex;margin:8px auto 0;width:max-content;background:#fffbef;padding:4px;border-radius:40px;position:relative;z-index:2}
-.comparison button{font-weight:700;padding:10px clamp(9px,3.8vw,23px);font-size:clamp(13px,3.7vw,16px);border-radius:24px}
-.comparison button[aria-pressed=true]{background:var(--amber)}
-.plaza{display:block;width:100%;margin-top:-6px;mask-image:linear-gradient(transparent,#000 16%,#000 93%,transparent)}
-.clouds{animation:float-by 12s alternate ease-in-out infinite}
-@keyframes float-by{to{transform:translateX(38px)}}
+.sheet-route{--pine:#104b51;--honey:#ffd05a;--chalk:#fff9e8;--graphite:#112f3c;background:var(--chalk)}
+.sheet-route img{user-select:none;-webkit-user-drag:none}
+.sheet-route .bottom-gradient-bg{display:none}
+.sheet-route button,.sheet-route a{touch-action:manipulation}
+.journey{background:var(--pine)}
+.comparison{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:var(--vh);min-height:570px;isolation:isolate;text-align:center;background:linear-gradient(#83d2d7 0%,#c9e4d2 31%,#ffedbe 59%,#a5cdbf 73%);color:var(--graphite)}
+.sheet-route .topbar span{color:#163947;background:#fffdf0df;padding-inline:9px;font-weight:730}
+.comparison:before,.dispatch:before,.parts:before,.takeaway:after{content:"";position:absolute;inset:0;pointer-events:none;background:url(../H5/image/ink/wash.webp) 0 0/214px auto;mix-blend-mode:multiply;opacity:.42;z-index:-1}
+.comparison figcaption{width:100%;position:relative;z-index:4;margin-top:calc(var(--safe) + clamp(67px,10.1svh,118px));pointer-events:none;transform:translateY(var(--lift-copy,0));text-align:center}
+.comparison figcaption>*{pointer-events:auto}
+.comparison h1,.case-head h2,.invite{display:flex;align-items:center;justify-content:center}
+.comparison h1{font-size:clamp(16px,4.48vw,21px);font-weight:800;color:#824505;letter-spacing:.03em;margin:0;gap:.5em}
+.comparison h1:before,.comparison h1:after,.invite i{content:"";display:block;width:1.04em;height:3px;border-radius:2px;background:#f5ae17}
+.comparison strong{display:block;margin:clamp(12px,2.6svh,30px) auto 0;font-size:clamp(31px,8.4vw,42px);line-height:1.38;letter-spacing:.03em;font-weight:900}
+.how{margin:clamp(10px,1.9svh,22px) auto clamp(15px,3.1svh,32px)}
+.how p{font-size:clamp(16px,4.4vw,19px);margin:0;line-height:1.9;animation:ink-in .58s ease both}
+.two-ways{display:flex;align-items:stretch;width:min(80%,334px);padding:4px;border-radius:50px;margin:auto;position:relative;background:#fffaf0e8;isolation:isolate;box-shadow:inset 0 0 0 1px #854d131b,0 3px 10px #8553280b}
+.two-ways:before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:40px;background:linear-gradient(135deg,#ffdd68,#ffc433);z-index:-1;transform:translateX(0);transition:transform .45s cubic-bezier(.17,.74,.19,1)}
+.comparison[data-way="1"] .two-ways:before{transform:translateX(100%)}
+.two-ways button{flex:1;line-height:1.27;min-height:40px;font-size:clamp(14px,3.9vw,17px);color:#39535b;font-weight:600;border-radius:38px}
+.two-ways button[aria-pressed="true"]{font-weight:800;color:#122e36}
+.read-on{display:inline-flex;flex-direction:column;align-items:center;font-size:clamp(15px,4.1vw,18px);font-weight:750;letter-spacing:.03em;gap:4px;margin-top:clamp(15px,3.2svh,36px);padding:4px 10px;line-height:1.45;color:#114a4d;opacity:var(--guide-opacity,1)}
+.read-on svg{width:23px;height:14px;stroke:currentColor;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;animation:page-nudge 1.4s infinite ease-in-out}
+.quad{position:absolute;width:100%;left:0;bottom:0;aspect-ratio:400/270;pointer-events:none;z-index:1}
+.quad img,.quad>div{position:absolute}
+.road-drawing{inset:0;mask-image:linear-gradient(transparent,#000 16%);-webkit-mask-image:linear-gradient(transparent,#000 16%)}
+.plaza{display:block;width:100%;height:100%}
 .comparison[data-way="0"] .bike,.comparison[data-way="1"] .stride{display:none}
-.comparison figcaption{margin:15px var(--in) 0;font-size:16px;min-height:5.25em;line-height:1.75}
-.comparison b{display:block;color:#0a5957;font-size:18px}
-.roles{margin:0 0 26px}
-.wages figcaption,.staff figcaption{text-align:center;color:#825216;font-weight:700;font-size:15px}
-.roles div{display:flex;align-items:center;gap:5%;padding:2px 0 17px;border-bottom:1px dashed #cbba96}
-.roles img{display:block;width:22%;height:auto;aspect-ratio:9/10;object-fit:contain;object-position:50% 100%;flex-shrink:0;mask-image:linear-gradient(#000 86%,transparent)}
-.roles p{font-size:16px;line-height:1.75;margin:0}
-.roles b{display:block;color:#006b69}
-.wages,.staff{text-align:center;padding:18px 0 24px;background:linear-gradient(100deg,#fff0c8,#fbebc3);margin:22px 0;position:relative}
-.wages:before,.staff:before{content:"";display:block;position:absolute;top:0;left:0;width:100%;height:6px;background:radial-gradient(circle at 50% 0,#fffaf1 4px,transparent 4.5px) 0 0/5% 100%}
-.wages div{display:grid;grid-template-columns:1fr 1fr;margin-top:17px}
-.wages span{font-size:14px}.wages span+span{border-left:1px dashed #af9764}
-.wages b,.staff strong{display:block;font-size:clamp(20px,5.7vw,26px);color:#075d5c}
-.staff strong{font-size:clamp(18px,5vw,24px);margin:4px 0 12px}
-.staff em{font:900 44px Arial;color:#b05a09}
-.staff span{font-size:clamp(13px,3.5vw,16px);display:inline-block;padding:5px 2%;border-radius:8px;background:#fffaf0;margin:0 1%}
-.takeaway{margin-bottom:0}
-.sheet-route .pager{margin-top:0;background:linear-gradient(#10555d 11%,#ffdc69 11%)}
+.quad img{height:auto}
+.quad .evening-sun{width:29%;aspect-ratio:1;left:15%;top:-15%;border-radius:50%;opacity:.9;background:radial-gradient(circle at 40% 40%,#fffad5 0%,#ffda7a 67%,#ffd06c);box-shadow:0 0 35px #ffda814e;transform:translateY(var(--sun-rise,0))}
+.light-cloud{width:32%;left:1%;top:-6%;opacity:.85;animation:cloud-drift 21s ease-in-out infinite alternate}
+.quad .bough{right:-6%;top:-37%;width:39%;scale:-1 1;transform-origin:50% 60%;translate:var(--branch-shift,0) 0;animation:ripple-bough 6s ease-in-out alternate infinite}
+.quad .meadow{left:-7.5%;bottom:-6.6%;width:27%;transform-origin:50% 95%;translate:var(--grass-shift,0) 0;animation:brush-grass 3.3s infinite ease-in-out alternate}
+.leaves,.swifts{inset:0}
+.swifts i{display:block;position:absolute;top:-28%;width:8.3%;aspect-ratio:11/12;left:36%;animation:flight 16.5s linear infinite}
+.swifts i+i{width:6.7%;left:28%;top:-32%;animation-delay:-.14s}
+.swifts i+i+i{left:30%;top:-21%;width:5.6%;animation-delay:-.24s}
+.swifts i:before{content:"";display:block;width:100%;height:100%;background:url(../H5/image/ink/cx-swallows.webp) 0 0/400% 100% no-repeat;animation:beat .68s steps(4,end) infinite}
+.swifts i+i:before{animation-delay:-.16s;animation-duration:.56s}
+.swifts i+i+i:before{animation-delay:-.38s;animation-duration:.61s}
+.leaves i{position:absolute;width:4.4%;aspect-ratio:206/139;background:url(../H5/image/ink/cx-air-leaf.webp) center/contain no-repeat;right:16%;top:-9%;animation:tumble 8.3s both linear infinite}
+.leaves i+i{animation-duration:10.7s;animation-delay:-5s;right:5%;width:3.6%}
+@keyframes beat{to{background-position:133.3333% 0}}
+@keyframes flight{0%{transform:translate(0,0)}20%{transform:translate(min(20vw,96px),-55%)}49%{transform:translate(min(82vw,394px),65%);opacity:1}49.3%{opacity:0}50%{transform:translate(max(-54vw,-260px),-40%);opacity:0}52%{opacity:1}78%{transform:translate(max(-18vw,-87px),56%)}100%{transform:translate(0,0)}}
+@keyframes tumble{0%{opacity:0;transform:rotate(0)}8%{opacity:1}25%{transform:translate(-560%,470%) rotate(113deg)}46%{transform:translate(-320%,1070%) rotate(330deg)}75%{opacity:.9;transform:translate(-790%,1760%) rotate(520deg)}100%{opacity:0;transform:translate(-600%,2190%) rotate(700deg)}}
+@keyframes cloud-drift{to{transform:translateX(165%)}}
+@keyframes ripple-bough{0%{transform:rotate(-1deg)}100%{transform:rotate(3deg)}}
+@keyframes brush-grass{to{transform:skewX(6deg)}}
+@keyframes ink-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.takeaway{color:#fff8e7;margin:0 calc(-1 * var(--in));padding:36px var(--in) 48px;background:linear-gradient(170deg,#11494f,#11484a);text-align:center;isolation:isolate}
+.takeaway h2{font-size:clamp(21px,5.57vw,27px);letter-spacing:.012em;color:#ffdc70;margin:0 auto 17px}
+.takeaway h2:before{width:40px;margin:0 auto 16px;background:#ffcf3f}
+.takeaway p{font-size:clamp(16px,4.25vw,18px);line-height:1.85;text-align:left;letter-spacing:.02em;margin:0}
+.takeaway p+p{margin-top:.65em}
+.takeaway:before{content:"";position:absolute;bottom:calc(100% - 1px);left:0;right:0;height:9px;background:linear-gradient(to top,#11494f,transparent)}
+.campus-case{position:relative;isolation:isolate;background:#fff9e9}
+.dispatch,.parts{position:relative;isolation:isolate}
+.dispatch{background:linear-gradient(#fff8df 5%,#ffeec8 42%,#105359 51%,#07464d 98%);padding-bottom:38px}
+
+.case-head{position:relative;text-align:center;padding:25px var(--in) 0}
+.case-head h2{font-size:clamp(21px,5.8vw,27px);line-height:1.43;letter-spacing:-.018em;font-weight:880;margin:0;color:var(--graphite)}
+.case-head p{margin:13px auto 14px;line-height:1.8;font-size:clamp(16px,4.2vw,18px);text-align:left}
+.invite{color:#87500d;gap:.55em;font-weight:750;line-height:1.6;font-size:clamp(14px,3.9vw,17px);letter-spacing:.04em}
+.invite i{width:1.5em;height:2px}
+.office{touch-action:pan-y pinch-zoom}
+.office{isolation:isolate;position:relative;aspect-ratio:400/310;overflow:hidden;background:linear-gradient(#ffefcf 0%,#f5e1ba 67%,#07575a 74%,#0b494e 100%)}
+.office img,.pendant,.sunbeams{display:block;position:absolute;pointer-events:none;user-select:none}
+.office img{height:auto}
+.room{width:100%;left:0;top:0;mask-image:linear-gradient(transparent,#000 20%);-webkit-mask-image:linear-gradient(transparent,#000 20%)}
+.pendant{width:12%;height:auto;top:-2%;left:28%;animation:sway 5.2s ease-in-out infinite alternate;transform-origin:50% 0}
+.pendant img{width:100%;position:relative}
+.pendant:after{content:"";position:absolute;top:89%;left:50%;width:28%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#fffbc393;box-shadow:0 0 13px 6px #ffdc6ba8;animation:light 3.3s ease-in-out infinite alternate}
+.sunbeams{inset:0;pointer-events:none;background:linear-gradient(111deg,transparent 25%,#fff1aa57 33%,#fff5c235 36%,transparent 42%,#fff7c640 49%,transparent 58%);animation:glint 10s infinite alternate ease-in-out}
+@keyframes light{to{opacity:.65}}
+@keyframes glint{to{transform:translateX(30%);opacity:.4}}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.office button{position:absolute;top:4%;bottom:0;width:33.3333%;height:95%;display:block;touch-action:pan-y pinch-zoom}
+[data-job=safety]{left:0}
+[data-job=lead]{left:33.3333%}
+[data-job=rider]{left:66.6666%}
+.office button img{width:99%;left:.5%;top:12%;filter:saturate(.87) brightness(.96);transform:translateY(4%) scale(.935);transform-origin:50% 89%;transition:transform .58s cubic-bezier(.22,.8,.18,1),filter .52s}
+.office button[aria-pressed=true] img{transform:translateY(-1.6%) scale(1.035);filter:drop-shadow(1px -2px 3px #fffbcd88)}
+.office button[data-job=rider] img{scale:-1 1}
+.office button[data-job=lead] img{top:10.5%}
+.office button span{position:absolute;bottom:3%;left:50%;translate:-50% 0;z-index:5;font-size:clamp(14px,3.9vw,17px);line-height:1.35;font-weight:780;white-space:nowrap;letter-spacing:.05em;padding:.43em .68em;border-radius:4px;color:#fff8e6;background:#073d43e8;transition:background .28s,color .28s}
+.office button[aria-pressed=true] span{color:#12333a;background:#ffcf4e}
+.office button[aria-pressed=true] span:before{content:"";position:absolute;bottom:calc(100% - 1px);left:calc(50% - 7px);border:7px solid transparent;border-top:0;border-bottom:7px solid #ffcf4e}
+.office button:focus-visible{outline-offset:-4px}
+.office button[aria-pressed=false]:after{content:'+';display:grid;place-items:center;position:absolute;left:50%;translate:-50%;top:55%;width:23px;height:23px;font:700 19px/1 Arial;border-radius:50%;background:#ffce44;color:#203e40;box-shadow:0 0 0 3px #fffeeacc;animation:touch-ring 2.2s ease-out infinite}
+@keyframes touch-ring{0%,100%{box-shadow:0 0 0 2px #fffbeabb,0 0 0 3px #fff8dbb0}65%{box-shadow:0 0 0 2px #fffbeabb,0 0 0 12px #fff8db00}}
+.counter{width:113%;left:-6.5%;top:72.5%;z-index:2}
+.stack,.plant,.board{z-index:3;filter:drop-shadow(0 2px 1px #642c133a)}
+.stack{width:13%;left:23%;bottom:23.2%}
+.plant{width:14%;left:-4%;bottom:22%}
+.board{width:12%;right:26.8%;bottom:20.9%;transform:rotateX(54deg) rotateZ(-12deg)}
+.slip-housing{position:relative;text-align:center;overflow:hidden;padding-bottom:10px}
+.slot{height:10px;background:#052e35;width:91%;margin:auto;border-radius:6px;border-bottom:2px solid #52847d;box-shadow:0 -3px 6px #08393d40}
+.role-answer{width:84%;margin:-6px auto 0;position:relative;display:grid;background:#fff6df url(../H5/image/ink/wash.webp) 50% 30%/210px auto;background-blend-mode:soft-light;box-shadow:inset 0 9px 8px -6px #65471291,0 7px 13px #052d2f2b;padding:20px 5% 19px}
+.role-answer:after{content:"";position:absolute;top:calc(100% - 1px);height:8px;width:100%;left:0;background:radial-gradient(circle at 50% 100%,transparent 4px,#fff6df 4.5px) 0 0/15px 100%}
+.role-answer h3{font-size:clamp(19px,5.1vw,24px);font-weight:850;line-height:1.5;color:#104e51}
+
+.role-answer p,.parts p{font-size:clamp(15px,4.08vw,18px);line-height:1.82;text-align:left;margin:10px 0 0}
+.role-answer p{border-top:1px dashed #af8c4f8c;padding-top:9px}
+.role-answer .answer{grid-area:1/1}
+.role-answer .answer[hidden]{display:block!important;visibility:hidden;pointer-events:none}
+.slip-housing.run .role-answer{animation:paper-out .62s cubic-bezier(.18,.73,.2,1) both}
+@keyframes paper-out{0%{transform:translateY(-96%)}60%{transform:translateY(1.4%)}100%{transform:none}}
+.sheet-route .pager{margin-top:0;background:linear-gradient(176deg,#b9d8c5 0 10%,#ffdc67 10.4% 100%)}
+.office:not(.awake) *,.comparison:not(.awake) *,.relay:not(.awake) *,.office:not(.awake) :after,.comparison:not(.awake) :before,.relay:not(.awake) :after{animation-play-state:paused!important}
+.office img:not([src]){visibility:hidden}
+.office.entered [data-job] img{animation:actor-in .82s cubic-bezier(.25,.72,.26,1) backwards}
+.office.entered [data-job="safety"] img{animation-delay:.1s}
+.office.entered [data-job="rider"] img{animation-delay:.19s}
+@keyframes actor-in{from{translate:0 24px;opacity:0}to{translate:0 0;opacity:1}}
+@media(max-height:760px){
+ .comparison figcaption{margin-top:calc(var(--safe) + 68px)}
+ .comparison strong{margin-top:12px;font-size:clamp(29px,7.8vw,37px)}
+ .how{margin:8px 0 14px}
+ .how p{line-height:1.7;font-size:clamp(15px,4.05vw,18px)}
+ .read-on{margin-top:12px}
+ .office,.relay{scroll-margin-top:57px}
+}
+@media(max-height:815px) and (min-width:430px),(min-aspect-ratio:57/100){
+ .comparison figcaption{margin-top:calc(var(--safe) + 68px)}
+ .comparison strong{margin-top:12px;font-size:clamp(29px,7.6vw,36px)}
+ .how{margin:7px 0 12px}
+ .how p{line-height:1.7;font-size:clamp(15px,4.05vw,18px)}
+ .read-on{margin-top:13px}
+ .swifts i{margin-top:9%}
+ .quad .bough{top:-21%;right:-10%;width:34%}
+ .quad .evening-sun{top:-10%}
+}
+@media(max-height:680px) and (min-width:375px),(max-aspect-ratio:1/2) and (max-height:635px){
+ .comparison{min-height:680px}
+}
+@media(min-aspect-ratio:2/3){
+ .comparison{min-height:760px}
+}
+@media(max-width:352px){
+ .comparison h1{font-size:15px}
+ .comparison figcaption{margin-top:66px}
+ .comparison strong{font-size:28px}
+ .read-on{margin-top:10px}
+ .swifts i{margin-top:9%}
+ .quad .bough{top:-21%;right:-10%;width:34%}
+ .case-head{padding-top:14px}
+ .case-head p{margin:10px auto}
+ .role-answer{width:89%}
+ .takeaway{padding-top:27px}
+ .office button span{letter-spacing:0;padding:.35em .58em}
+ .invite{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .journey{height:auto;min-height:0}
+ .comparison{position:relative;height:max(100svh,min(730px,calc(330px + 77vw)))}
+ .swifts i:before{background-position:0 0}
+ .leaves{display:none}
+ 
+}
+.roster{position:relative;padding:14px var(--in) 27px;text-align:center;background:#fff7dd url(../H5/image/ink/wash.webp) 0 0/224px auto;background-blend-mode:soft-light}
+.roster::before,.parts::after{content:"";position:absolute;left:-5%;bottom:calc(100% - 1px);width:110%;height:23px;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none}
+.roster::before{background:#fff7dd}
+.roster h2{margin:0 auto 12px;font-size:clamp(22px,6.3vw,29px)}
+.roster>p,.parts p,.dispatch .case-head p{font-size:clamp(16px,4.2vw,18px);line-height:1.86;text-align:left;letter-spacing:.015em;margin:12px 0 16px}
+.ledger{position:relative;padding:12px 4% 10px;margin-top:22px;isolation:isolate;background:#13484b url(../H5/image/ink/wash.webp) 40% 10%/192px auto;background-blend-mode:multiply;border-radius:8px;box-shadow:0 4px 0 #0b3035,0 9px 13px -6px #65330466}
+.ledger-tabs{display:flex;align-items:stretch}
+.ledger-tabs button{flex:1;color:#fffbec;min-height:71px;font-size:clamp(14px,3.8vw,17px);font-weight:bold;letter-spacing:.03em;border-radius:4px;transition:background-color .36s,color .36s;line-height:1.5}
+.ledger-tabs button[aria-pressed=true]{background:#ffd066;color:#152f34}
+.ledger-tabs b{display:block;line-height:1.1;font-weight:760;font-size:clamp(26px,7vw,34px);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.ledger-tabs b span{font-size:.85em;margin:0 .08em}
+.ledger-tabs b small{font-size:.53em;margin-left:3px}
+.dots{display:grid;grid-template-columns:repeat(26,1fr);gap:clamp(3px,1.12vw,5px) 1.6%;margin:15px 3% 11px;align-items:center}
+.dots i{display:block;aspect-ratio:1;border-radius:50%;background:#759898;box-shadow:inset 0 1px 1px #1335387a;transition:background .36s,transform .35s,opacity .42s;transition-delay:var(--lag);opacity:.72}
+.ledger[data-view=pool] .dots i,.ledger[data-view=shift] .dots i:nth-child(-n+17){background:#ffd572;transform:scale(1.14);opacity:1;box-shadow:0 1px 3px #0e2527}
+.ledger[data-view=shift] .dots i:nth-child(n+15):nth-child(-n+17){box-shadow:inset 0 0 0 1.4px #ffd572;background:transparent}
+.ledger-hint{display:block;color:#fff3ce;font-size:clamp(13px,3.6vw,16px);font-weight:600;line-height:1.6}
+.ledger.shown .dots i{animation:ring-in .46s var(--lag) backwards}
+@keyframes ring-in{from{opacity:0;scale:.25}65%{scale:1.22}to{scale:1}}
+.dispatch{padding-bottom:48px}
+.parts{text-align:center;padding-bottom:0;background:linear-gradient(#fff2d4 0%,#fff9e8 29%,#ffeaba 60%,#fff1cf 72%,#b9d8c5);isolation:isolate}
+.parts::after{background:#fff2d4}
+.parts .case-head{padding-top:15px}
+.parts #mall-title{font-size:clamp(19px,5.6vw,26px);letter-spacing:-.035em}
+.dateline{font-size:clamp(14px,4vw,17px);font-weight:780;line-height:1.55;color:#934918;margin-bottom:9px;letter-spacing:.06em}
+.relay,.sheet-route .relay button,.ledger,.sheet-route .ledger button,.sheet-route .office button{touch-action:pan-y pinch-zoom}
+.relay{margin-top:19px;scroll-margin:50px;position:relative}
+.era-tabs{position:relative;display:flex;margin:0 var(--in);border-radius:8px;background:#f8e8c4;border:1px solid #95521750;box-shadow:inset 0 1px 5px #64360515;padding:3px}
+.era-tabs::before{content:"";position:absolute;inset:3px 50% 3px 3px;background:var(--pine);border-radius:6px;transition:transform .4s cubic-bezier(.25,.83,.33,1)}
+.relay[data-scale=whole] .era-tabs::before{transform:translateX(100%)}
+.era-tabs button{flex:1;font-size:clamp(15px,4.19vw,19px);font-weight:790;line-height:1.48;color:#693a12;position:relative;padding:7px 0;transition:color .28s;letter-spacing:.02em;border-radius:6px}
+.era-tabs button[aria-pressed=true]{color:#fff6da}
+.era-tabs small{display:block;font-size:.77em;font-weight:640}
+.era-tabs button[aria-pressed=true] small{color:#ffd869}
+.parts .invite{margin:11px auto 13px}
+.mall{position:relative;isolation:isolate;aspect-ratio:1;overflow:hidden;margin:auto;background:#103e41;user-select:none;pointer-events:none}
+.mall img{display:block;position:absolute;width:100%;height:auto;max-width:none}
+.mall img:not([src]){visibility:hidden}
+.atrium{inset:0}
+.stall{position:absolute;overflow:hidden;width:100%;height:25%;left:0}
+.upstairs{bottom:65.25%}
+.downstairs{bottom:19.65%}
+.stall img{transform-origin:50% 93%;bottom:-1.5%;animation:pack-food 4.4s infinite ease-in-out}
+.stall .dumpling{left:42%;width:21%}
+.stall .noodle{left:25%;width:18%;animation-delay:-2s}
+@keyframes pack-food{0%,56%,100%{transform:rotate(-1.1deg)}21%{transform:translateY(2%) rotate(2deg)}71%{transform:translateY(1%) rotate(.9deg)}}
+.kettle{position:absolute;width:8%;height:9%;left:41%;bottom:20%}
+.kettle i{display:block;position:absolute;bottom:0;left:0;width:29%;height:79%;border-radius:60%;opacity:0;background:linear-gradient(0deg,#ffe2a0,#fffde2);filter:blur(4px);animation:boil 2.9s ease-out infinite}
+.kettle i+i{left:26%;animation-delay:-1.71s}
+.kettle i+i+i{left:57%;animation-delay:-.77s}
+@keyframes boil{0%{transform:translateY(22%) scale(.5);opacity:0}29%{opacity:.64}100%{transform:translate(42%,-68%) scale(1.24);opacity:0}}
+.shade{position:absolute;inset:0 26% 48.2% 0;background:#0c2737aa;transition:opacity .7s}
+[data-scale=whole] .shade{opacity:0}
+.crew-tally{position:absolute;top:5%;left:0;background:#083d42f7;line-height:1.35;padding:2.9% 4.4% 2% 5.8%;color:#fff6de;font-size:clamp(14px,3.85vw,18px);font-weight:740;border-radius:0 5px 5px 0;box-shadow:0 3px 9px #250a0045;border-left:4px solid #ffbd38;letter-spacing:.06em}
+.crew-tally div{display:flex;align-items:baseline;gap:.25em;justify-content:center}
+.crew-tally b{font-size:clamp(34px,10vw,49px);line-height:1.2;color:#ffd15b;letter-spacing:0}
+.shaft{position:absolute;left:75%;top:0;width:22.5%;height:100%}
+.car{position:absolute;left:0;width:100%;height:35%;bottom:3.1%;background:linear-gradient(105deg,#e6c58e 0,#fff3c3 40%,#e0b57f 41%,#f6dbac 70%,#f4d490);border:3px solid #204148;border-radius:4px;box-shadow:inset 0 0 9px #63320277,0 2px 0 #eeb364,0 -2px 0 #eeb364}
+.car:before{content:"";position:absolute;left:8%;top:-210%;width:84%;height:210%;border-inline:2px solid #cfb78780}
+.car:after{content:"";position:absolute;top:0;bottom:0;left:0;width:100%;box-shadow:inset 0 0 8px #31160675}
+.car .porter{width:95%;left:2.5%;bottom:.4%;filter:drop-shadow(0 2px 1px #5d320952)}
+.bulb{position:absolute;height:3%;width:45%;top:2%;left:27.5%;border-radius:6px;background:#fffbea;box-shadow:0 2px 10px 4px #fffbc6}
+.gate{position:absolute;inset:0;overflow:hidden}
+.gate:before,.gate:after{content:"";position:absolute;top:0;bottom:0;width:50.2%;background:linear-gradient(108deg,#396365,#244b50 35%,#4c7472 36%,#466e6b 47%,#2b5656 48%);border-inline:1px solid #173d44}
+.gate:before{left:0;transform:translateX(-97%)}
+.gate:after{right:0;transform:translateX(97%)}
+.mall .driver{width:14.4%;right:28%;bottom:3%;scale:-1 1;filter:drop-shadow(1px 3px 2px #6440194a);transform-origin:50% 99%;animation:check-phone 5.4s ease-in-out infinite}
+@keyframes check-phone{0%,45%,100%{transform:rotate(.3deg)}22%{transform:rotate(-1.5deg)}}
+[data-scale=whole] .car{animation:travel-lift 9s ease-in-out infinite}
+[data-scale=whole] .gate:before{animation:door-left 9s ease-in-out infinite}
+[data-scale=whole] .gate:after{animation:door-right 9s ease-in-out infinite}
+@keyframes travel-lift{0%,6%,84%,100%{transform:translateY(0)}30%,60%{transform:translateY(-137%)}}
+@keyframes door-left{0%,30%,60%,84%{transform:translateX(0)}36%,54%,90%,100%{transform:translateX(-97%)}}
+@keyframes door-right{0%,30%,60%,84%{transform:translateX(0)}36%,54%,90%,100%{transform:translateX(97%)}}
+#phase-note{display:grid;position:relative;margin:0;padding:20px var(--in) 19px;background:var(--pine);color:#fff9e7}
+#phase-note>div{grid-area:1/1}
+#phase-note>div[hidden]{display:block!important;visibility:hidden;pointer-events:none}
+#phase-note h3,.conclusion h3{font-size:clamp(20px,5.4vw,26px);line-height:1.5;margin:0;letter-spacing:.01em;font-weight:800;text-align:left}
+#phase-note h3{color:#ffda65}
+#phase-note p,.conclusion p{margin:8px 0 0}
+#phase-note>div:not([hidden]){animation:ink-in .46s ease-out backwards}
+.conclusion{padding:30px var(--in) 34px}
+.conclusion p+p{margin-top:.8em}
+.relay:not(.awake) *,.relay:not(.awake) :before,.relay:not(.awake) :after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){[data-scale=whole] .car{transform:translateY(-137%)}}
+@media(max-width:352px){
+ .parts h2,.case-head h2{font-size:20px}
+ .roster h2{font-size:21px}
+ .ledger-tabs button{font-size:13px}
+ .parts .invite{letter-spacing:0;font-size:13.5px}
+}
 </style>
 <style>
 /* 阅读目录随时可用，正文原有的专题名与计数仍跟随滚动收起。 */
@@ -211,7 +433,7 @@ html.drawer-lock{overflow:hidden;overscroll-behavior:none}
             <path class="speaker-off" d="m16 9 5 6m0-6-5 6"></path>
         </svg>
     </button>
-    <audio id="background-music" src="../audio/BGM.mp3" loop preload="none"></audio><div class="h5-container sheet-route"><div class="bottom-gradient-bg" aria-hidden="true"></div><button type="button" class="drawer-open" aria-haspopup="dialog" aria-controls="chapterDrawer" aria-label="打开阅读目录" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>目录</button><nav class="topbar"><span>新经济形态</span><b class="chapter-count">05 / 08</b></nav>    <div class="reading-progress">
+    <audio id="background-music" src="../H5/audio/BGM.mp3" loop preload="none"></audio><div class="h5-container sheet-route"><div class="bottom-gradient-bg" aria-hidden="true"></div><button type="button" class="drawer-open" aria-haspopup="dialog" aria-controls="chapterDrawer" aria-label="打开阅读目录" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>目录</button><nav class="topbar"><span>新经济形态</span><b class="chapter-count">05 / 09</b></nav>    <div class="reading-progress">
         <div
             class="reading-progress-track"
             id="reading-progress-track"
@@ -222,30 +444,132 @@ html.drawer-lock{overflow:hidden;overscroll-behavior:none}
             aria-valuenow="0"
         >
             <div class="reading-progress-fill" id="reading-progress-fill"></div>
-            <img class="reading-progress-thumb" id="reading-progress-thumb" src="../image/ink/mark-route.webp" alt="" draggable="false">
+            <img class="reading-progress-thumb" id="reading-progress-thumb" src="../H5/image/ink/mark-route.webp" alt="" draggable="false">
         </div>
-    </div><main class="content-body"><header class="headline"><div>现象归纳</div><h1>校园餐饮数字化<span>与劳动生态</span></h1></header>
+    </div><main class="content-body">
 <div class="article">
-<p class="deck">食堂和宿舍之间，多了一段工作</p>
-<figure class="comparison bleed" data-way="0">
-<div role="group" aria-label="切换带餐方式"><button type="button" aria-pressed="true">学生自行带餐</button><button type="button" aria-pressed="false">配送员取餐送达</button></div>
-<svg viewBox="0 0 400 270" class="plaza" role="img" aria-label="校园食堂与宿舍之间的同一段路，切换两种就餐方式看谁带餐"><image class="" x="-3" y="0" width="406" height="271" href="../image/ink/cx-road.webp"/><image class="clouds" x="153" y="15" width="80" height="32" href="../image/ink/cx-cloud.webp"/><g fill="#103e45" opacity=".93"><rect x="31" y="87" width="62" height="30" rx="3"/><rect x="298" y="53" width="62" height="30" rx="3"/></g><g font-size="16" font-weight="700" text-anchor="middle" fill="#fff3cf"><text x="62" y="108">食堂</text><text x="329" y="74">宿舍</text></g><path id="walk" d="M62 190Q68 236 132 236H260Q322 236 330 190" fill="none" stroke="#885D35" stroke-width="2.6" stroke-dasharray="3 5"/><path class="trail" d="M62 190Q68 236 132 236H260Q322 236 330 190" pathLength="1" fill="none" stroke="#156b62" stroke-linecap="round" stroke-width="4"/><g class="walker"><g class="stride"><ellipse cx="0" cy="-1" rx="24" ry="3" fill="#1f303a" opacity=".25"/><g class="ink-step"><g visibility="hidden"><image class="" x="-27.525" y="-91" width="56.25" height="91" href="../image/ink/cx-walk0.webp"/></g><g visibility="hidden"><image class="" x="-20.14" y="-91" width="31.68" height="92.4" href="../image/ink/cx-walk1.webp"/></g><g visibility="visible"><image class="" x="-18.425" y="-91" width="28.45" height="90.6" href="../image/ink/cx-walk2.webp"/></g><g visibility="hidden"><image class="" x="-20.315" y="-91" width="35.63" height="89.7" href="../image/ink/cx-walk3.webp"/></g><g visibility="hidden"><image class="" x="-28.86" y="-91" width="61.72" height="91" href="../image/ink/cx-walk4.webp"/></g><g visibility="hidden"><image class="" x="-19.035" y="-91" width="32.07" height="92.4" href="../image/ink/cx-walk5.webp"/></g><g visibility="hidden"><image class="" x="-17.53" y="-91" width="31.26" height="90.6" href="../image/ink/cx-walk6.webp"/></g><g visibility="hidden"><image class="" x="-23.92" y="-91" width="52.64" height="90" href="../image/ink/cx-walk7.webp"/></g><g visibility="hidden"><image class="" x="-13.078947368421053" y="-91" width="26.157894736842106" height="91" href="../image/ink/cx-stop0.webp"/></g><g visibility="hidden"><image class="" x="-12.88169868554095" y="-91" width="25.7633973710819" height="91" href="../image/ink/cx-stop1.webp"/></g></g></g><g class="bike"><ellipse cx="0" cy="-1" rx="51" ry="3" fill="#1c3240" opacity=".23"/><g transform="translate(-48 -93) scale(.16)"><g transform="translate(134 501)"><g class="axle"><image class="" x="-82" y="-82" width="164" height="164" href="../image/ink/cx-rim.webp"/></g></g><g transform="translate(522 501)"><g class="axle"><image class="" x="-79" y="-79" width="158" height="158" href="../image/ink/cx-rim.webp"/></g></g><image class="" x="0" y="0" width="603" height="584" href="../image/ink/cx-scooter.webp"/></g></g></g></svg>
-<figcaption aria-live="polite"><b>窗口点餐</b>学生到食堂排队，取到午餐，自己带回宿舍。</figcaption></figure>
-<p>过去，学生自己把一餐饭从窗口带走。现在，学生在手机上点好餐，还要有人核对订单、等餐、取餐，再把餐送到约定地点。食堂原有的出餐流程由此多了一个交接环节。</p>
-<h2>同在食堂取餐，时限也不同</h2>
-<figure class="roles">
-<div><img src="../image/ink/cx-role2.webp" decoding="async" loading="lazy" width="180" height="202" alt=""><p><b>校内配送员 A</b>他接到的订单里，抄手和米线的配送时限比大众餐短。赶上忙的时候，留给他送餐的时间会长一些。</p></div></figure>
-<h2>一份送餐工作，两种计酬方式</h2>
-<figure class="wages"><figcaption>配送员 B 的两段经历</figcaption>
-<div><span>校外配送<b>按单计酬</b></span><span>校内配送<b>固定工资</b></span></div></figure>
-<p>对配送员 B 来说，在校外多跑一单，能多一笔收入。换到校内，工资固定，没有提成。这是他个人的两段经历，其他学校和平台的安排可能不同。</p>
-<h2>一所大学怎样安排配送岗位</h2>
-<p>2025 年 10 月，中北大学后勤管理部发布食堂外卖配送服务商遴选公告。学校把食堂取餐点到公寓、办公楼或教学楼前的配送，写进了服务范围。</p>
-<figure class="staff"><figcaption>中北大学 · 服务商人员配置要求</figcaption>
-<strong>至少 <em>1</em> 名专职配送站长</strong>
-<span>食品安全管理人员</span><span>专业配送团队</span></figure>
-<p>一份餐从哪里取、送到哪里，谁来管站点、谁负责配送，校方在遴选服务商时就提出了要求。公告列出的是人员配置条件，实际到岗人数尚不能据此确定。</p>
-<section class="takeaway"><h2>市场需求催生新的就业岗位</h2><p>持续的送餐需求让取餐和交付成为专门的工作。校园餐饮数字化也改变了食堂、配送员与学生之间的分工。校内固定工资和校外按单计酬的经历，说明同一类工作可以有不同的用工和报酬安排。仅凭计酬方式，无法判定具体的劳动关系。</p></section></div><nav class="pager" aria-label="继续阅读"><a href="ride.html" data-step="1" draggable="false"><span>继续上滑，阅读下一篇</span><strong class="sr-only"></strong><svg aria-hidden="true" viewBox="0 0 24 13"><path d="M2 2 12 11 22 2"/></svg></a></nav></main></div>
+  <section class="journey bleed" aria-labelledby="campus-head">
+    <figure class="comparison" data-way="0">
+      <figcaption>
+        <h1 id="campus-head">校园餐饮数字化与劳动生态</h1>
+        <strong>从食堂到宿舍</strong>
+        <div class="how" aria-live="polite" aria-atomic="true">
+          <p>下课后，学生到窗口排队，<br>取到午餐，自己带回宿舍。</p>
+          <p hidden>学生提前在手机上点餐，<br>配送员到窗口取餐，再送到楼下。</p>
+        </div>
+        <div role="group" class="two-ways" aria-label="切换带餐方式">
+          <button type="button" aria-pressed="true">学生自行带餐</button>
+          <button type="button" aria-pressed="false">配送员送餐</button>
+        </div>
+        <a class="read-on" href="#why-jobs">滑动屏幕，继续往下看<svg aria-hidden="true" viewBox="0 0 24 14"><path d="M2 2L12 11L22 2"/></svg></a>
+      </figcaption>
+      <div class="quad">
+        <div class="evening-sun"></div>
+        <img class="light-cloud" src="../H5/image/ink/cx-cloud.webp" alt="" width="300" height="118">
+        <div class="swifts" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="road-drawing"><svg viewBox="0 0 400 270" class="plaza" role="img" aria-label="校园食堂与宿舍之间的同一段路，切换两种就餐方式看谁带餐"><image class="" x="-3" y="0" width="406" height="271" href="../H5/image/ink/cx-road.webp"/><g fill="#103e45" opacity=".93"><rect x="31" y="87" width="62" height="30" rx="3"/><rect x="298" y="53" width="62" height="30" rx="3"/></g><g font-size="16" font-weight="700" text-anchor="middle" fill="#fff3cf"><text x="62" y="108">食堂</text><text x="329" y="74">宿舍</text></g><path id="walk" d="M62 193 C70 229 95 236 132 236 H263 C304 236 324 228 334 191" fill="none" stroke="#815027" stroke-width="2.6" stroke-dasharray="3 5"/><path class="trail" d="M62 193 C70 229 95 236 132 236 H263 C304 236 324 228 334 191" pathLength="1" fill="none" stroke="#156b62" stroke-width="4"/><g class="walker"><g class="stride"><ellipse cx="0" cy="-1" rx="24" ry="3" fill="#1f303a" opacity=".25"/><g class="ink-step"><g visibility="hidden"><svg x="-27.525" y="-91" width="56.25" height="91" viewBox="3 3 136 220" overflow="hidden"><image href="../H5/image/ink/cx-steps.webp" width="1026" height="303"/></svg></g><g visibility="hidden"><svg x="-20.14" y="-91" width="31.68" height="92.4" viewBox="145 3 77 221" overflow="hidden"><image href="../H5/image/ink/cx-steps.webp" width="1026" height="303"/></svg></g><g visibility="visible"><svg x="-18.425" y="-91" width="28.45" height="90.6" viewBox="228 3 69 221" overflow="hidden"><image href="../H5/image/ink/cx-steps.webp" width="1026" height="303"/></svg></g><g visibility="hidden"><svg x="-20.315" y="-91" width="35.63" height="89.7" viewBox="303 3 86 220" overflow="hidden"><image href="../H5/image/ink/cx-steps.webp" width="1026" height="303"/></svg></g><g visibility="hidden"><svg x="-28.86" y="-91" width="61.72" height="91" viewBox="395 3 149 220" overflow="hidden"><image href="../H5/image/ink/cx-steps.webp" width="1026" height="303"/></svg></g><g visibility="hidden"><svg x="-19.035" y="-91" width="32.07" height="92.4" viewBox="550 3 78 221" overflow="hidden"><image href="../H5/image/ink/cx-steps.webp" width="1026" height="303"/></svg></g><g visibility="hidden"><svg x="-17.53" y="-91" width="31.26" height="90.6" viewBox="634 3 76 221" overflow="hidden"><image href="../H5/image/ink/cx-steps.webp" width="1026" height="303"/></svg></g><g visibility="hidden"><svg x="-23.92" y="-91" width="52.64" height="90" viewBox="716 3 127 220" overflow="hidden"><image href="../H5/image/ink/cx-steps.webp" width="1026" height="303"/></svg></g><g visibility="hidden"><svg x="-13.078947368421053" y="-91" width="26.157894736842106" height="91" viewBox="849 3 84 292" overflow="hidden"><image href="../H5/image/ink/cx-steps.webp" width="1026" height="303"/></svg></g><g visibility="hidden"><svg x="-12.88169868554095" y="-91" width="25.7633973710819" height="91" viewBox="939 3 84 297" overflow="hidden"><image href="../H5/image/ink/cx-steps.webp" width="1026" height="303"/></svg></g></g></g><g class="bike"><ellipse cx="0" cy="-1" rx="51" ry="3" fill="#1c3240" opacity=".23"/><g transform="translate(-48 -93) scale(.16)"><g transform="translate(134 501)"><g class="axle"><image class="" x="-82" y="-82" width="164" height="164" preserveAspectRatio="none" href="../H5/image/ink/cx-rim.webp"/></g></g><g transform="translate(522 501)"><g class="axle"><image class="" x="-79" y="-79" width="158" height="158" preserveAspectRatio="none" href="../H5/image/ink/cx-rim.webp"/></g></g><image class="" x="0" y="0" width="603" height="584" href="../H5/image/ink/cx-scooter.webp"/></g></g></g></svg></div>
+        <img class="bough" src="../H5/image/ink/cx-air-branch.webp" alt="" width="464" height="245" decoding="async">
+        <img class="meadow" src="../H5/image/ink/cx-air-grass.webp" alt="" width="406" height="197" decoding="async">
+        <div class="leaves" aria-hidden="true"><i></i><i></i></div>
+      </div>
+    </figure>
+  </section>
+<section class="takeaway" id="why-jobs">
+    <h2>市场需求催生新的就业岗位</h2>
+    <p>多来一单，窗口的师傅多打包一份饭。可要是几栋宿舍楼的学生都想在下课时拿到午餐，得安排多少人来送？</p>
+  </section>
+  <section class="campus-case bleed" aria-labelledby="case-title">
+    <section class="roster" aria-labelledby="shift-title">
+      <h2 id="shift-title">明天的班，今晚排</h2>
+      <p>2024 年秋天，大四学生天星建了个校园骑手群。据澎湃新闻报道，每天晚上，他都会在群里问谁明天有空，再根据预订单和以往的经验安排人手。</p>
+      <div class="ledger" data-view="shift">
+        <div class="ledger-tabs" role="group" aria-label="对照预备骑手和每天排班的人数">
+          <button type="button" data-list="pool" aria-pressed="false" aria-controls="roster-grid">预备骑手<b>130<small>人</small></b></button>
+          <button type="button" data-list="shift" aria-pressed="true" aria-controls="roster-grid">每天排班<b>14<span>–</span>17<small>人</small></b></button>
+        </div>
+        <div class="dots" id="roster-grid" role="img" aria-label="每天排班十四至十七人"></div>
+        <span class="ledger-hint">轻点数字，对比群里和当班的人数</span>
+      </div>
+    </section>
+    <div class="dispatch">
+      <header class="case-head">
+        <h2 id="case-title">一所大学怎样安排配送岗位</h2>
+        <p>配送员出发前，谁在忙？2026 年 4 月，江南大学介绍，食堂外卖上线前，学校和美团已组建团队，分餐配餐、运营和配送都有专人负责。</p>
+        <div class="invite"><i></i>轻点人物，看看各自的工作<i></i></div>
+      </header>
+      <div class="office" role="group" aria-label="江南大学校园外卖分工">
+        <img class="room" data-pic="../H5/image/ink/cx-window.webp" width="936" height="624" alt="">
+        <div class="pendant"><img data-pic="../H5/image/ink/cx-prop-lamp.webp" width="180" height="257" alt=""></div>
+        <div class="sunbeams" aria-hidden="true"></div>
+        <button data-job="safety" aria-controls="role-answer" aria-pressed="false" type="button">
+          <img data-pic="../H5/image/ink/cx-cast-safety.webp" width="329" height="610" alt=""><span>分餐配餐</span>
+        </button>
+        <button data-job="lead" aria-controls="role-answer" aria-pressed="true" type="button">
+          <img data-pic="../H5/image/ink/cx-cast-lead.webp" width="350" height="609" alt=""><span>平台运营</span>
+        </button>
+        <button data-job="rider" aria-controls="role-answer" aria-pressed="false" type="button">
+          <img data-pic="../H5/image/ink/cx-cast-rider.webp" width="325" height="610" alt=""><span>取餐配送</span>
+        </button>
+        <img class="prop counter" data-pic="../H5/image/ink/cx-prop-counter.webp" width="1080" height="234" alt="">
+        <img class="prop stack" data-pic="../H5/image/ink/cx-prop-stack.webp" width="200" height="212" alt="">
+        <img class="prop plant" data-pic="../H5/image/ink/cx-prop-plant.webp" width="240" height="215" alt="">
+        <img class="prop board" data-pic="../H5/image/ink/cx-prop-board.webp" width="240" height="252" alt="">
+      </div>
+      <div class="slip-housing">
+        <div class="slot" aria-hidden="true"></div>
+        <div id="role-answer" class="role-answer" aria-live="polite" aria-atomic="true">
+          <div class="answer" hidden><h3>哪几份饭装在一起？</h3>
+            <p>学生在手机上选好饭菜。到了窗口，分餐配餐的人要照着订单，把每份餐配齐、装好。</p></div>
+          <div class="answer"><h3>窗口开到手机上</h3>
+            <p>菜品怎么上架，订单从哪里接？上线前，运营人员给食堂各档口做培训，现场演示这些操作。</p></div>
+          <div class="answer" hidden><h3>把饭送到约定的地方</h3>
+            <p>学生在手机上看配送进度。另一头，配送员要核对餐号，找到这份午餐该送到的楼栋。</p></div>
+        </div>
+      </div>
+    </div>
+    <section class="parts" aria-labelledby="mall-title">
+      <header class="case-head">
+        <div class="dateline">上海 · 七宝领展广场</div>
+        <h2 id="mall-title">在商场，取餐成了一份工作</h2>
+        <p>刚从五楼取完餐，下到一楼，手机上又来了一笔五楼的单。怎么让骑手少跑这趟回头路？</p>
+      </header>
+      <div class="relay" data-scale="pilot" role="group" aria-label="比较淘宝闪购在七宝领展广场的两个阶段">
+        <div class="era-tabs">
+          <button type="button" data-phase="pilot" aria-controls="shop-scene phase-note" aria-pressed="true"><small>2025 年 10 月</small>地下一层试点</button>
+          <button type="button" data-phase="whole" aria-controls="shop-scene phase-note" aria-pressed="false"><small>2026 年 7 月</small>覆盖全商场</button>
+        </div>
+        <div class="invite"><i></i>轻点时间，或左右滑动对比<i></i></div>
+        <figure class="mall" id="shop-scene" aria-label="商场取餐示意。场内取餐员把商户做好的餐食送到集中点，由骑手接手配送。">
+          <img class="atrium" alt="" data-pic="../H5/image/ink/cx-mall-hall.webp" width="940" height="940">
+          <div class="stall upstairs" aria-hidden="true"><img class="dumpling" alt="" data-pic="../H5/image/ink/cx-mall-dumpling.webp"></div>
+          <div class="stall downstairs" aria-hidden="true"><img class="noodle" alt="" data-pic="../H5/image/ink/cx-mall-noodle.webp"></div>
+          <div class="kettle" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="shade"></div>
+          <div class="shaft" aria-hidden="true">
+            <div class="car">
+              <i class="bulb"></i><img class="porter" alt="" data-pic="../H5/image/ink/cx-mall-porter.webp">
+              <div class="gate"></div>
+            </div>
+          </div>
+          <img class="driver" alt="" data-pic="../H5/image/ink/cx-mall-driver.webp">
+          <div class="crew-tally">场内取餐员<div><b data-count>3</b> 人</div></div>
+        </figure>
+        <div id="phase-note" aria-live="polite" aria-atomic="true">
+          <div><h3>骑手到集中点接餐</h3>
+            <p>淘宝闪购先在小吃店集中的地下一层试点。3 名取餐员挨家取餐，把饭送到场外的集中点，骑手在那里接手。</p></div>
+          <div hidden><h3>五楼的单，交给小卢</h3>
+            <p>小卢负责五楼，一趟最多能带二十多单。手机上，每一单都在倒计时。从商家出餐到送到场外的集中点，他只有 15 分钟。</p></div>
+        </div>
+      </div>
+      <div class="conclusion">
+        <h3>同样忙，分工也会不同</h3>
+        <p>七宝领展广场的取餐队从 3 人扩大到 30 人。附近的宝龙广场每天也有约 5000 单外卖，却没能照搬这套做法。</p>
+        <p>宝龙广场出入口多，很难让骑手在一处接餐。取餐能不能单独成为一份工作，除了看订单有多少，还得看取餐员和骑手能在哪里碰头。</p>
+      </div>
+    </section>
+  </section>
+</div>
+<nav class="pager" aria-label="继续阅读"><a href="ride.html" data-step="1" draggable="false"><span>继续上滑，阅读下一篇</span><strong class="sr-only"></strong><svg aria-hidden="true" viewBox="0 0 24 13"><path d="M2 2 12 11 22 2"/></svg></a></nav></main></div>
 <dialog id="chapterDrawer" aria-label="阅读目录">
   <div class="drawer-width">
     <div class="drawer-panel">
@@ -266,12 +590,12 @@ html.drawer-lock{overflow:hidden;overscroll-behavior:none}
 </dialog>
 <script>
 
-const page=4, files=["city","data","platform","film","route","ride","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮数字化与劳动生态","换你来送这一单","订单没有记下的事","你看见了什么？"];
+const page=4, files=["city","data","platform","film","route","ride","after","rider","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮数字化与劳动生态","换你来送这一单","订单没有记下的事","跑完最后一单","你看见了什么？"];
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const params=new URLSearchParams(page<0?location.hash.split('?')[1]||'':location.search)
-// 链接沿用旧编号。原采访小票（4）并入校园报道（3），已撤下的 7 不进读单。
-const storyIds=[0,1,2,3,5,6,8,9]
+// 链接沿用旧编号。原采访小票（4）并入校园报道（3），人物故事（7）可单读或加入读单。
+const storyIds=[0,1,2,3,5,6,8,7,9]
 function toPage(value){
   if(!/^\d+$/.test(value))return -1
   const id=Number(value)
@@ -482,7 +806,7 @@ if(page>=0){
 // 迷你目录始终按专题排列；上一篇与页尾的下一篇沿用读单顺序。
   const opener=$('.drawer-open'),drawer=$('#chapterDrawer'),panel=$('.drawer-panel')
   const list=$('.drawer-list')
-  const topics=[['新就业形态',0],['新经济形态',2],['配送模拟',5],['群体观察',6]]
+  const topics=[['新就业形态',0],['新经济形态',2],['配送模拟',5],['群体观察',6],['人物故事',7],['观察墙',8]]
   const jump=n=>url(n,playList&&picks.includes(n))
   function connect(el,n){
     if(n===undefined){el.setAttribute('aria-disabled','true');return}
@@ -581,11 +905,11 @@ const mediaQueue=(()=>{
    },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
    io.observe(el)
  }
- const first={city:'ink/ct-first.webp',data:'ink/ct-gold.webp',platform:'ink/pl-desk.webp',film:'ink/pl-story-bg.webp',ride:'ink/rd-01-campus.webp',route:'ink/cx-road.webp',after:'ink/ev-bridge.webp',observation:'ink/ev-reed.webp'}
+ const first={city:'ink/ct-first.webp',data:'ink/ct-gold.webp',platform:'ink/pl-desk.webp',film:'ink/pl-story-bg.webp',ride:'ink/rd-01-campus.webp',route:'ink/cx-road.webp',rider:'ink/zeng-world.webp',after:'ink/ev-bridge.webp',observation:'ink/ev-reed.webp'}
  function hint(link){
    if(limited||!link)return
    const name=link.pathname.split('/').pop().split('.')[0]
-   if(first[name])idle(()=>prep((page<0?'':'../')+'image/'+first[name]))
+   if(first[name])idle(()=>prep((page<0?'':'../')+'H5/image/'+first[name]))
  }
  if(page>=0){
    const next=$('.pager a[data-step="1"]')
@@ -657,55 +981,199 @@ all('.cue').forEach(button=>button.addEventListener('click',()=>{
 }))
 paint()
 ;
-(()=>{
-const fig=$('.comparison'),walk=$('#walk'),len=walk.getTotalLength(),walker=$('.walker'),trail=$('.trail'),buttons=all('.comparison button')
-let selected=0,frame=0,started=false,manual=false,clock
-
-const frames=walker.querySelector('.ink-step').children,wheels=walker.querySelectorAll('.axle')
-let exposed=2
-function pose(k){
- const at=walk.getPointAtLength(k*len)
- const distance=Math.max(0,Math.min(1,(at.y-190)/46)), scale=.43+.38*distance
- walker.setAttribute('transform','translate('+at.x+' '+at.y+') scale('+scale+')')
- if(!selected){
-   // Hand-drawn passing, contact and recovery poses, sampled by distance along the existing path.
-   const step=k*5.95+0.25, moving=motion.matches?0:Math.min(1,Math.min(1-k,k)*24)
-   const frame=(!moving)?(k<.5?8:9):[0,1,2,3,4,5,6,7][Math.floor(step*8)%8]
-   if(exposed!==frame){frames[exposed].setAttribute('visibility','hidden');frames[frame].setAttribute('visibility','visible');exposed=frame}
-   const yy=-1.3*Math.cos(step*Math.PI*4)*moving
-   walker.querySelector('.ink-step').setAttribute('transform','translate(0 '+yy+')')
- }else{
-   wheels.forEach(q=>q.setAttribute('transform','rotate('+(k*len*180/Math.PI/(12.65*.715))+')'))
+;(()=>{
+ const top=$('.journey'),figure=$('.comparison'),route=$('#walk'),line=$('.trail'),person=$('.walker')
+ const modes=all('.two-ways button'),words=all('.how p'),frames=all('.ink-step>g'),axles=all('.axle')
+ const shoe=[.83,-.25,1.22,2.12,.83,-.22,1.22,1.82,.35,.31]
+ const length=route.getTotalLength(),wheel=[0],resolution=240
+ const depth=y=>.45+.43*clamp((y-191)/45)
+ // 车轮滚过的弧长随远近变化，先求出各段路程对应的角度。
+ for(let i=1;i<=resolution;i++){
+   const y=route.getPointAtLength((i-.5)*length/resolution).y
+   wheel.push(wheel[i-1]+length*180/(resolution*Math.PI*12.65*depth(y)))
  }
- trail.style.strokeDasharray='1';trail.style.strokeDashoffset=1-k
-}
-function show(i,user){
- if(user){manual=true;clearTimeout(clock)}
- selected=i
- fig.dataset.way=i
- buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
- fig.querySelector('figcaption').innerHTML=i?'<b>线上点餐</b>学生在手机上选餐，配送员接过打包好的午餐，送到约定地点。':'<b>窗口点餐</b>学生到食堂排队，取到午餐，自己带回宿舍。'
- cancelAnimationFrame(frame)
- const time=performance.now()
+ let current=0,mode=0,step=-1,frame=0,last=0,progress=0,hold=0,onScreen=false,manual=false
+ function pose(k){
+   const at=route.getPointAtLength(length*k)
+   person.setAttribute('transform','translate('+at.x+' '+at.y+') scale('+depth(at.y)+')')
+   if(!mode){
+     const idx=k<.01?8:k>.99?9:Math.floor(k*48+2)%8
+     if(step!==idx){
+       frames.forEach((el,j)=>el.setAttribute('visibility',j===idx?'visible':'hidden'))
+       $('.ink-step').setAttribute('transform','translate(0 '+shoe[idx]+')')
+       step=idx
+     }
+   }else{
+     let i=Math.min(resolution-1,Math.floor(k*resolution)),part=k*resolution-i
+     const angle=wheel[i]+(wheel[i+1]-wheel[i])*part
+     axles.forEach(el=>el.setAttribute('transform','rotate('+angle+')'))
+   }
+   line.style.strokeDasharray='1';line.style.strokeDashoffset=1-k
+ }
  function tick(now){
-  const q=motion.matches?1:clamp((now-time)/(i?1880:2890))
-  pose(ease(q))
-  if(q<1)frame=requestAnimationFrame(tick)
-  else if(!manual&&i===0&&!motion.matches)clock=setTimeout(()=>show(1,false),1950)
+   frame=0
+   if(!onScreen||document.hidden||motion.matches)return
+   if(!last)last=now
+   const delta=Math.min(70,now-last)
+   last=now
+   if(hold>0){
+     hold-=delta
+     if(hold<=0)show(manual?mode:1-mode)
+   }else{
+     current=clamp(current+delta/(mode?2860:4280))
+     // 匀速经过中段，只在门口起步和减速。
+     const p=current<=.5?current:1-current
+     const dist=(p<.11?p*p/.22:p-.055)/.89
+     pose(current<=.5?dist:1-dist)
+     if(current>=1)hold=manual?3200:2100
+   }
+   if(!frame)frame=requestAnimationFrame(tick)
  }
- tick(time)
-}
-buttons.forEach((b,i)=>b.onclick=()=>show(i,true))
-pose(0)
-follow(fig,(r,h)=>{if(!started&&!manual&&r.top<h*.6){started=true;show(0,false)}})
-all('.roles div,.wages span,.staff strong,.staff span').forEach((el,i)=>{
- let played=false
- follow(el,(r,h)=>{
-  if(played||motion.matches||r.top>h*.74)return
-  played=true
-  el.animate([{transform:'translateY(19px)',opacity:0},{transform:'none',opacity:1}],{duration:570,delay:70*(i%3),fill:'backwards',easing:'ease-out'})
+ function run(){
+   cancelAnimationFrame(frame);frame=0;last=0
+   if(motion.matches){pose(.5);return}
+   if(onScreen&&!document.hidden)frame=requestAnimationFrame(tick)
+ }
+ function show(i,user=false){
+   if(user)manual=true
+   mode=i;current=0;hold=0
+   figure.dataset.way=String(i)
+   modes.forEach((b,j)=>{b.setAttribute('aria-pressed',String(j===i));words[j].hidden=i!==j})
+   pose(motion.matches ? .5 : 0);run()
+ }
+ modes.forEach((el,i)=>el.addEventListener('click',()=>show(i,true)))
+ $('.read-on').addEventListener('click',event=>{
+   event.preventDefault()
+   const target=$('#why-jobs')
+   scrollTo({top:Math.max(0,scrollY+target.getBoundingClientRect().top-46),behavior:motion.matches?'instant':'smooth'})
  })
-})
+ show(0)
+ document.addEventListener('visibilitychange',run)
+ motion.addEventListener?.('change',run)
+ follow(top,(r,h)=>{
+   const p=motion.matches?0:clamp(-r.top/Math.max(180,h*.48))
+   if(p===progress)return
+   progress=p
+   figure.style.setProperty('--lift-copy',-p*18+'px')
+   figure.style.setProperty('--sun-rise',-p*32+'px')
+   figure.style.setProperty('--branch-shift',p*40+'px')
+   figure.style.setProperty('--grass-shift',-p*23+'px')
+   figure.style.setProperty('--guide-opacity',1-p*.68)
+   if(!manual&&!motion.matches&&p>.39&&mode===0)show(1)
+ })
+ const office=$('.office'),relay=$('.relay'),ticket=$('.slip-housing')
+ const observers=window.IntersectionObserver?new IntersectionObserver(entries=>{
+   entries.forEach(row=>{
+     row.target.classList.toggle('awake',row.isIntersecting)
+     if(row.target===figure){onScreen=row.isIntersecting;run()}
+   })
+ }):null
+ ;[figure,office,relay].forEach(el=>{
+   if(observers)observers.observe(el)
+   else{el.classList.add('awake');onScreen=true;run()}
+ })
+const jobs=all('[data-job]'),answers=all('.answer'),phases=all('[data-phase]'),notes=all('#phase-note>div')
+ const lists=all('[data-list]'),ledger=$('.ledger'),dots=$('.dots'),total=$('[data-count]')
+ let phase=0,job=1,list=1,visited=false,roll=0
+ function loadGroup(group){
+   if(group.dataset.loaded)return
+   group.dataset.loaded='1'
+   group.querySelectorAll('img[data-pic]').forEach(img=>{
+     img.decoding='async'
+     img.src=img.dataset.pic
+   })
+ }
+ function restartMotion(el){
+   el.classList.remove('run')
+   if(motion.matches)return
+   void el.offsetWidth
+   el.classList.add('run')
+ }
+ function mark(items,i,panels){
+   const active=(i+items.length)%items.length
+   items.forEach((el,k)=>{
+     el.setAttribute('aria-pressed',String(k===active))
+     if(panels)panels[k].hidden=k!==active
+   })
+   return active
+ }
+ function chooseJob(i){
+   job=mark(jobs,i,answers)
+   loadGroup(office);restartMotion(ticket)
+ }
+ function chooseList(i){
+   list=mark(lists,i)
+   ledger.dataset.view=lists[list].dataset.list
+   dots.setAttribute('aria-label',list?'每天排班十四至十七人':'预备骑手一百三十人')
+ }
+ function choosePhase(i){
+   phase=mark(phases,i,notes)
+   const mode=phases[phase].dataset.phase
+   loadGroup(relay)
+   relay.dataset.scale=mode
+   const a=Number(total.textContent),b=phase?30:3
+   cancelAnimationFrame(roll)
+   if(motion.matches||a===b){total.textContent=b;return}
+   const start=performance.now()
+   function update(t){
+     const f=clamp((t-start)/610)
+     total.textContent=Math.round(a+(b-a)*(1-(1-f)**2))
+     if(f<1)roll=requestAnimationFrame(update)
+   }
+   roll=requestAnimationFrame(update)
+ }
+ const panel=document.createDocumentFragment()
+ for(let i=0;i<130;i++){
+   const dot=document.createElement('i')
+   dot.style.setProperty('--lag',((i%26)*11+Math.floor(i/26)*47)+'ms')
+   panel.append(dot)
+ }
+ dots.append(panel)
+ mediaQueue.near(office,()=>loadGroup(office),mediaQueue.limited ? .18 : .44)
+ mediaQueue.near(relay,()=>loadGroup(relay),mediaQueue.limited ? .2 : .54)
+ follow(ledger,(r,h)=>{
+   if(r.top<h*.81)ledger.classList.add('shown')
+ })
+ follow(office,(r,h)=>{
+   if(r.top<h*.86){
+     loadGroup(office)
+     if(!office.classList.contains('entered'))office.classList.add('entered')
+   }
+ })
+ follow(ticket,(r,h)=>{
+   if(!visited&&r.top<h*.84){visited=true;restartMotion(ticket)}
+ })
+ follow(relay,(r,h)=>{
+   if(r.top<h&&!relay.dataset.loaded)loadGroup(relay)
+ })
+ jobs.forEach((b,i)=>b.addEventListener('click',()=>{visited=true;chooseJob(i)}))
+ lists.forEach((b,i)=>b.addEventListener('click',()=>chooseList(i)))
+ phases.forEach((b,i)=>b.addEventListener('click',()=>choosePhase(i)))
+ function enableFlick(el,change){
+   let drag=null,block=0
+   el.addEventListener('pointerdown',e=>{
+     if(!e.isPrimary||e.button!==0){drag=null;return}
+     block=0;drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+   })
+   el.addEventListener('pointercancel',()=>drag=null)
+   el.addEventListener('pointerup',e=>{
+     if(!drag||drag.id!==e.pointerId)return
+     const x=e.clientX-drag.x,y=e.clientY-drag.y
+     drag=null
+     if(Math.abs(x)>34&&Math.abs(x)>Math.abs(y)*1.42){
+       block=performance.now()+430;change(x<0?1:-1)
+     }
+   })
+   el.addEventListener('click',e=>{if(e.detail&&performance.now()<block){e.preventDefault();e.stopImmediatePropagation()}},true)
+   el.addEventListener('keydown',e=>{
+     if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return
+     e.preventDefault();change(e.key==='ArrowRight'?1:-1)
+     el.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})
+   })
+ }
+ enableFlick(office,by=>{visited=true;chooseJob(job+by)})
+ enableFlick(ledger,by=>chooseList(list+by))
+ enableFlick(relay,by=>choosePhase(phase+by))
 })()
 </script>
 </body></html>

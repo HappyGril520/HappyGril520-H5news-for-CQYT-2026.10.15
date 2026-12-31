@@ -549,7 +549,7 @@ html.drawer-lock{overflow:hidden;overscroll-behavior:none}
             <path class="speaker-off" d="m16 9 5 6m0-6-5 6"></path>
         </svg>
     </button>
-    <audio id="background-music" src="../audio/BGM.mp3" loop preload="none"></audio><div class="h5-container sheet-ride"><div class="bottom-gradient-bg" aria-hidden="true"></div><button type="button" class="drawer-open" aria-haspopup="dialog" aria-controls="chapterDrawer" aria-label="打开阅读目录" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>目录</button><nav class="topbar"><span>配送模拟</span><b class="chapter-count">06 / 08</b></nav>    <div class="reading-progress">
+    <audio id="background-music" src="../audio/BGM.mp3" loop preload="none"></audio><div class="h5-container sheet-ride"><div class="bottom-gradient-bg" aria-hidden="true"></div><button type="button" class="drawer-open" aria-haspopup="dialog" aria-controls="chapterDrawer" aria-label="打开阅读目录" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>目录</button><nav class="topbar"><span>配送模拟</span><b class="chapter-count">06 / 09</b></nav>    <div class="reading-progress">
         <div
             class="reading-progress-track"
             id="reading-progress-track"
@@ -583,12 +583,12 @@ html.drawer-lock{overflow:hidden;overscroll-behavior:none}
 </dialog>
 <script>
 
-const page=5, files=["city","data","platform","film","route","ride","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮数字化与劳动生态","换你来送这一单","订单没有记下的事","你看见了什么？"];
+const page=5, files=["city","data","platform","film","route","ride","after","rider","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮数字化与劳动生态","换你来送这一单","订单没有记下的事","跑完最后一单","你看见了什么？"];
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const params=new URLSearchParams(page<0?location.hash.split('?')[1]||'':location.search)
-// 链接沿用旧编号。原采访小票（4）并入校园报道（3），已撤下的 7 不进读单。
-const storyIds=[0,1,2,3,5,6,8,9]
+// 链接沿用旧编号。原采访小票（4）并入校园报道（3），人物故事（7）可单读或加入读单。
+const storyIds=[0,1,2,3,5,6,8,7,9]
 function toPage(value){
   if(!/^\d+$/.test(value))return -1
   const id=Number(value)
@@ -799,7 +799,7 @@ if(page>=0){
 // 迷你目录始终按专题排列；上一篇与页尾的下一篇沿用读单顺序。
   const opener=$('.drawer-open'),drawer=$('#chapterDrawer'),panel=$('.drawer-panel')
   const list=$('.drawer-list')
-  const topics=[['新就业形态',0],['新经济形态',2],['配送模拟',5],['群体观察',6]]
+  const topics=[['新就业形态',0],['新经济形态',2],['配送模拟',5],['群体观察',6],['人物故事',7],['观察墙',8]]
   const jump=n=>url(n,playList&&picks.includes(n))
   function connect(el,n){
     if(n===undefined){el.setAttribute('aria-disabled','true');return}
@@ -898,7 +898,7 @@ const mediaQueue=(()=>{
    },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
    io.observe(el)
  }
- const first={city:'ink/ct-first.webp',data:'ink/ct-gold.webp',platform:'ink/pl-desk.webp',film:'ink/pl-story-bg.webp',ride:'ink/rd-01-campus.webp',route:'ink/cx-road.webp',after:'ink/ev-bridge.webp',observation:'ink/ev-reed.webp'}
+ const first={city:'ink/ct-first.webp',data:'ink/ct-gold.webp',platform:'ink/pl-desk.webp',film:'ink/pl-story-bg.webp',ride:'ink/rd-01-campus.webp',route:'ink/cx-road.webp',rider:'ink/zeng-world.webp',after:'ink/ev-bridge.webp',observation:'ink/ev-reed.webp'}
  function hint(link){
    if(limited||!link)return
    const name=link.pathname.split('/').pop().split('.')[0]

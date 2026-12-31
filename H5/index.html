@@ -422,7 +422,7 @@ html[data-turn].turn-local{animation:turn-arrive .29s cubic-bezier(.18,.71,.28,1
 .shelf aside,.feed{overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
 .shelf aside::-webkit-scrollbar,.feed::-webkit-scrollbar{display:none}
 .shelf aside{background:var(--soft)}
-.shelf aside button{width:100%;min-height:clamp(64px,10svh,82px);color:#666b72;font-size:clamp(13px,3.6vw,15px);position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;white-space:nowrap}
+.shelf aside button{width:100%;min-height:clamp(min(64px,100% / 6),10svh,82px);color:#666b72;font-size:clamp(13px,3.6vw,15px);position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;white-space:nowrap}
 .shelf aside button[aria-current]{background:white;color:#1b1b1b;font-weight:750}
 .shelf aside button[aria-current]:before{position:absolute;content:"";left:0;top:32%;height:36%;width:4px;background:var(--red);border-radius:0 4px 4px 0}
 .shelf aside em{background:var(--red);color:#fff;font:500 calc(10px * var(--menu-scale))/1.6 system-ui;padding:0 6px;border-radius:7px 7px 7px 1px}
@@ -444,7 +444,7 @@ html[data-turn].turn-local{animation:turn-arrive .29s cubic-bezier(.18,.71,.28,1
 .t1 img,.t6 img{object-fit:contain;object-position:center bottom}
 
 
-.t3 i{position:absolute;inset:auto auto 6px 6px;margin:auto;width:24px;height:24px;display:grid;place-items:center;padding-left:2px;background:#1118;color:white;border:1px solid white;border-radius:50%;font:13px Arial}
+.t3 i,.t8 i{position:absolute;inset:auto auto 6px 6px;margin:auto;width:24px;height:24px;display:grid;place-items:center;padding-left:2px;background:#1118;color:white;border:1px solid white;border-radius:50%;font:13px Arial}
 .copy{display:flex;min-width:0;flex-direction:column;align-self:stretch;gap:5px}
 .copy strong{font-size:calc(clamp(16px,4.35vw,19px) * var(--menu-scale));line-height:1.33;letter-spacing:-.35px;text-wrap:pretty}
 .copy>span{font-size:calc(13px * var(--menu-scale));color:#696b70;line-height:1.5;text-wrap:pretty}
@@ -697,28 +697,33 @@ dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
 <button type="button" data-group="1"><em>视频</em>新经济形态</button>
 <button type="button" data-group="2"><em>互动</em>配送模拟</button>
 
-<button type="button" data-group="3">群体观察</button></aside>
+<button type="button" data-group="3">群体观察</button>
+<button type="button" data-group="4"><em>动画</em>人物故事</button>
+<button type="button" data-group="5">观察墙</button></aside>
     <div class="feed" tabindex="0" aria-label="报道目录">
       <section class="category"><h2>新就业形态</h2>
-<article class="dish" data-id="0"><a href="html/city.html"><span class="thumb t0"><img decoding="async" fetchpriority="low" src="image/ink/dish-0.webp" alt="" ></span><span class="copy"><strong>谁在接单</strong><span>一趟车、一份外卖、一个包裹。看看屏幕另一端的劳动者。</span><small><b>职业图谱</b>3 种职业</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，谁在接单"></button></article>
-<article class="dish" data-id="1"><a href="html/data.html"><span class="thumb t1"><img decoding="async" fetchpriority="low" src="image/ink/dish-1.webp" alt="" ></span><span class="copy"><strong>一笔订单 连接起怎样的劳动</strong><span>从三种职业看平台如何改变人们的工作方式。</span><small><b>宏观社会观察</b>数据与报道</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，一笔订单 连接起怎样的劳动"></button></article></section>
+<article class="dish" data-id="0"><a href="html/city.html"><span class="thumb t0"><img decoding="async" fetchpriority="low" data-menu-art="image/ink/dish-0.webp" alt="" ></span><span class="copy"><strong>谁在接单</strong><span>一趟车、一份外卖、一个包裹。看看屏幕另一端的劳动者。</span><small><b>职业图谱</b>3 种职业</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，谁在接单"></button></article>
+<article class="dish" data-id="1"><a href="html/data.html"><span class="thumb t1"><img decoding="async" fetchpriority="low" data-menu-art="image/ink/dish-1.webp" alt="" ></span><span class="copy"><strong>一笔订单 连接起怎样的劳动</strong><span>从三种职业看平台如何改变人们的工作方式。</span><small><b>宏观社会观察</b>数据与报道</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，一笔订单 连接起怎样的劳动"></button></article></section>
 <section class="category"><h2>新经济形态</h2>
-<article class="dish" data-id="2"><a href="html/platform.html"><span class="thumb t2"><img decoding="async" fetchpriority="low" src="image/ink/dish-2.webp" alt="" ></span><span class="copy"><strong>平台经济与供需关系</strong><span>从线上下单到线下交付，谁把需求变成一份工作？</span><small><b>平台运行机制</b>行业数据</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，平台经济与供需关系"></button></article>
-<article class="dish" data-id="3" data-alias="校园餐饮与配送服务 采访小票 纪实视频 校园送 线上订单 校内配送 外卖到寝 堂食 出餐 学生 食堂职工 配送员"><a href="html/film.html"><span class="thumb t3"><img decoding="async" fetchpriority="low" src="image/ink/dish-3.webp" alt="" ><i>▶</i></span><span class="copy"><strong>当配送服务进入校园</strong><span>下课前后，食堂职工、配送员和学生各在忙什么？</span><small><b>采访小票</b>6 段视频</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，当配送服务进入校园"></button></article>
+<article class="dish" data-id="2"><a href="html/platform.html"><span class="thumb t2"><img decoding="async" fetchpriority="low" data-menu-art="image/ink/dish-2.webp" alt="" ></span><span class="copy"><strong>平台经济与供需关系</strong><span>从线上下单到线下交付，谁把需求变成一份工作？</span><small><b>平台运行机制</b>行业数据</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，平台经济与供需关系"></button></article>
+<article class="dish" data-id="3" data-alias="校园餐饮与配送服务 采访小票 纪实视频 校园送 线上订单 校内配送 外卖到寝 堂食 出餐 学生 食堂职工 配送员"><a href="html/film.html"><span class="thumb t3"><img decoding="async" fetchpriority="low" data-menu-art="image/ink/dish-3.webp" alt="" ><i>▶</i></span><span class="copy"><strong>当配送服务进入校园</strong><span>下课前后，食堂职工、配送员和学生各在忙什么？</span><small><b>采访小票</b>7 段视频</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，当配送服务进入校园"></button></article>
 
-<article class="dish" data-id="4"><a href="html/route.html"><span class="thumb t6"><img decoding="async" fetchpriority="low" src="image/ink/dish-5.webp" alt="" loading="lazy"></span><span class="copy"><strong>校园餐饮数字化与劳动生态</strong><span>学生省下的排队时间，变成了谁的工作？</span><small><b>分工对照</b>校园观察</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，校园餐饮数字化与劳动生态"></button></article></section>
+<article class="dish" data-id="4"><a href="html/route.html"><span class="thumb t6"><img decoding="async" fetchpriority="low" data-menu-art="image/ink/dish-5.webp" alt="" loading="lazy"></span><span class="copy"><strong>校园餐饮数字化与劳动生态</strong><span>学生省下的排队时间，变成了谁的工作？</span><small><b>分工对照</b>校园观察</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，校园餐饮数字化与劳动生态"></button></article></section>
 <section class="category"><h2>配送模拟</h2>
-<article class="dish" data-id="5"><a href="html/ride.html"><span class="thumb t7"><img decoding="async" fetchpriority="low" src="image/ink/dish-6.webp" alt="" loading="lazy"></span><span class="copy"><strong>换你来送这一单</strong><span>核对餐号、装箱、选路，把午餐送到宿舍楼下。</span><small><b>配送模拟</b>10 步</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，换你来送这一单"></button></article></section>
+<article class="dish" data-id="5"><a href="html/ride.html"><span class="thumb t7"><img decoding="async" fetchpriority="low" data-menu-art="image/ink/dish-6.webp" alt="" loading="lazy"></span><span class="copy"><strong>换你来送这一单</strong><span>核对餐号、装箱、选路，把午餐送到宿舍楼下。</span><small><b>配送模拟</b>10 步</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，换你来送这一单"></button></article></section>
 <section class="category"><h2>灵活就业观察</h2>
-<article class="dish" data-id="6"><a href="html/after.html"><span class="thumb t9"><img decoding="async" fetchpriority="low" src="image/ink/dish-8.webp" alt="" loading="lazy"></span><span class="copy"><strong>订单没有记下的事</strong><span>两笔订单之间的时间，骑手能自己安排吗？</span><small><b>群体观察</b>调查与互动</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，订单没有记下的事"></button></article>
-<article class="dish" data-id="7"><a href="html/observation.html"><span class="thumb t10"><img decoding="async" fetchpriority="low" src="image/ink/dish-9.webp" alt="" loading="lazy"></span><span class="copy"><strong>你看见了什么？</strong><span>说说你在校门口、档口或宿舍楼下见过的一幕。</span><small><b>弹幕</b>本页可见</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，你看见了什么？"></button></article></section>
+<article class="dish" data-id="6"><a href="html/after.html"><span class="thumb t9"><img decoding="async" fetchpriority="low" data-menu-art="image/ink/dish-8.webp" alt="" loading="lazy"></span><span class="copy"><strong>订单没有记下的事</strong><span>两笔订单之间的时间，骑手能自己安排吗？</span><small><b>群体观察</b>调查与互动</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，订单没有记下的事"></button></article></section>
+<section class="category"><h2>人物故事</h2>
+<article class="dish" data-id="7" data-alias="人物纪实 小曾 骑手 外卖员 游戏模组 程序 编程 电脑 合川 动画 小火锅 视频"><a href="html/rider.html"><span class="thumb t8"><img decoding="async" fetchpriority="low" loading="lazy" data-menu-art="image/ink/dish-7.webp" alt=""><i>▶</i></span><span class="copy"><strong>跑完最后一单</strong><span>19 岁的小曾，骑车送外卖，也给游戏写程序。</span><small><b>人物动画</b>3 段 · 05:00</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，跑完最后一单"></button></article></section>
+<section class="category"><h2>观察墙</h2>
+<article class="dish" data-id="8" data-alias="群体观察 灵活就业观察"><a href="html/observation.html"><span class="thumb t10"><img decoding="async" fetchpriority="low" data-menu-art="image/ink/dish-9.webp" alt="" loading="lazy"></span><span class="copy"><strong>你看见了什么？</strong><span>说说你在校门口、档口或宿舍楼下见过的一幕。</span><small><b>弹幕</b>本页可见</small></span></a><button class="add" type="button" aria-pressed="false" aria-label="加入读单，你看见了什么？"></button></article></section>
       <p hidden class="empty">没有找到相关内容<br>试试“食堂”或“骑手”</p>
     </div>
   </div>
   <div class="basket">
     <div class="hint">点标题直接看，点 <strong>＋</strong> 加入我的读单</div>
     <div class="bar">
-      <button class="chosen" aria-label="查看我的读单"><span class="cart"><img src="image/ink/home-bag.webp" alt=""><b hidden>0</b></span><span><strong aria-live="polite">全部 8 篇</strong><small>按报道顺序阅读</small></span></button>
+      <button class="chosen" aria-label="查看我的读单"><span class="cart"><img data-menu-art="image/ink/home-bag.webp" alt=""><b hidden>0</b></span><span><strong aria-live="polite">全部 9 篇</strong><small>按报道顺序阅读</small></span></button>
       <a class="start" href="html/city.html">开始阅读</a>
     </div>
   </div>
@@ -773,12 +778,12 @@ dialog #clear{color:var(--red);font-weight:bold;padding:10px 0}
 </dialog>
 
 <script>
-const page=-1, files=["city","data","platform","film","route","ride","after","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮数字化与劳动生态","换你来送这一单","订单没有记下的事","你看见了什么？"];
+const page=-1, files=["city","data","platform","film","route","ride","after","rider","observation"], titles=["谁在接单","一笔订单 连接起怎样的劳动","平台经济与供需关系","当配送服务进入校园","校园餐饮数字化与劳动生态","换你来送这一单","订单没有记下的事","跑完最后一单","你看见了什么？"];
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const params=new URLSearchParams(page<0?location.hash.split('?')[1]||'':location.search)
-// 链接沿用旧编号。原采访小票（4）并入校园报道（3），已撤下的 7 不进读单。
-const storyIds=[0,1,2,3,5,6,8,9]
+// 链接沿用旧编号。原采访小票（4）并入校园报道（3），人物故事（7）可单读或加入读单。
+const storyIds=[0,1,2,3,5,6,8,7,9]
 function toPage(value){
   if(!/^\d+$/.test(value))return -1
   const id=Number(value)
@@ -848,8 +853,39 @@ if(page>=0){
             let touch;
             let mouseY;
 
+            // 先保证封面三幅画加载。慢速连接等到准备翻页时才取目录小图。
+            let menuReady=false;
+            function prepareMenu(){
+                if(menuReady)return;
+                menuReady=true;
+                for(const img of directory.querySelectorAll('img[data-menu-art]')){
+                    img.src=img.dataset.menuArt;
+                    img.removeAttribute('data-menu-art');
+                }
+            }
+            if(root.classList.contains('opening-directory'))prepareMenu();
+            else{
+                cover.addEventListener('pointerdown',prepareMenu,{once:true,passive:true});
+                const net=navigator.connection;
+                if(!net?.saveData&&!/(2g|3g)/.test(net?.effectiveType||'')){
+                    const queue=()=>{
+                        if('requestIdleCallback' in window)requestIdleCallback(prepareMenu,{timeout:1200});
+                        else setTimeout(prepareMenu,150);
+                    };
+                    if(!root.classList.contains('is-preloading'))queue();
+                    else{
+                        const check=new MutationObserver(()=>{
+                            if(root.classList.contains('is-preloading'))return;
+                            check.disconnect();
+                            queue();
+                        });
+                        check.observe(root,{attributes:true,attributeFilter:['class']});
+                    }
+                }
+            }
             function openDirectory() {
                 if (root.classList.contains('is-preloading') || cover.inert) return;
+                prepareMenu();
                 cover.classList.add('cover-revealed');
                 cover.inert = true;
                 directory.inert = false;
@@ -886,7 +922,7 @@ if(page>=0){
                 mouseY = undefined;
             });const feed=$('.feed'),cats=all('.category'),rail=all('aside button'),dishes=all('.dish')
 const box=$('#searchbox'),input=box.querySelector('input'),find=$('#find')
-let at=params.get('at')==='7'?files.indexOf('after'):Math.max(0,toPage(params.get('at')))
+let at=Math.max(0,toPage(params.get('at')))
 // 首次打开目录：保持原读单和滚动位置，演示过程中不触发按钮。
 const guide=$('#menuGuide'),spot=$('.guide-window'),note=$('.guide-note')
 const backStep=$('.guide-back'),nextStep=$('.guide-next'),skip=$('.guide-skip')
@@ -1093,6 +1129,12 @@ function setMenuHash(open){
   try{history.replaceState(history.state,'',location.href.split('#')[0]+value)}catch{}
 }
 function showGroup(i){
+  const button=rail[i],side=button.parentElement
+  if(side.scrollHeight>side.clientHeight&&!button.hasAttribute('aria-current')){
+    const item=button.getBoundingClientRect(),box=side.getBoundingClientRect()
+    if(item.bottom>box.bottom)side.scrollTop+=Math.ceil(item.bottom-box.bottom)
+    else if(item.top<box.top)side.scrollTop-=Math.ceil(box.top-item.top)
+  }
   rail.forEach((b,j)=>{if(i===j)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})
 }
 function syncRail(){
@@ -1251,7 +1293,7 @@ const mediaQueue=(()=>{
    },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
    io.observe(el)
  }
- const first={city:'ink/ct-first.webp',data:'ink/ct-gold.webp',platform:'ink/pl-desk.webp',film:'ink/pl-story-bg.webp',ride:'ink/rd-01-campus.webp',route:'ink/cx-road.webp',after:'ink/ev-bridge.webp',observation:'ink/ev-reed.webp'}
+ const first={city:'ink/ct-first.webp',data:'ink/ct-gold.webp',platform:'ink/pl-desk.webp',film:'ink/pl-story-bg.webp',ride:'ink/rd-01-campus.webp',route:'ink/cx-road.webp',rider:'ink/zeng-world.webp',after:'ink/ev-bridge.webp',observation:'ink/ev-reed.webp'}
  function hint(link){
    if(limited||!link)return
    const name=link.pathname.split('/').pop().split('.')[0]
