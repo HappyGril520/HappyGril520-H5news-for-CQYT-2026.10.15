@@ -1119,13 +1119,20 @@ function stageRiverInk(svg){
   else if(el.matches('.near'))front.push(el)
   else plates.push(el)
  })
- // 网络不佳时也不让单个缓慢的图层一直阻塞其余画面。
- Promise.race([Promise.all(moving),new Promise(done=>setTimeout(done,950))]).then(()=>{
+ function completeScene(){
   if(!svg.isConnected)return
   mediaQueue.mount(svg)
   assemble(plates,true)
   for(const el of front)assemble([el])
- })
+ }
+ // 长往返连接并发请求，避免远景再多等一次网络往返。窄带先给车辆留出带宽。
+ const link=navigator.connection
+ const nav=performance.getEntriesByType('navigation')[0]
+ const delay=Math.max(link?.rtt||0,nav?.responseStart||0)
+ const staged=link?.saveData||/2g/.test(link?.effectiveType||'')||
+   (link?.effectiveType==='3g'&&delay<250)
+ if(staged)Promise.race([Promise.all(moving),new Promise(done=>setTimeout(done,950))]).then(completeScene)
+ else completeScene()
 }
 stageRiverInk(landscape.querySelector('.river'))
 const first=$('.first-words'),second=$('.second-words')
